@@ -3,9 +3,9 @@
 Bu belge projeyi okuyacak, değiştirecek, test edecek ya da yayımlayacak kişiler
 içindir: mimari, her özelliğin ayrıntılı davranışı ve kodu, erişilebilirlik
 ölçümleri, çevrimdışı önbellekleme, proje yapısı, testler ve CI, veri üretimi ve
-açık işler. Uygulamayı kullanmak için [README.md](README.md); lisans, telif ve
-atıflar için README.md'deki "Lisans ve telif" bölümü ve
-[VERI_KAYNAKLARI.md](VERI_KAYNAKLARI.md).
+açık işler. Uygulamayı kullanmak için [README.tr.md](README.tr.md) (İngilizcesi:
+[README.md](README.md)); lisans, telif ve atıflar için README.tr.md'deki
+"Lisans ve telif" bölümü ve [VERI_KAYNAKLARI.md](VERI_KAYNAKLARI.md).
 
 QUL (Quranic Universal Library) verileriyle, `digitalkhatt.org/digitalmushaf`
 ile aynı teknikle birebir sayfa görünümlü bir mushaf okuyucu. Derleme adımı
@@ -82,7 +82,7 @@ renkle (`--gold-deep`) çiziliyor. Hangi ayetin hangi rükûda olduğu
 sonundaki işaret ve numara glyph'leri üzerinde yapılıyor.
 
 Bkz. `THIRD_PARTY_NOTICES.md` — üçüncü taraf kod ve yazı tiplerinin atıf ve
-lisans metinleri; lisans durumunun tamamı için README.md'deki "Lisans ve telif".
+lisans metinleri; lisans durumunun tamamı için README.tr.md'deki "Lisans ve telif".
 
 Sonuç: 604 sayfanın tamamı Node.js üzerinden render edilip ölçülüyor (bkz.
 `test/full_corpus_test.mjs` ve "Testler ve CI"): hiçbir sayfa hata vermiyor;
@@ -3658,10 +3658,11 @@ gerçek Chromium ölçümleriyle ayrıca sınandı.
 index.html            Uygulama kabuğu
 sw.js                   Servis worker -- ses/kabuk/veri önbellekleme; ses önbelleğinde kota tahliyesi (bkz. "PWA ve çevrimdışı önbellekleme")
 manifest.json            PWA manifesti ("Ana ekrana ekle") + icons/ (192/512/maskable, geçici simge)
-LICENSE                 Proje lisansı (GPL-3.0-or-later); yalnızca bu projede yazılan kodu, testleri ve belgeleri kapsar (bkz. README.md, "Lisans ve telif")
+LICENSE                 Proje lisansı (GPL-3.0-or-later); yalnızca bu projede yazılan kodu, testleri ve belgeleri kapsar (bkz. README.tr.md, "Lisans ve telif")
 THIRD_PARTY_NOTICES.md  Üçüncü taraf kod ve yazı tipleri: atıf ve lisans metinleri (DigitalKhatt, harfbuzzjs, HarfBuzz, wawoff2, Brotli)
 VERI_KAYNAKLARI.md      Veri, ses ve yazı tipi dosyalarının kaynakları ve lisans durumu (doğrulandı / doğrulanamadı), atıf yükümlülükleri, açık işler
-README.md               Kullanıcı belgesi: ne olduğu, nasıl kullanıldığı, klavye ve ekran okuyucu, çevrimdışı, gizlilik, bilinen sınırlar, lisans ve telif (geliştirici ayrıntısı GELISTIRICI.md'de)
+README.md               Kullanıcı belgesi, İngilizce (GitHub'da ilk görünen): ne olduğu, nasıl kullanıldığı, klavye ve ekran okuyucu, çevrimdışı, gizlilik, bilinen sınırlar, lisans ve telif (geliştirici ayrıntısı GELISTIRICI.md'de; arayüz ve içerik şimdilik Türkçe)
+README.tr.md            Kullanıcı belgesinin Türkçesi: README.md ile aynı bölümler, aynı sayılar ve adresler (tutarlılığı test/readme_en_test.mjs sınar)
 TEST_FOYU.md            Elle test föyü: gerçek cihaz, ekran okuyucu (NVDA, JAWS, VoiceOver, TalkBack), Firefox/Safari ve gerçek ses sunucusu için adım adım kartlar + boş sonuç tablosu (bkz. "Testler ve CI")
 GELISTIRICI.md          Geliştirici belgesi (bu dosya): mimari, özelliklerin ayrıntısı, erişilebilirlik ölçümleri, PWA, proje yapısı, testler ve CI, veri üretimi, açık işler
 .nojekyll                 Boş dosya: GitHub Pages'in Jekyll işlemesini kapatır
@@ -3735,9 +3736,10 @@ test/package-lock.json        Kilit dosyası (depoda; `npm ci` bunu kurar)
 test/run_all.mjs             Tüm *_test.mjs dosyalarını sırayla çalıştıran koşucu (`npm test`)
 test/run_all_test.mjs         Koşucunun testi: sahte test dizinleriyle çıkış kodları, zaman aşımı, Ctrl+C, Actions çıktısı (Node)
 test/ci_test.mjs               CI yapısı: kilit dosyası/package.json uyumu, iş akışı, testlerin bağımlılıkları (Node)
-test/readme_test.mjs            Bu ağacın (bu belgenin "Proje yapısı" bölümü) depoyla uyumu: listelenen her yol var, her dosya listeli (README.md ve GELISTIRICI.md dahil); iki belgedeki komut örnekleri var olan betikleri çağırıyor (Node)
-test/belge_baglantilari_test.mjs  Belgelerin bağlantıları ve ayrımı: göreli bağlantılar ve #bağlantılar çözülüyor, İçindekiler başlıklarla aynı, README.md kullanıcı belgesi (geliştirici ayrıntısı yok) ve lisans bölümü orada, koddaki dış adresler gizlilik cümlesiyle uyumlu (Node)
-test/lisans_test.mjs            Lisans/telif belgelerinin depoyla uyumu: LICENSE, README.md "Lisans ve telif", THIRD_PARTY_NOTICES.md (vendor/ bildirimleri), VERI_KAYNAKLARI.md (her veri/ses/yazı tipi dosyası kayıtlı; sayılar ve ID3 alıntıları tutuyor), belgelerde e-posta yok (Node)
+test/readme_test.mjs            Bu ağacın (bu belgenin "Proje yapısı" bölümü) depoyla uyumu: listelenen her yol var, her dosya listeli (README.md, README.tr.md ve GELISTIRICI.md dahil); belgelerdeki komut örnekleri var olan betikleri çağırıyor (Node)
+test/belge_baglantilari_test.mjs  Belgelerin bağlantıları ve ayrımı: göreli bağlantılar ve #bağlantılar çözülüyor, İçindekiler başlıklarla aynı, iki kullanıcı belgesi (README.md, README.tr.md; geliştirici ayrıntısı yok) ve lisans bölümleri orada, koddaki dış adresler gizlilik cümleleriyle uyumlu (Node)
+test/readme_en_test.mjs          İngilizce README (README.md) ile Türkçesinin (README.tr.md) tutarlılığı: dil anahtarı, aynı bölümler / madde sayıları / sayılar / adresler, arayüz etiketleri koda karşı, arama örnekleri gerçek ayrıştırıcıyla, İngilizce metinde Türkçe sızıntısı yok (Node)
+test/lisans_test.mjs            Lisans/telif belgelerinin depoyla uyumu: LICENSE, README.tr.md ve README.md lisans bölümleri, THIRD_PARTY_NOTICES.md (vendor/ bildirimleri), VERI_KAYNAKLARI.md (her veri/ses/yazı tipi dosyası kayıtlı; sayılar ve ID3 alıntıları tutuyor), belgelerde e-posta yok (Node)
 test/full_corpus_test.mjs  604 sayfayı Node'da render edip DOĞRULAYAN test: hizalama, xScale, kashida, başlık yüksekliği, Ezber->Yaz birimleri, metin katmanı kelime span'ları (jsdom)
 test/search_test.mjs        Arama saf mantığı (Node)
 test/arama_ui_test.mjs       Arama modalı arayüzü (jsdom)
@@ -3834,7 +3836,7 @@ SIGTERM, 3 sn sonra SIGKILL ile öldürülüyor: SIGTERM'i yok sayan bir test de
 öksüz süreç olarak kalmıyor. Seçenekler: `npm test -- --only sw,topics`,
 `--skip full_corpus`, `--list`, `-v`, `--timeout SN`. Kısayollar:
 `npm run test:fast` (tam tarama hariç, ≈ 105-135 sn) ve `npm run test:corpus`
-(yalnız tam tarama; ölçüm raporunun tamamını basar). 34 dosyanın hepsi ≈
+(yalnız tam tarama; ölçüm raporunun tamamını basar). 35 dosyanın hepsi ≈
 2,5-3,5 dk sürüyor (2 çekirdekli sandbox; en uzunları tam tarama 53-86 sn, arama
 arayüzü 19-22 sn, koşucu testi 12 sn, tefsir dil testi 8-12 sn, kapalı panel
 testi 8-10 sn, Ezber klavye testi ≈ 8 sn, Ezber metin katmanı testi ≈ 5 sn,
@@ -3845,7 +3847,7 @@ Ezber aralık testi ≈ 15-19 sn,
 modal liste testi ≈ 8-12 sn,
 liste gezinti testi ≈ 6-8 sn,
 ızgara gezinti testi ≈ 16-18 sn,
-modül sınırı testi ≈ 5-8 sn, elle test föyü testi < 1 sn);
+modül sınırı testi ≈ 5-8 sn, elle test föyü ve İngilizce README testleri < 1 sn);
 GitHub Actions'taki ilk koşuda işin tamamı 1 dk 25 sn sürdü.
 
 **Tam tarama testi artık gerçekten doğruluyor.** `test/full_corpus_test.mjs`
@@ -3938,15 +3940,15 @@ yetki, `npm install`, `@main`, önbellek yolu, eski Node, `npm test` komutu,
 bildirilmemiş paket, bozuk betik adı, `working-directory`, eksik iş akışı /
 kilit dosyası / tetikleyici).
 
-**Proje yapısı bölümü de sınanıyor.** `test/readme_test.mjs` (13 kontrol; dosya
+**Proje yapısı bölümü de sınanıyor.** `test/readme_test.mjs` (14 kontrol; dosya
 adı belgeler ayrılmadan kalma), bu belgenin "Proje yapısı" ağacının depoyla
 uyumunu denetliyor: listelenen her yol depoda var; `js/`, `css/`, `tools/`,
 `test/`, `data/` ve `.github/workflows/` altındaki her dosya, kökteki
 `index.html` / `sw.js` / `manifest.json` / `THIRD_PARTY_NOTICES.md` / `LICENSE` /
-`VERI_KAYNAKLARI.md` / `README.md` / `GELISTIRICI.md` ve her üst düzey klasör
-listede; `README.md` ve bu belgenin kod bloklarındaki `python3` / `node`
-komutları var olan betikleri çağırıyor, `npm run` örnekleri
-`test/package.json`'da tanımlı. Bu denetim gerçek sapmalardan sonra eklendi:
+`VERI_KAYNAKLARI.md` / `README.md` / `README.tr.md` / `GELISTIRICI.md` ve her
+üst düzey klasör listede; `README.md`, `README.tr.md` ve bu belgenin kod
+bloklarındaki `python3` / `node` komutları var olan betikleri çağırıyor,
+`npm run` örnekleri `test/package.json`'da tanımlı. Bu denetim gerçek sapmalardan sonra eklendi:
 README, depoda hiç olmamış bir `serve.py`'yi anlatıyordu (`python3 serve.py
 8000` çalışmıyordu) ve sekiz veri/betik dosyası, `THIRD_PARTY_NOTICES.md` ile
 `audio/`, `icons/` klasörleri ağaçta yoktu -- test, o günkü README'ye karşı
@@ -3959,44 +3961,95 @@ boşluklu girdi, listelenmeyen yeni dosya ya da klasör); ayrımdan sonra yeni
 düzene karşı 7 mutasyon daha denendi ve hepsi yakalandı (ağaçtan çıkan
 `README.md` / `GELISTIRICI.md` / yeni test satırı, var olmayan test dosyası,
 yeniden adlandırılan "Proje yapısı" başlığı, `README.md`'de var olmayan betik ya
-da tanımsız `npm run` betiği).
+da tanımsız `npm run` betiği). Kullanıcı belgesi iki dile ayrıldıktan sonra 4
+mutasyon daha denendi ve hepsi yakalandı (ağaçtan çıkan `README.tr.md` ya da
+`test/readme_en_test.mjs` satırı, `README.md`'de var olmayan betik, `README.tr.md`'de
+tanımsız `npm run` betiği).
 
 **Belgelerin bağlantıları ve ayrımı da sınanıyor.**
-`test/belge_baglantilari_test.mjs` (31 kontrol, < 1 sn), `README.md` ile bu
-belgenin ayrı kalmasını ve birbirine bağlı olmasını denetliyor: `README.md`,
-`GELISTIRICI.md`, `VERI_KAYNAKLARI.md` ve `THIRD_PARTY_NOTICES.md`'deki göreli
-Markdown bağlantılarının hedef dosyası var ve `#bağlantı`lar hedef belgede
-gerçek bir başlığa çözülüyor (GitHub'ın kuralıyla: küçük harf, noktalama atılır,
-boşluk "-" olur; aynı bağlantıyı üreten iki başlık yok); bu belgenin
-"İçindekiler" listesi "## " başlıklarıyla aynı sırada ve aynı adda, bağlantıları
-doğru; `README.md` kullanıcı belgesi olarak kalıyor (beklenen bölümler ve lisans
-bölümü var, bu belgeye bağlanıyor, 400 satırı aşmıyor; `js/` / `css/` / `test/`
-yolu, `.mjs` / `.js` / `.py` dosya adı, `jsdom`, `npm`, `aria-*` gibi
+`test/belge_baglantilari_test.mjs` (43 kontrol, < 1 sn), iki kullanıcı belgesi
+(`README.md` İngilizce, `README.tr.md` Türkçe) ile bu belgenin ayrı kalmasını ve
+birbirine bağlı olmasını denetliyor: `README.md`, `README.tr.md`,
+`GELISTIRICI.md`, `VERI_KAYNAKLARI.md`, `THIRD_PARTY_NOTICES.md` ve
+`TEST_FOYU.md`'deki göreli Markdown bağlantılarının hedef dosyası var ve
+`#bağlantı`lar hedef belgede gerçek bir başlığa çözülüyor (GitHub'ın kuralıyla:
+küçük harf, noktalama atılır, boşluk "-" olur; aynı bağlantıyı üreten iki
+başlık yok); bu belgenin "İçindekiler" listesi "## " başlıklarıyla aynı sırada
+ve aynı adda, bağlantıları doğru; iki kullanıcı belgesi de aynı kurallarla
+kullanıcı belgesi olarak kalıyor (bölüm adları dile göre: beklenen sekiz bölüm
+ve lisans bölümü var, bu belgeye bağlanıyor, 400 satırı aşmıyor; `js/` / `css/` /
+`test/` yolu, `.mjs` / `.js` / `.py` dosya adı, `jsdom`, `npm`, `aria-*` gibi
 geliştirici ayrıntısı taşımıyor ve bu belgenin bölümlerini tekrarlamıyor); bu
-belge `README.md`'ye bağlanıyor, `README.md`'deki "Lisans ve telif" bölümü bu
-belgede yok ve ona yapılan her atıf `README.md`'yi anıyor; `README.md`'nin
-"Gizlilik" bölümü hesap/reklam/izleme olmadığını ve tek dış sunucuyu
-(`audio-cdn.tarteel.ai`) söylüyor, `index.html` / `sw.js` / `manifest.json` /
-`js/` / `css/` içinde geçen dış adreslerin hepsi bilinen listede (ses sunucusu,
-GitHub ve DigitalKhatt bağlantıları, SVG ad alanı, QuranEnc atıf bağlantısı):
-koda yeni bir dış adres girerse test, "Gizlilik" cümlesinin gözden geçirilmesini
-ister. 45 mutasyonun hepsi yakalandı: dört belgede ölü dosya ya da başlık
-bağlantısı (8 biçim), aynı bağlantıyı üreten iki başlık; "İçindekiler"den
-silinen satır, sırası değişen satırlar, yanlış bağlantı, silinen etiket, araya
-karışan serbest satır, listeye yazılmayan yeni bölüm; `README.md`'ye sızan yol,
-dosya adı ve araç adı (10 biçim), 400 satırı aşan `README.md`, bu belgeye hiç
-bağlanmayan `README.md`, yeniden adlandırılan `README.md` ve bu belge bölümleri,
-`README.md`'den çıkan ses sunucusu adı ya da "izleme yoktur" cümlesi,
-`README.md`'de yinelenen geliştirici bölümü ve ikinci `# ` başlığı; bu belgede
-`README.md` bağlantısının kalkması, `README.md`'deki "Lisans ve telif" bölümünün
-buraya kopyalanması ya da ona `README.md` anılmadan atıf yapılması; koda eklenen
-bilinmeyen dış adres (izleme pikseli, dış betik, CSS `@import`, `sw.js`) ve ses
-adresinin başka sunucuya taşınması.
+belge Türkçe kullanıcı belgesine (`README.tr.md`) bağlanıyor, `README.tr.md`'deki
+"Lisans ve telif" bölümü bu belgede yok ve ona yapılan her atıf `README.tr.md`'yi
+anıyor; iki belgenin "Gizlilik" / "Privacy" bölümü hesap/reklam/izleme
+olmadığını ve tek dış sunucuyu (`audio-cdn.tarteel.ai`) söylüyor, `index.html` /
+`sw.js` / `manifest.json` / `js/` / `css/` içinde geçen dış adreslerin hepsi
+bilinen listede (ses sunucusu, GitHub ve DigitalKhatt bağlantıları, SVG ad
+alanı, QuranEnc atıf bağlantısı): koda yeni bir dış adres girerse test, gizlilik
+cümlelerinin gözden geçirilmesini ister. Kullanıcı belgesi tek belgeyken 45
+mutasyonun hepsi yakalandı: dört belgede ölü dosya ya da başlık bağlantısı (8
+biçim), aynı bağlantıyı üreten iki başlık; "İçindekiler"den silinen satır, sırası
+değişen satırlar, yanlış bağlantı, silinen etiket, araya karışan serbest satır,
+listeye yazılmayan yeni bölüm; kullanıcı belgesine sızan yol, dosya adı ve araç
+adı (10 biçim), 400 satırı aşan kullanıcı belgesi, bu belgeye hiç bağlanmayan
+kullanıcı belgesi, yeniden adlandırılan kullanıcı belgesi ve bu belge bölümleri,
+kullanıcı belgesinden çıkan ses sunucusu adı ya da "izleme yoktur" cümlesi,
+kullanıcı belgesinde yinelenen geliştirici bölümü ve ikinci `# ` başlığı; bu
+belgede kullanıcı belgesi bağlantısının kalkması, `README.tr.md`'deki
+"Lisans ve telif" bölümünün buraya kopyalanması ya da ona kullanıcı belgesi
+anılmadan atıf yapılması; koda
+eklenen bilinmeyen dış adres (izleme pikseli, dış betik, CSS `@import`, `sw.js`)
+ve ses adresinin başka sunucuya taşınması. İki dile ayrıldıktan sonra yeni
+düzene karşı 13 mutasyon daha denendi ve hepsi yakalandı (yeniden adlandırılan
+gizlilik başlığı ya da gerekli bölüm, `README.md`'ye sızan `js/` yolu, 400 satırı
+aşan `README.md` ya da `README.tr.md`, bu belgeye hiç bağlanmayan `README.md`,
+bozulan gizlilik cümlesi, ölü dosya ya da `#bağlantı`, bu belgede
+`README.tr.md` bağlantısının kalkması ya da `README.tr.md`'deki
+"Lisans ve telif" atfının `README.md`'ye yapılması, ikinci `# ` başlığı, koda
+eklenen bilinmeyen dış adres); `README.md`'ye zararsız bir cümle eklemek ise testi bozmadı.
 
-**Lisans ve telif belgeleri de sınanıyor.** `test/lisans_test.mjs` (113 kontrol),
+**İngilizce README de sınanıyor.** `README.md` İngilizce (GitHub'ın ilk
+gösterdiği ve dışarıdan katkı verecek kişilerin okuduğu belge), `README.tr.md`
+Türkçesi; ikisi birbirinin çevirisi olarak kalmalı. `test/readme_en_test.mjs`
+(76 kontrol, < 1 sn) çeviri kalitesini değil yapısal tutarlılığı sınar: her
+belgenin başlığından hemen sonra ötekine bağlanan dil anahtarı satırı; aynı
+sayıda ve sırada "## " bölümü, her bölümde aynı sayıda alt bölüm, paragraf,
+madde ve tablo satırı; her bölümde aynı sayılar (rakam dizileri), simgeler (←
+→ ↑ ↓ 💡 © −), dış adresler, göreli bağlantılar ve kod aralıkları; tuş
+tablosunun her satırında aynı ok tuşları (yön yanlışı en tehlikeli çeviri
+hatası). Uygulama şimdilik Türkçe olduğu için İngilizce belge düğme ve pencere
+adlarını aynen (Türkçe) anıp yanına İngilizcesini yazıyor: 33 arayüz etiketinin
+hepsi iki belgede de aynen geçiyor ve uygulamada (`index.html`, `js/`) gerçekten
+var; bir ad uygulamada değişirse test iki belgenin de güncellenmesini ister.
+Arama bölümündeki "Git" örneklerinin hepsini gerçek ayrıştırıcı
+(`parseSearchQuery` ve gerçek `data/surahs.json`) bir hedefe çözüyor ve örnekler
+ayet, sure, cüz ve sayfa hedeflerinin dördünü de kapsıyor (İngilizce belgede
+`al-baqarah 255`, `juz 30`, `page 50` gibi, Türkçe belgede `Bakara 255`, `cüz 30`,
+`sayfa 50` gibi yazılışlar kullanılıyor). İngilizce metinde, kod aralıkları,
+tırnaklı metinler, arayüz etiketleri ve özel adlar atılınca Türkçe harf
+(ğ ı İ ş) ve Türkçe işlev sözcüğü kalmıyor (aynı süzgeç Türkçe belgede 50'den
+çok sözcük buluyor: süzgeç gerçekten çalışıyor); hiçbir satır sayıyla
+başlamıyor (satır kırılırken devam satırı "3. ayet" diye başlarsa GitHub bir
+numaralı liste açar). Son olarak iki belge de arayüzün şimdilik yalnızca Türkçe
+olduğunu söylüyor ve bu söz `index.html`'in `lang="tr"` olmasına bağlı:
+İngilizce arayüz eklendiğinde bu notlar ve bu denetim bilerek güncellenir. 42
+mutasyonun hepsi yakalandı (kaldırılan bölüm, madde, tablo satırı ya da ok
+yönünün tersine çevrilmesi, bölünen paragraf, fazladan alt bölüm, değişen sayı /
+dış adres / bağlantı hedefi / kod aralığı, İngilizce belgede Türkçe sözcüğe
+çevrilen düğme adı, uygulamada yeniden adlandırılan düğme, ayrıştırıcının kabul
+etmediği ya da hedef türünü değiştiren arama örneği, sızan Türkçe cümle ve harf,
+eşsiz tırnak, silinen ya da bozulan dil anahtarı, sayıyla başlayan devam satırı,
+silinen "yalnızca Türkçe" notu, `lang` değişen `index.html`); sekiz zararsız
+değişiklik (yeniden kaydırılan ya da yeniden yazılan cümle, "e.g." yerine "for
+example", geçerli başka bir arama örneği, Türkçe belgede satır birleştirme)
+testi bozmadı. Sınır: test çevirinin doğruluğunu ve doğal olup olmadığını
+bilemez; İngilizce metni bir insanın okuması gerekir.
+
+**Lisans ve telif belgeleri de sınanıyor.** `test/lisans_test.mjs` (127 kontrol),
 bu belgelerin depoyla uyumunu denetliyor: `LICENSE` tanınan bir lisans metni ve
 resmi metinle birebir (GPL-3.0 ve Apache-2.0 için SHA-256; MIT için şablon) ve
-`README.md`'deki lisans adıyla aynı; `vendor/` altındaki her dosya
+`README.tr.md` ile `README.md`'deki lisans adıyla aynı; `vendor/` altındaki her dosya
 `THIRD_PARTY_NOTICES.md`'de anılıyor, HarfBuzz ("Old MIT"), Brotli ve
 DigitalKhatt bildirimleri tam metniyle var, ikili dosyalar (`hb.wasm`,
 `decompress.wasm`) bildirim gerektiren kodu gerçekten içeriyor; `data/`,
@@ -4018,10 +4071,16 @@ sayısı, başlık dağılımı ya da ID3 alıntısı, bozuk özet tablo, sızan
 adresi, silinen / yanlış dosyaya giden / sırası değişen altbilgi bağlantısı,
 `flex-wrap`'siz CSS.
 Belgeler ayrıldıktan sonra, `README.md` ve `GELISTIRICI.md`'yi okuyan hâliyle bu
-testin 14 mutasyonu daha denendi ve hepsi yakalandı (`README.md`'nin lisans
+testin 14 mutasyonu daha denendi ve hepsi yakalandı (kullanıcı belgesinin lisans
 bölümünden değişen ya da silinen ifadeler, bu belgede bozulan ağaç / açık işler
 / "Kaynağa atıf" paragrafı, iki belgede sızan e-posta adresi -- denemede uydurma
-bir adres kullanıldı).
+bir adres kullanıldı). Kullanıcı belgesi iki dile ayrıldıktan sonra, İngilizce ve
+Türkçe README'nin lisans bölümleri için 13 mutasyon daha denendi ve hepsi
+yakalandı (değişen lisans adı, bozulan telif satırı, değişen Corpus ya da
+QuranEnc adresi, silinen "hukuki görüş değildir" cümlesi, değişen atıf cümlesi
+ya da "doğrulanmadı" notu, "kapsamında DEĞİL" / "are NOT covered by"
+ifadesinin bozulması, anılmayan "Kaynaklar ve lisanslar" bağlantısı, her iki
+belgede sızan e-posta adresi).
 
 **Tefsir atfı da sınanıyor.** `test/tafsir_atif_test.mjs` (80 kontrol, ≈ 7-9
 sn): kredi verisi (kaynak adı `QuranEnc.com`, `https://quranenc.com` altında
@@ -4063,7 +4122,8 @@ yakalar (föyü çalıştırmaz): kart yapısı (bölümler A-G, kartlar `X<n>` 
 boşluksuz numaralı, her kartta Kaynak ve Gerekir satırı, en az 2 numaralı adım,
 en az bir "Beklenen" maddesi); kapsam (yukarıdaki iki kontrol listesinin HER
 maddesi en az bir kartta, kartların "ER-n", "PW-n" ve "README: başlık"
-başvuruları gerçek; "Kaynak maddeleri" tablosu her numarayı maddenin ilk
+başvuruları gerçek ("README: başlık", Türkçe README'nin (`README.tr.md`) başlığıdır);
+"Kaynak maddeleri" tablosu her numarayı maddenin ilk
 sözcüklerine bağlıyor, yani listeye madde araya girip numaralar kayarsa kartlar
 sessizce yanlış maddeye bağlı kalmaz); «...» ile yazılan uygulama metinlerinin
 hepsi `index.html`, `sw.js` ya da `js/` altında geçiyor (yorumlar hariç; yorum
@@ -4073,7 +4133,7 @@ süzgeci bir kanarya denetimiyle sınanıyor); `...` ile yazılan başvurular ge
 `AUDIO_HIGH_WATER` ile aynı olması); "Gerekir" terimleri bilinen sözlükten;
 sonuç tablosu boş bir form (her kart için bir satır, Sonuç ve Not hücreleri boş:
 doldurulmuş bir kopya depoya girmesin) ve rapor şablonunun alanları tam; belge
-bağları (iki kontrol listesi ve `README.md`'nin "Bilinen sınırlar" bölümü föye
+bağları (iki kontrol listesi ve `README.tr.md`'nin "Bilinen sınırlar" bölümü föye
 bağlanıyor); GitHub'da yanlış görünecek şeyler yok (gizlenen çıplak `<etiket>`;
 satır başında ya da girintili "1. sayfa" gibi sayı ya da madde işaretine
 benzeyip iç içe liste yapan satırlar: adımlar ve maddeler sayıyla başlamaz,
@@ -4093,7 +4153,10 @@ dosyalar, dizgede `//` ya da `/*`, düzenli ifadede tırnak, iç içe şablon, s
 ortasındaki "50. sayfa". Sınırı: test föyün gerçek cihazda ne vereceğini
 bilemez; kartın anlattığının listedeki maddenin anlamıyla uyumunu (yalnızca
 maddenin başını) ve föydeki ses sunucusu adının yazım hatasını (yalnızca doğru
-yazımın kodda olduğunu) denetlemez.
+yazımın kodda olduğunu) denetlemez. Kullanıcı belgesi iki dile ayrıldıktan sonra
+3 mutasyon daha denendi ve hepsi yakalandı (föye bağlanmayan `README.tr.md`,
+`README.tr.md`'ye bağlanmayan föy, Türkçe README'de olmayan bir "README: başlık"
+kaynağı).
 
 ## Sayfa boyutlandırma mantığı
 
@@ -4182,7 +4245,7 @@ yalnızca QUL/bağımsız açık kaynaklar arasından seçim yapmak kaldı.
 
 ### Lisans ve telif: açık işler
 
-Proje lisansı ve üçüncü taraf bildirimleri tamam (bkz. README.md, "Lisans ve telif"); veri,
+Proje lisansı ve üçüncü taraf bildirimleri tamam (bkz. README.tr.md, "Lisans ve telif"); veri,
 ses ve yazı tipi kaynaklarının büyük bölümünün hak sahibi ve izin durumu ise
 doğrulanamadı. Öncelik sırası (ayrıntı `VERI_KAYNAKLARI.md`, "Açık işler"):
 
@@ -4540,7 +4603,7 @@ kapsıyor:
   `(6:76:7:1) qaAla | STEM POS:V PERF LEM:qaAla ROOT:qwl 3MS`. GNU
   GPL ile `corpus.quran.com/download/`'dan indirilebiliyor (GPL
   "paylaş-aynı-şekilde" şartı taşıyor -- proje de `GPL-3.0-or-later` olduğundan
-  uyumlu; bkz. README.md, "Lisans ve telif").
+  uyumlu; bkz. README.tr.md, "Lisans ve telif").
 - **sina.birzeit.edu/quran** (QuranMorph, Birzeit Üniversitesi/SinaLab)
   -- daha yeni, 3 dilbilimci tarafından elle etiketlenmiş, Qabas
   sözlüğüne bağlı lemma'lar ve 40 etiketli daha zengin bir tagset

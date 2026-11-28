@@ -5,7 +5,7 @@
 // bildirimi eksik kalır; belgede "284 ontoloji konusu" yazar, veri değişir, sayı kalır. Test
 // dokuz şeyi sınar:
 //   1. LICENSE var, tanınan bir lisans metni ve resmi metinle (GPL-3.0/Apache-2.0: SHA-256) ya da
-//      MIT şablonuyla örtüşüyor; README.md "Lisans ve telif" bölümü AYNI lisansı söylüyor.
+//      MIT şablonuyla örtüşüyor; README.tr.md "Lisans ve telif" ve README.md "License and copyright" bölümleri AYNI lisansı söylüyor.
 //   2. THIRD_PARTY_NOTICES.md: vendor/ altındaki her dosya anılıyor; HarfBuzz ("Old MIT"),
 //      Brotli ve DigitalKhatt bildirimleri tam metniyle var; Apache-2.0 metni resmi metinle
 //      birebir; ikili dosyalar (hb.wasm: HarfBuzz, decompress.wasm: Brotli) bildirimi gerektiren
@@ -98,22 +98,37 @@ if (kind === "MIT") {
 }
 const SPDX = { "GPL-3.0": "GPL-3.0-or-later", "Apache-2.0": "Apache-2.0", MIT: "MIT" }[kind];
 
-// README.md kullanıcı belgesidir ve "Lisans ve telif" bölümünü taşır; "Proje yapısı" ağacı, "Ayet detay paneli" ve
-// "Lisans ve telif: açık işler" bölümleri geliştirici belgesindedir (GELISTIRICI.md).
-const readme = readText("README.md");
+// README.tr.md (Türkçe) ve README.md (İngilizce) kullanıcı belgeleridir ve lisans bölümünü ("Lisans ve telif" /
+// "License and copyright") taşır; "Proje yapısı" ağacı, "Ayet detay paneli" ve "Lisans ve telif: açık işler" bölümleri
+// geliştirici belgesindedir (GELISTIRICI.md). Aşağıda `readme` Türkçe belgedir; İngilizcesi `readmeEn`.
+const readme = readText("README.tr.md");
+const readmeEn = readText("README.md");
 const dev = readText("GELISTIRICI.md");
 // README satır kaydırıyor: ifade denetimleri ("kapsamında DEĞİL") satır sonuna denk gelebilir.
 const licSec = section(readme, /^## Lisans ve telif\s*$/m).replace(/\s+/g, " ");
-check('README: "## Lisans ve telif" bölümü var', licSec.length > 0);
+check('README.tr.md: "## Lisans ve telif" bölümü var', licSec.length > 0);
 // "MIT" gibi kısa kimlikler bölümün başka yerinde de geçer (DigitalKhatt (MIT)): kimlik "Proje lisansı" paragrafında aranır.
 const projPara = (/\*\*Proje lisansı\.\*\*(.*?)\*\*Kapsam dışı olanlar\.\*\*/.exec(licSec) || [, ""])[1];
-check("README: lisans bölümünde 'Proje lisansı' paragrafı var", projPara.length > 0);
-check(`README: 'Proje lisansı' paragrafı LICENSE'taki lisansı (\`${SPDX}\`) söylüyor`, SPDX !== undefined && projPara.includes(`\`${SPDX}\``), SPDX);
-check("README: 'Proje lisansı' paragrafı telif satırını taşıyor (Telif © <yıl> <ad>) ve e-posta içermiyor", /Telif © 20\d\d \S/.test(projPara) && !EMAIL_RE.test(projPara), projPara.slice(0, 200));
-check("README: lisans bölümü LICENSE, THIRD_PARTY_NOTICES.md ve VERI_KAYNAKLARI.md'ye bağlanıyor", ["LICENSE", "THIRD_PARTY_NOTICES.md", "VERI_KAYNAKLARI.md"].every((f) => licSec.includes(`\`${f}\``)));
-check("README: lisans bölümü veri, ses ve yazı tipinin proje lisansı kapsamında OLMADIĞINI söylüyor", /kapsamında DEĞİL/.test(licSec));
-check("README: lisans bölümü Quranic Arabic Corpus'u anıyor ve https://corpus.quran.com'a bağlanıyor (kaynak açıkça belirtilecek + bağlantı şartı)", licSec.includes("Quranic Arabic Corpus") && licSec.includes("https://corpus.quran.com"));
-check("README: lisans bölümü doğrulanamayan kaynaklar için VERI_KAYNAKLARI.md'ye yönlendiriyor", /doğrulanamayan/i.test(licSec));
+check("README.tr.md: lisans bölümünde 'Proje lisansı' paragrafı var", projPara.length > 0);
+check(`README.tr.md: 'Proje lisansı' paragrafı LICENSE'taki lisansı (\`${SPDX}\`) söylüyor`, SPDX !== undefined && projPara.includes(`\`${SPDX}\``), SPDX);
+check("README.tr.md: 'Proje lisansı' paragrafı telif satırını taşıyor (Telif © <yıl> <ad>) ve e-posta içermiyor", /Telif © 20\d\d \S/.test(projPara) && !EMAIL_RE.test(projPara), projPara.slice(0, 200));
+check("README.tr.md: lisans bölümü LICENSE, THIRD_PARTY_NOTICES.md ve VERI_KAYNAKLARI.md'ye bağlanıyor", ["LICENSE", "THIRD_PARTY_NOTICES.md", "VERI_KAYNAKLARI.md"].every((f) => licSec.includes(`\`${f}\``)));
+check("README.tr.md: lisans bölümü veri, ses ve yazı tipinin proje lisansı kapsamında OLMADIĞINI söylüyor", /kapsamında DEĞİL/.test(licSec));
+check("README.tr.md: lisans bölümü Quranic Arabic Corpus'u anıyor ve https://corpus.quran.com'a bağlanıyor (kaynak açıkça belirtilecek + bağlantı şartı)", licSec.includes("Quranic Arabic Corpus") && licSec.includes("https://corpus.quran.com"));
+check("README.tr.md: lisans bölümü doğrulanamayan kaynaklar için VERI_KAYNAKLARI.md'ye yönlendiriyor", /doğrulanamayan/i.test(licSec));
+
+// İngilizce README: aynı bilgiler İngilizce yazıldı; yukarıdaki denetimlerin karşılıkları (iki dilin aynı lisansı ve aynı
+// koşulları söylemesi). Cümle denetimleri boşluk sayısına duyarsız (satır kaydırma).
+const licSecEn = section(readmeEn, /^## License and copyright\s*$/m).replace(/\s+/g, " ");
+check('README.md: "## License and copyright" bölümü var', licSecEn.length > 0);
+const projParaEn = (/\*\*Project license\.\*\*(.*?)\*\*Not covered\.\*\*/.exec(licSecEn) || [, ""])[1];
+check("README.md: lisans bölümünde 'Project license' paragrafı var", projParaEn.length > 0);
+check(`README.md: 'Project license' paragrafı LICENSE'taki lisansı (\`${SPDX}\`) söylüyor`, SPDX !== undefined && projParaEn.includes(`\`${SPDX}\``), SPDX);
+check("README.md: 'Project license' paragrafı telif satırını taşıyor (Copyright © <yıl> <ad>) ve e-posta içermiyor", /Copyright © 20\d\d \S/.test(projParaEn) && !EMAIL_RE.test(projParaEn), projParaEn.slice(0, 200));
+check("README.md: lisans bölümü LICENSE, THIRD_PARTY_NOTICES.md ve VERI_KAYNAKLARI.md'ye bağlanıyor", ["LICENSE", "THIRD_PARTY_NOTICES.md", "VERI_KAYNAKLARI.md"].every((f) => licSecEn.includes(`\`${f}\``)));
+check("README.md: lisans bölümü veri, ses ve yazı tipinin proje lisansı kapsamında OLMADIĞINI söylüyor", /are NOT covered by the project's own license/.test(licSecEn));
+check("README.md: lisans bölümü Quranic Arabic Corpus'u anıyor ve https://corpus.quran.com'a bağlanıyor (kaynak açıkça belirtilecek + bağlantı şartı)", licSecEn.includes("Quranic Arabic Corpus") && licSecEn.includes("https://corpus.quran.com"));
+check("README.md: lisans bölümü kaynakların hak durumunun doğrulanamadığını söylüyor ve hukuki görüş olmadığını belirtiyor", /could not be verified/.test(licSecEn) && /This is not legal advice\./.test(licSecEn));
 
 // ---- 2. THIRD_PARTY_NOTICES.md ----------------------------------------------------------
 const notices = readText("THIRD_PARTY_NOTICES.md");
@@ -245,7 +260,7 @@ check("VERI_KAYNAKLARI.md: 'Hak sahibiyseniz' ve 'Yeni veri eklerken' bölümler
 }
 
 // ---- 5. E-posta adresi yok ----------------------------------------------------------------
-for (const f of ["LICENSE", "THIRD_PARTY_NOTICES.md", "VERI_KAYNAKLARI.md", "README.md", "GELISTIRICI.md", "TEST_FOYU.md"]) {
+for (const f of ["LICENSE", "THIRD_PARTY_NOTICES.md", "VERI_KAYNAKLARI.md", "README.md", "README.tr.md", "GELISTIRICI.md", "TEST_FOYU.md"]) {
   const t = exists(f) ? readText(f) : "";
   const m = EMAIL_RE.exec(t);
   check(`${f}: e-posta adresi içermiyor (telif sahibi adı yazılır, e-posta yazılmaz)`, !m, m && m[0].replace(/^(.).*(@.*)$/, "$1***$2"));
@@ -293,7 +308,8 @@ for (const f of ["LICENSE", "THIRD_PARTY_NOTICES.md", "VERI_KAYNAKLARI.md", "REA
   }
   const rule = (/\.ezber-modal-footer\s*\{([^}]*)\}/.exec(readText("css", "style.css")) || [, ""])[1];
   check("css: .ezber-modal-footer iki bağlantıyı yan yana diziyor, dar ekranda alta kaydırıyor (flex + wrap)", /display:\s*flex/.test(rule) && /flex-wrap:\s*wrap/.test(rule), rule);
-  check('README: lisans bölümü uygulamadaki "Kaynaklar ve lisanslar" bağlantısını anıyor', licSec.includes('"Kaynaklar ve lisanslar"'));
+  check('README.tr.md: lisans bölümü uygulamadaki "Kaynaklar ve lisanslar" bağlantısını anıyor', licSec.includes('"Kaynaklar ve lisanslar"'));
+  check('README.md: lisans bölümü uygulamadaki "Kaynaklar ve lisanslar" bağlantısını anıyor', licSecEn.includes('"Kaynaklar ve lisanslar"'));
   const atifSec = section(sources, /^## 10\. Atıf yükümlülükleri\s*$/m);
   check("VERI_KAYNAKLARI.md: '10. Atıf yükümlülükleri' bölümü var", atifSec.length > 0);
   check('VERI_KAYNAKLARI.md: bölüm 10 uygulamadaki "Kaynaklar ve lisanslar" bağlantısını anıyor', atifSec.includes('"Kaynaklar ve lisanslar"'));
@@ -315,7 +331,8 @@ for (const f of ["LICENSE", "THIRD_PARTY_NOTICES.md", "VERI_KAYNAKLARI.md", "REA
   const hashFile = sha256(readBuf("data", "tafsir-saadi.json"));
   check("data/tafsir-saadi.json belgedeki SHA-256 özetiyle aynı (QuranEnc 'değişiklik yapmama' şartı; dosya bilerek güncellendiyse VERI_KAYNAKLARI.md bölüm 5'teki özeti ve sürümü de güncelleyin)", !!hashDoc && hashFile === hashDoc[1], `dosyada ${hashFile}`);
   check("VERI_KAYNAKLARI.md: bölüm 10 QuranEnc.com atıf yükümlülüğünü anıyor", section(sources, /^## 10\. Atıf yükümlülükleri\s*$/m).includes("QuranEnc.com"));
-  check("README: lisans bölümü Sa'dî tefsirinin kaynağı QuranEnc.com'u anıyor ve https://quranenc.com/tr/home'a bağlanıyor", licSec.includes("QuranEnc.com") && licSec.includes("https://quranenc.com/tr/home"));
+  check("README.tr.md: lisans bölümü Sa'dî tefsirinin kaynağı QuranEnc.com'u anıyor ve https://quranenc.com/tr/home'a bağlanıyor", licSec.includes("QuranEnc.com") && licSec.includes("https://quranenc.com/tr/home"));
+  check("README.md: lisans bölümü Sa'dî tefsirinin kaynağı QuranEnc.com'u anıyor ve https://quranenc.com/tr/home'a bağlanıyor", licSecEn.includes("QuranEnc.com") && licSecEn.includes("https://quranenc.com/tr/home"));
 }
 
 // ---- 9. Sa'dî tefsiri: uygulamadaki atıf belgelerle tutuyor ----------------------------------------------
@@ -345,8 +362,10 @@ for (const f of ["LICENSE", "THIRD_PARTY_NOTICES.md", "VERI_KAYNAKLARI.md", "REA
     check("VERI_KAYNAKLARI.md: bölüm 10 QuranEnc satırı atfın gösterildiği yerleri ve sürümü söylüyor, 'yok' demiyor", sec10n.includes("ayet panelinde") && sec10n.includes("arama sonuçlarında") && sec10n.includes(credit.version) && !/tefsir panelinde yok/.test(sec10n) && !/Sürüm numarası yok/.test(sec10n));
     check("VERI_KAYNAKLARI.md: bölüm 11 madde 2 atfı eklemeyi artık iş saymıyor ama karşılaştırma/künye/izin işlerini koruyor", !/açık atıf göstermek/.test(sec11n) && /QUL kopyasını QuranEnc metniyle karşılaştırıp/.test(sec11n) && /çevirmenin ya da yayıncının adını/.test(sec11n) && /ek izin gerektirip gerektirmediğini QuranEnc'e sormak/.test(sec11n));
     check("VERI_KAYNAKLARI.md: bölüm 13 yeni tefsir kaynağında atfın js/tafsir.js'teki credit alanına yazılacağını söylüyor", /js\/tafsir\.js/.test(sec13n) && /`credit`/.test(sec13n));
-    check("README: lisans bölümü uygulamada görünen atıf cümlesini AYNEN veriyor (kodla aynı)", licSec.includes(sentence), sentence);
-    check("README: lisans bölümü sürümün doğrulanmadığını söylüyor ve tefsir atfının 'henüz yok' olduğunu iddia etmiyor", /kopyanın o sürüm olduğu doğrulanmadı/.test(licSec) && !/tefsir panelinde QuranEnc\.com'a doğrudan atıf henüz yok/.test(licSec));
+    check("README.tr.md: lisans bölümü uygulamada görünen atıf cümlesini AYNEN veriyor (kodla aynı)", licSec.includes(sentence), sentence);
+    check("README.tr.md: lisans bölümü sürümün doğrulanmadığını söylüyor ve tefsir atfının 'henüz yok' olduğunu iddia etmiyor", /kopyanın o sürüm olduğu doğrulanmadı/.test(licSec) && !/tefsir panelinde QuranEnc\.com'a doğrudan atıf henüz yok/.test(licSec));
+    check("README.md: lisans bölümü uygulamada görünen atıf cümlesini AYNEN veriyor (kodla aynı; cümle uygulamada Türkçe görünür)", licSecEn.includes(sentence), sentence);
+    check("README.md: lisans bölümü sürümün doğrulanmadığını söylüyor ve tefsir atfının 'henüz yok' olduğunu iddia etmiyor", /that the copy is that version was not verified/.test(licSecEn) && !/does not yet credit QuranEnc\.com in the tafsir/.test(licSecEn));
     check("GELISTIRICI.md: 'Lisans ve telif: açık işler' bölümü var ve madde 2 atıf eklemeyi artık iş saymıyor", openN.length > 0 && !/tefsir panelinde yayıncıya ve kaynağa açık atıf/.test(openN) && /atıfta gösterilen sürümün \(/.test(openN), openN.slice(0, 200));
     const panelSec = norm(section(dev, /^## Ayet detay paneli \(kelime meali, meal, tefsir\)\s*$/m));
     check("GELISTIRICI.md: 'Ayet detay paneli' bölümünde 'Kaynağa atıf' paragrafı var, cümleyi AYNEN veriyor ve ekran okuyucuyla denenmediğini söylüyor", panelSec.includes("**Kaynağa atıf.**") && panelSec.includes(sentence) && /gerçek bir ekran okuyucuyla nasıl okunduğu denenmedi/.test(panelSec));

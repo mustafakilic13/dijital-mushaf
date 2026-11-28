@@ -1,290 +1,332 @@
-# Mushaf — Dijital Kur'an-ı Kerim (Digital Khatt V2)
+# Mushaf — Digital Qur'an (Digital Khatt V2)
 
-Tarayıcıda çalışan, 604 sayfalık matbu mushaf görünümlü bir Kur'an-ı Kerim
-okuyucusu: her ayet için kelime meali, meal ve tefsir; konu fihristi; arama;
-kelime vurgulu sesli okuma; ezber araçları. Kurulum ya da hesap gerekmez;
-telefonda ve bilgisayarda açılır, istenirse ana ekrana eklenip internetsiz de
-kullanılır.
+**English** | [Türkçe](README.tr.md)
 
-**Canlı:** https://mustafakilic13.github.io/dijital-mushaf/
+A Qur'an reader for the browser that looks like the printed mushaf (604
+pages): a word-by-word translation, a translation and a tafsir (commentary)
+for every verse; a topic index; search; audio recitation with word
+highlighting; and memorization tools. No installation or account is needed;
+it opens on a phone or a computer and, if you like, can be added to the home
+screen and used offline.
 
-Bu belge kullanıcılar içindir. Kodu incelemek, yerelde çalıştırmak, test etmek
-ya da katkı vermek isterseniz [GELISTIRICI.md](GELISTIRICI.md)'ye bakın.
+**Live:** https://mustafakilic13.github.io/dijital-mushaf/
 
-## Neler var
+> **Language note.** The interface and every text shown in the app (the
+> translation, the word-by-word translation, topics, surah information and the
+> tafsir) are currently **Turkish only**; an English interface and English
+> translations are planned ([Known limitations](#known-limitations)). This
+> document quotes button and window names as they appear in the app, with an
+> English gloss in parentheses.
 
-- **Mushaf sayfaları:** matbu mushaf düzeninde 604 sayfa; satırlar, harflerin
-  arasına kaşide (hat uzatması) eklenerek sütun genişliğine oturtuluyor
-  (Digital Khatt V2 tekniği). Metin seçilip kopyalanabiliyor.
-- **Gezinme:** cüz, hizb, rub, menzil, sure ve sayfa numarasıyla; kaldığınız
-  yer hatırlanıyor.
-- **Ayet detayı:** bir ayete dokununca altında kelime kelime Türkçe karşılık,
-  meal (Elmalılı Muhammed Hamdi Yazır) ve Sa'dî tefsiri açılıyor.
-- **Konu Fihristi** (konulara göre ayetler) ve **Sure Bilgisi** (her surenin
-  tanıtımı).
-- **Arama:** ayete, sureye, cüze ya da sayfaya git; sure, konu, meal, kelime
-  meali, Arapça metin ve (isteğe bağlı) tefsir içinde ara.
-- **Sesli okuma:** iki kârî; okunan kelime sayfada vurgulanıyor.
-- **Ezber:** dinle, oku, yaz.
-- **Klavye ve ekran okuyucu** ile kullanılabiliyor.
-- **Kurulabilir, çevrimdışı çalışan** bir PWA.
+This document is for users. If you want to read the code, run it locally, test
+it or contribute, see [GELISTIRICI.md](GELISTIRICI.md) (currently in Turkish).
 
-Her birinin ayrıntısı aşağıda.
+## Features
 
-## Kullanım
+- **Mushaf pages:** 604 pages in the printed mushaf layout; lines are fitted to
+  the column width by adding kashida (calligraphic elongation) between the
+  letters (the Digital Khatt V2 technique). Text can be selected and copied.
+- **Navigation:** by juz, hizb, rub, manzil, surah and page number; the app
+  remembers where you left off.
+- **Verse details:** tapping a verse opens, below it, a word-by-word Turkish
+  translation, a translation (Elmalılı Muhammed Hamdi Yazır) and the Sa'dî
+  tafsir.
+- **Topic Index** (verses by topic) and **Surah Info** (an introduction to each
+  surah).
+- **Search:** go to a verse, surah, juz or page; search surahs, topics, the
+  translation, the word-by-word translation, the Arabic text and (optionally)
+  the tafsir.
+- **Audio recitation:** two reciters; the word being recited is highlighted on
+  the page.
+- **Memorization:** listen, read, write.
+- **Usable with a keyboard and a screen reader.**
+- **An installable PWA that works offline.**
 
-### Gezinme
+Details of each follow below.
 
-Üst çubukta üç düğme var: **Cüz** (solda), **Sayfa** (ortada) ve **Sure**
-(sağda). Her biri o an bulunduğunuz yeri gösterir; dokununca ilgili listeyi ya
-da sayfa girişini açar.
+## Usage
 
-- **Cüz** düğmesi Cüz, Hizb, Rub ve Menzil sekmeli bir liste açar; bir satıra
-  dokunmak o birimin ilk ayetine götürür.
-- **Sayfa** düğmesi bir sayfa numarası alanı, − / + düğmeleri ve bir kaydırıcı
-  sunar.
-- **Sure** düğmesi 114 sureyi listeler. Bir sureye dokunmak 1. ayetine
-  götürür; satırın yanındaki ok simgesi surenin ayet numaralarını açar, bir
-  ayet numarasına dokunmak o ayete götürür.
+### Navigation
 
-**Sayfa çevirme:** parmağınızı kaydırarak (sağa kaydırmak ileri), ekranın
-kenarlarındaki ok düğmeleriyle ya da klavyedeki ← / → tuşlarıyla. Ok düğmeleri
-ve tuşlar, sonraki sayfanın mushafta sola doğru olmasına uyar: soldaki ok (ve
-← tuşu) ileri, sağdaki ok (ve → tuşu) geri götürür. Son sayfadan sonra ilk
-sayfaya, ilk sayfadan geri gidince son sayfaya dönülür.
+The top bar has three buttons: **Cüz** (Juz; on the left), **Sayfa** (Page; in
+the middle) and **Sure** (Surah; on the right). Each shows where you are now;
+tapping it opens the matching list or the page input.
 
-**Ayet seçimi:** sayfada her zaman bir ayet seçilidir (altın renkte
-vurgulanır). Sayfadaki başka bir ayetin metnine dokunarak seçimi
-değiştirirsiniz; bu aynı zamanda ayet detayını açar (aşağıya bakın).
+- The **Cüz** button opens a list with Juz, Hizb, Rub and Menzil (Manzil) tabs;
+  tapping a row takes you to the first verse of that unit.
+- The **Sayfa** button offers a page-number field, − / + buttons and a slider.
+- The **Sure** button lists the 114 surahs. Tapping a surah takes you to verse 1
+  of that surah; the arrow icon beside a row opens the surah's verse numbers,
+  and tapping a verse number takes you to that verse.
 
-**Konumunuz:** son bakılan sayfa ve ayet tarayıcınızda saklanır; uygulamayı
-yeniden açtığınızda kaldığınız yerden devam edersiniz. Adres çubuğundaki
-`#page=N` (ör. `.../dijital-mushaf/#page=50`) o sayfayı açan bir bağlantıdır;
-paylaşabilir ya da yer imine ekleyebilirsiniz. Uygulama açıkken ekranın
-kararmaması istenir (tarayıcınız destekliyorsa).
+**Turning pages:** by swiping (swiping right goes forward), with the arrow
+buttons at the screen edges, or with the ← / → keys on the keyboard. The arrow
+buttons and keys follow the mushaf, where the next page lies to the left: the
+left arrow (and the ← key) goes forward, the right arrow (and the → key) goes
+back. After the last page it wraps around to the first page, and going back
+from the first page takes you to the last.
 
-### Ayet detayı
+**Verse selection:** one verse is always selected on the page (highlighted in
+gold). You change the selection by tapping the text of another verse on the
+page; this also opens the verse details (see below).
 
-Sayfada bir ayetin metnine dokunun: ayet seçilir ve ayetin son satırından
-hemen sonra bir panel açılır (sayfanın kalanı aşağı kayar). Panelde sırayla
-şunlar var:
+**Your position:** the last page and verse you viewed are stored in your
+browser; when you reopen the app you continue where you left off. `#page=N` in
+the address bar (e.g. `.../dijital-mushaf/#page=50`) is a link that opens that
+page; you can share it or bookmark it. While the app is open it asks the
+browser to keep the screen from turning off (if your browser supports it).
 
-- **Konu etiketleri** (ayetin konuları varsa): birine dokunmak Konu Fihristi'ni
-  açar.
-- **Kelime meali:** ayetin her Arapça kelimesi ve Türkçe karşılığı.
-- **Meal:** Elmalılı Muhammed Hamdi Yazır'ın sadeleştirilmiş Türkçe meali.
-- **Tefsir:** "Tefsîr-i Sa'dî" düğmesine basınca açılır, tekrar basınca
-  kapanır; metnin altında çevirinin kaynağı (QuranEnc.com) gösterilir.
+### Verse details
 
-Paneli kapatmak için aynı ayete ya da başka bir ayete tekrar dokunun, **Kapat**
-düğmesine ya da **Esc** tuşuna basın.
+Tap the text of a verse on the page: the verse is selected and a panel opens
+right after the verse's last line (the rest of the page moves down). The panel
+contains, in order:
 
-### Konu Fihristi ve Sure Bilgisi
+- **Topic tags** (if the verse has topics): tapping one opens the Topic Index.
+- **Word-by-word translation:** each Arabic word of the verse with its Turkish
+  equivalent.
+- **Translation:** the simplified Turkish translation by Elmalılı Muhammed
+  Hamdi Yazır.
+- **Tafsir:** opens when you press the "Tefsîr-i Sa'dî" button and closes when
+  you press it again; the source of the translation (QuranEnc.com) is shown
+  below the text.
 
-**Konu Fihristi.** Bir konu etiketine dokununca açılan pencerede konunun Arapça
-adı ve açıklaması, ana, ilişkili ve alt konuları ve o konuya bağlı bütün ayetler
-(Arapça metin ve meal) listelenir. Konular arasında aynı pencerede gezinebilir,
-**Geri** düğmesiyle bir adım geri dönebilirsiniz; "Mushaf'ta Ayete Git"
-düğmesi ayeti kendi sayfasında açar.
+To close the panel, tap the same verse or another verse again, or press the
+**Kapat** (Close) button or the **Esc** key.
 
-**Sure Bilgisi.** Sayfadaki sure başlığı kutusuna dokununca o sureyi tanıtan bir
-pencere açılır: ayet sayısı, iniş yeri ve cüz bilgisi ile surenin ismi, iniş
-dönemi gibi başlıklı bölümler. Metindeki ayet bağlantıları aynı pencerede
-ayetin Arapçasını ve mealini gösterir; sure bağlantıları o sureye gitmeyi
-teklif eder.
+### Topic Index and Surah Info
 
-### Arama
+**Topic Index (Konu Fihristi).** The window that opens when you tap a topic tag
+lists the topic's Arabic name and description, its main, related and sub-topics,
+and all the verses linked to the topic (Arabic text and translation). You can
+move between topics in the same window and go one step back with the **Geri**
+(Back) button; the "Mushaf'ta Ayete Git" (Go to the verse in the Mushaf) button
+opens the verse on its own page.
 
-Alt çubuktaki **Arama** düğmesi arama penceresini açar. Kutu boşken son
-aramalarınız ve popüler konular görünür; yazdıkça sonuçlar bölümlere ayrılır:
+**Surah Info (Sure Bilgisi).** Tapping the surah header box on a page opens a
+window introducing that surah: the number of verses, the place of revelation
+and the juz, followed by titled sections such as the surah's names and the
+period of revelation. Verse links in the text show the verse's Arabic and
+translation in the same window; surah links offer to go to that surah.
 
-- **Git:** `2:255`, `Bakara 255`, `yasin suresi`, `36. sure`, `cüz 30` ya da
-  `sayfa 50` gibi bir hedef yazarsanız doğrudan oraya gidebilirsiniz; **Enter**
-  ilk hedefe götürür.
-- **Sureler:** Türkçe ya da İngilizce yazılışıyla veya Arapça adıyla ("ihlas",
-  "imran", "al baqarah").
-- **Konular:** Konu Fihristi'nde konu adına göre.
-- **Ayetler:** mealin tam metninde; yazdığınız bütün sözcükleri içeren ayetler
-  gösterilir (hiçbirinde hepsi yoksa en az birini içerenler, bir notla).
-- **Kelime meali:** kelime karşılıklarında.
-- **Arapça metin:** Arapça harflerle yazarsanız ayetlerin Arapça metninde
-  (harekesiz de yazabilirsiniz).
-- **Tefsir (Sa'dî):** varsayılan olarak kapalıdır; sonuçların altındaki
-  "Sa'dî tefsirinde de ara" düğmesine basınca tefsir metni (yaklaşık 8 MB)
-  indirilir ve onda da aranır.
+### Search
 
-Büyük/küçük harf, Türkçe karakter ve şapka farkı önemli değil ("sukur" ile
-"şükür" aynı sonucu verir); "sabır" aranınca "sabrı" gibi ekli biçimler de
-bulunur. Bir sonuca dokunmak sizi ayete, sureye ya da konuya götürür.
+The **Arama** (Search) button on the bottom bar opens the search window. When
+the box is empty your recent searches and popular topics are shown; as you
+type, the results are grouped into sections:
 
-### Sesli okuma
+- **Git** (Go to): type a target such as `2:255`, `al-baqarah 255`, `36. sure`,
+  `juz 30` or `page 50` to go straight there; **Enter** takes you to the first
+  target. (*Sure* is Turkish for surah.)
+- **Sureler** (Surahs): by their Turkish or English spelling or their Arabic
+  name ("ihlas", "imran", "al baqarah").
+- **Konular** (Topics): by topic name in the Topic Index.
+- **Ayetler** (Verses): in the full text of the translation; verses that
+  contain all the words you typed are shown (if none has all of them, those
+  with at least one are shown, with a note).
+- **Kelime meali** (Word-by-word translation): in the word equivalents.
+- **Arapça metin** (Arabic text): if you type in Arabic letters, in the Arabic
+  text of the verses (you can also type without vowel marks).
+- **Tefsir (Sa'dî)** (Tafsir): off by default; press the button below the
+  results, "Sa'dî tefsirinde de ara" (Search the Sa'dî tafsir too), to download
+  the tafsir text (about 8 MB) and search it as well.
 
-Alt çubuktaki **Oynat** düğmesi, seçili ayetten (seçili ayet yoksa sayfanın ilk
-ayetinden) başlayıp Kur'an'ın sonuna (114:6) kadar kesintisiz okur. Okunan
-kelime sayfada vurgulanır, sayfa kendiliğinden çevrilir. Çalarken düğme
-**Duraklat** olur; tekrar basınca kaldığı ayetten devam edilir. Bir surenin 1.
-ayeti okunurken önce Fâtiha'da istiâze (eûzü), Tevbe dışındaki diğer surelerde
-besmele okunur.
+Case, Turkish characters and circumflexes do not matter ("sukur" and "şükür"
+give the same result); searching "sabır" also finds inflected forms such as
+"sabrı". Tapping a result takes you to the verse, surah or topic.
 
-Kârî **Husarî (Mücevved)**'dir; **Abdülbâsıt Abdüssamed (Mücevved)** yalnızca
-Ezber > Dinle'de seçilebilir. Ayet sesleri internetten gelir
-([Gizlilik](#gizlilik)); dinlediğiniz ayetler tarayıcıda saklanır ve sonradan
-internetsiz de çalınabilir ([Bilinen sınırlar](#bilinen-sınırlar)).
+### Audio recitation
 
-### Ezber
+The **Oynat** (Play) button on the bottom bar plays continuously, starting from
+the selected verse (from the first verse on the page if none is selected) up to
+the end of the Qur'an (114:6). The word being recited is highlighted on the page
+and the page turns by itself. While playing, the button becomes **Duraklat**
+(Pause); pressing it again resumes from the verse where it stopped. Before
+verse 1 of a surah, the isti'adha (a'udhu) is recited for al-Fatiha and the
+basmala for every other surah except at-Tawba.
 
-Alt çubuktaki **Ezber** düğmesi üç sekmeli bir pencere açar. Üçünde de bir sure
-ve bir başlangıç / bitiş ayeti seçersiniz; son ayarlarınız hatırlanır.
+The reciter is **Husarî (Mücevved)** (Mahmoud Khalil al-Husary, mujawwad
+style); **Abdülbâsıt Abdüssamed (Mücevved)** (Abdul Basit Abdus Samad, mujawwad
+style) can be chosen only in Ezber > Dinle. The verse audio comes from the
+internet ([Privacy](#privacy)); the verses you listen to are stored in the
+browser and can later be played offline too
+([Known limitations](#known-limitations)).
 
-- **Dinle:** kârîyi, her ayetin kaç kez okunacağını (**Ayet Tekrar Sayısı**) ve
-  bütün aralığın kaç kez baştan alınacağını (**Aynısını Tekrar Sayısı**)
-  seçersiniz (1-99). Okuma birikimlidir: 1. ayet seçtiğiniz kadar okunur, sonra
-  aralığın başından o ayete kadar her ayet bir kez tekrarlanır; sonra 2. ayet,
-  yine başından 2. ayete kadar tekrar... Böylece zincir her ayette uzar.
-- **Oku:** sıradaki ayet ve sonrakiler kapaklarla gizlenir. Sıradaki ayete
-  dokundukça sıradaki kelime açılır ve Türkçe karşılığı kısa süre gösterilir.
-  Son kelime açılınca ayet okunur ve sıradaki ayete geçilir.
-- **Yaz:** aynı gizleme; bu kez ekrandaki Arapça klavyeden (Arapça klavye
-  düzeniniz açıksa gerçek klavyeden de) ayetin harflerini sırayla yazarsınız.
-  Doğru harf açılır; yanlış tuşta hiçbir şey olmaz. 💡 tuşu, sıradaki kelimenin
-  Türkçe anlamını gösterir.
+### Memorization
 
-Oku ve Yaz oturumu sürerken Ezber düğmesi **Bitir**'e dönüşür; basınca
-kapaklar kalkar ve oturum biter.
+The **Ezber** (Memorization) button on the bottom bar opens a window with three
+tabs. In all three you choose a surah and a start / end verse; your last
+settings are remembered.
 
-## Klavye ve ekran okuyucu
+- **Dinle** (Listen): you choose the reciter, how many times each verse is
+  recited (**Ayet Tekrar Sayısı**, verse repeat count) and how many times the
+  whole range is restarted from the beginning (**Aynısını Tekrar Sayısı**,
+  range repeat count) (1-99). Playback is cumulative: verse 1 is recited as
+  many times as you chose, then every verse from the start of the range up to
+  that verse is repeated once; then verse 2, then again from the start up to
+  verse 2... So the chain grows longer with every verse.
+- **Oku** (Read): the current verse and the ones after it are hidden by covers.
+  Each time you tap the current verse the next word is revealed and its Turkish
+  equivalent is shown briefly. When the last word is revealed the verse is
+  recited and the next verse becomes the current one.
+- **Yaz** (Write): the same hiding; this time you type the letters of the verse
+  in order on the on-screen Arabic keyboard (or on a physical keyboard if your
+  Arabic keyboard layout is active). The correct letter is revealed; nothing
+  happens on a wrong key. The 💡 key shows the Turkish meaning of the next word.
 
-Uygulama klavyeyle ve ekran okuyucuyla kullanılabilsin diye yazıldı:
+While an Oku or Yaz session is running, the Ezber button turns into **Bitir**
+(Finish); pressing it removes the covers and ends the session.
 
-| Tuş | Ne yapar |
+## Keyboard and screen readers
+
+The app was written to be usable with a keyboard and a screen reader:
+
+| Key | What it does |
 |---|---|
-| ← / → | Sonraki / önceki sayfa (ekrandaki ok düğmeleriyle aynı yön; bir pencere açıkken ya da ok tuşlarını kendisi kullanan bir öğedeyken çalışmaz) |
-| ↑ / ↓, Home, End | Sayfa gezgininde ayetler arasında gider ve gittiği ayeti seçer |
-| Enter / Boşluk | Sayfa gezgininde ayet detayını açar ya da kapatır; sure başlığı düğmesinde Sure Bilgisi'ni açar |
-| Esc | Açık pencereyi ya da ayet detayını kapatır |
-| ← / →, Home, End | Pencerelerdeki sekmeler arasında gider (Cüz penceresi, Ezber) |
-| ↑ / ↓, Home, End, PageUp, PageDown | Pencerelerdeki listelerde (sure, cüz, Ezber seçicileri, ayet numaraları) satırlar arasında gider; ayet numaralarında ← / → de çalışır. Her liste tek bir Tab durağıdır |
+| ← / → | Next / previous page (same direction as the on-screen arrow buttons; does not work while a window is open or on an element that uses the arrow keys itself) |
+| ↑ / ↓, Home, End | Moves between the verses in the page navigator and selects the verse it moves to |
+| Enter / Space | In the page navigator, opens or closes the verse details; on a surah header button, opens Surah Info |
+| Esc | Closes the open window or the verse details |
+| ← / →, Home, End | Moves between the tabs in windows (Cüz window, Ezber) |
+| ↑ / ↓, Home, End, PageUp, PageDown | Moves between the rows of the lists in windows (surah, juz, Ezber pickers, verse numbers); ← / → also work on verse numbers. Each list is a single Tab stop |
 
-**Sayfa gezgini:** görünmeyen ama Tab ile ulaşılan bu bölgede, sayfadaki her
-sure başlığı ve her ayet bir düğmedir (ör. "Fâtiha Suresi, 3. ayet"). Ayet
-detayına ve Sure Bilgisi'ne klavyeyle ve ekran okuyucuyla bu yoldan ulaşılır.
+**Page navigator:** in this invisible region that you reach with Tab, every
+surah header and every verse on the page is a button (for example
+"Fâtiha Suresi, 3. ayet", that is, surah al-Fatiha, verse 3). Verse details and
+Surah Info are reached through it with the keyboard and with a screen reader.
 
-Sayfa, sure ve ayet geçişleri ekran okuyucuya duyurulur (ör. "Sayfa 2, Bakara
-Suresi, 1. ayet"). Ezber > Oku'da bir kelime açmak için "Sıradaki kelimeyi aç"
-düğmesi, Ezber > Yaz'da oklarla gezilen ekrandaki Arapça klavye vardır.
+Page, surah and verse changes are announced to the screen reader (for example
+"Sayfa 2, Bakara Suresi, 1. ayet", that is, page 2, surah al-Baqarah, verse 1).
+In Ezber > Oku there is a "Sıradaki kelimeyi aç" (Reveal the next word) button
+for revealing a word, and in Ezber > Yaz an on-screen Arabic keyboard that you
+move around with the arrow keys.
 
-Bunlar otomatik testlerle ve başsız bir Chromium'da ölçülerek doğrulandı;
-**NVDA, JAWS, VoiceOver ve TalkBack ile gerçek cihaz testi yapılmadı**
-([Bilinen sınırlar](#bilinen-sınırlar)).
+These were verified with automated tests and by measuring in a headless
+Chromium; **no real-device testing was done with NVDA, JAWS, VoiceOver and
+TalkBack** ([Known limitations](#known-limitations)).
 
-## Çevrimdışı kullanım ve kurulum
+## Offline use and installation
 
-Mushaf bir PWA'dır: tarayıcınızın "Ana ekrana ekle" ya da "Uygulamayı yükle"
-seçeneğiyle uygulama gibi kurabilirsiniz.
+Mushaf is a PWA: you can install it like an app with your browser's "Add to
+Home screen" or "Install app" option.
 
-- **İlk ziyarette** uygulama dosyaları ve temel veri (Arapça metin, meal,
-  gezinme tabloları) indirilir; sonrasında internet olmadan açılır ve Arapça
-  metni ile Türkçe meali gösterir.
-- **İlk kullanımda** indirilip saklananlar: kelime meali, Konu Fihristi, Sure
-  Bilgisi, Sa'dî tefsiri ve sesli okumadaki kelime zamanlamaları (bunlar için
-  ilk seferde internet gerekir). Sure başlıkları, kurulumdan sonraki birkaç
-  dakika içinde arka planda indirilir.
-- **Ses:** dinlediğiniz ayetler saklanır. Tarayıcının depolama kotası dolmaya
-  yaklaşınca en eski kayıtlar kendiliğinden silinir. Fâtiha'dan önce çalan
-  eûzü klipleri kurulumla birlikte inen dosyalardır.
-- **Güncelleme:** internet varken uygulama her açılışta en güncel sürümünü
-  alır; bir şey yapmanız gerekmez.
+- **On the first visit** the app files and the essential data (Arabic text,
+  translation, navigation tables) are downloaded; after that it opens without
+  internet and shows the Arabic text and the Turkish translation.
+- **On first use** the following are downloaded and stored: the word-by-word
+  translation, the Topic Index, Surah Info, the Sa'dî tafsir and the word
+  timings used by audio recitation (these need internet the first time). Surah
+  headers are downloaded in the background within a few minutes after
+  installation.
+- **Audio:** the verses you listen to are stored. When the browser's storage
+  quota is nearly full, the oldest entries are deleted automatically. The
+  a'udhu clips played before al-Fatiha are files that come with the
+  installation.
+- **Updates:** while online, the app fetches its latest version every time it
+  is opened; you do not have to do anything.
 
-## Gizlilik
+## Privacy
 
-- Hesap, reklam ya da izleme yoktur. Uygulamanın sayfaları ve verileri (mushaf
-  metni, meal, tefsir, konular...) aynı siteden gelir. Site GitHub Pages'te
-  barındırılır; barındırıcı olarak GitHub'ın kendi gizlilik koşulları geçerlidir.
-- Dışarıdaki tek sunucu, ayet seslerinin geldiği `audio-cdn.tarteel.ai`'dir.
-  Ses çalmadıkça (Oynat, Ezber) bu sunucuya istek yapılmaz; çaldığınızda
-  tarayıcınız o sunucuya bağlanır ve IP adresiniz o sunucu tarafından görülür.
-- Tarayıcınızda şunlar saklanır: son bakılan sayfa ve ayet, son aramalarınız,
-  Ezber ayarlarınız ve çevrimdışı çalışma için önbellek (uygulama dosyaları,
-  veriler, dinlediğiniz sesler). Hiçbiri bir sunucuya gönderilmez; tarayıcınızın
-  site verilerini silerek temizleyebilirsiniz.
-- Ezber penceresinin altındaki GitHub bağlantıları ("Kaynak Kod", "Kaynaklar ve
-  lisanslar") yalnızca dokunduğunuzda açılır.
+- There are no accounts, ads or tracking. The app's pages and data (mushaf
+  text, translation, tafsir, topics...) come from the same site. The site is
+  hosted on GitHub Pages; as the host, GitHub's own privacy terms apply.
+- The only outside server is `audio-cdn.tarteel.ai`, where the verse audio
+  comes from. No request is made to this server unless audio is played (Oynat,
+  Ezber); when you play audio your browser connects to that server and your IP
+  address is seen by that server.
+- The following are stored in your browser: the last page and verse you viewed,
+  your recent searches, your Ezber settings and the cache for offline use (app
+  files, data, the audio you listened to). None of it is sent to a server; you
+  can clear it by deleting your browser's site data.
+- The GitHub links under the Ezber window ("Kaynak Kod" (Source Code),
+  "Kaynaklar ve lisanslar" (Sources and licenses)) open only when you tap them.
 
-## Bilinen sınırlar
+## Known limitations
 
-- **Gerçek cihaz testi sınırlı.** Arayüz ve erişilebilirlik, otomatik testlerle
-  ve başsız bir Chromium'da denendi. Gerçek cihazda yalnızca birkaç kart
-  koşuldu, hepsi bir Android 16 telefonda Firefox 160 ile: temel işlevlerin
-  hızlı denemesi (föyün A bölümü: sayfa, gezinme, ayet paneli, konular, arama,
-  sesli okuma, Ezber, ekran yönü; Titanium'da da, Chromium tabanlı),
-  okunabilirlik (D3), ayet sesi ve çevrimdışı eûzü (G3, yalnızca Firefox) ile
-  kurulum ve çevrimdışı açılış (G5). Hepsi çalıştı. NVDA, JAWS, VoiceOver ve
-  TalkBack ile, Safari'de, masaüstü tarayıcılarda ve tabletlerde denenmedi.
-  Denenecekler adım adım ve güncel durum [TEST_FOYU.md](TEST_FOYU.md)'de.
-- **Ses internet ister.** Ayet sesleri Tarteel'in sunucusundan gelir; ilk
-  dinleme için internet ve o sunucunun erişilebilir olması gerekir. Çevrimdışı
-  ses önbelleği yalnızca sahte bir ses sunucusuyla (Chromium'da) sınandı,
-  gerçek sunucuyla sınanmadı.
-- **Tefsir tek: Sa'dî (Türkçe).**
-- **Veri hataları olabilir.** Verilerin çoğu QUL'dan alındı ve kaynaktaki
-  hatalar uygulamaya geçmiş olabilir (kelime mealindeki bilinen bir kayma, 2:267,
-  düzeltildi). Bir hata görürseniz bildirin.
-- **Hak durumu:** bazı kaynakların hak sahibi ve izin durumu doğrulanamadı
-  ([Lisans ve telif](#lisans-ve-telif)).
+- **Real-device testing is limited.** The interface and accessibility were
+  tried with automated tests and in a headless Chromium. On real devices only a
+  few cards of the manual test sheet were run, all on an Android 16 phone with
+  Firefox 160: a quick check of the basic functions (section A of the sheet:
+  page, navigation, verse panel, topics, search, audio recitation, Ezber,
+  screen orientation; also in Titanium, which is Chromium-based), readability
+  (D3), verse audio and the offline a'udhu clip (G3, Firefox only) and
+  installation and offline opening (G5). All of them worked. It was not tried
+  with NVDA, JAWS, VoiceOver and TalkBack, in Safari, in desktop browsers or on
+  tablets. What is left to try, step by step, and the current status are in
+  [TEST_FOYU.md](TEST_FOYU.md) (in Turkish).
+- **Audio needs internet.** The verse audio comes from Tarteel's server; the
+  first listen needs internet and that server to be reachable. The offline
+  audio cache was tested only with a fake audio server (in Chromium), not with
+  the real server.
+- **Only one tafsir: Sa'dî (Turkish).**
+- **There may be data errors.** Most of the data was taken from QUL and errors
+  in the source may have carried over into the app (a known shift in the
+  word-by-word translation, at 2:267, has been fixed). If you see an error,
+  please report it.
+- **Rights status:** the rights holder and permission status of some sources
+  could not be verified ([License and copyright](#license-and-copyright)).
+- **The interface and content are Turkish.** The interface, the translation,
+  the word-by-word translation, the Topic Index, Surah Info and the tafsir are
+  currently Turkish only. An English interface and English translations are
+  planned.
 
-## Geliştiriciler için
+## For developers
 
-Derleme adımı yoktur: düz HTML, CSS ve JavaScript'tir ve GitHub Pages'te
-doğrudan çalışır. Mimari, her özelliğin ayrıntıları, erişilebilirlik
-ölçümleri, çevrimdışı önbellekleme, testler ve CI, veri üretimi ve açık işler
-[GELISTIRICI.md](GELISTIRICI.md)'de. Kaynak kod:
-https://github.com/mustafakilic13/dijital-mushaf
+There is no build step: it is plain HTML, CSS and JavaScript and runs directly
+on GitHub Pages. The architecture, the details of every feature, accessibility
+measurements, offline caching, tests and CI, data generation and open work are
+described in [GELISTIRICI.md](GELISTIRICI.md) (currently in Turkish). Source
+code: https://github.com/mustafakilic13/dijital-mushaf
 
-## Lisans ve telif
+## License and copyright
 
-**Proje lisansı.** Bu projede yazılan kod, testler ve belgeler GNU Genel Kamu
-Lisansı'nın 3. sürümü ya da (tercihinize göre) daha sonraki bir sürümü
-(`GPL-3.0-or-later`) altında yayımlanıyor; Telif © 2026 Mustafa Kılıç ve katkıda
-bulunanlar. Geçerli metin, İngilizce `LICENSE` dosyasındadır. Kısaca: kodu
-kullanabilir, inceleyebilir, değiştirebilir ve dağıtabilirsiniz; projeyi ya da
-türevini dağıtan kişi onu aynı lisansla ve kaynak koduyla birlikte sunmalıdır.
-Program HİÇBİR GARANTİ olmadan dağıtılır.
+**Project license.** The code, tests and documentation written for this project
+are released under the GNU General Public License, version 3 or (at your
+option) any later version (`GPL-3.0-or-later`); Copyright © 2026 Mustafa Kılıç
+and contributors. The governing text is in the `LICENSE` file. In short: you
+may use, study, modify and distribute the code; whoever distributes the project
+or a derivative must offer it under the same license, together with the source
+code. The program is distributed WITHOUT ANY WARRANTY.
 
-**Kapsam dışı olanlar.** Aşağıdakiler projenin kendi lisansının kapsamında
-DEĞİL; her biri kendi sahibinin koşullarına tabidir:
+**Not covered.** The following are NOT covered by the project's own license;
+each is subject to its owner's terms:
 
-- **Üçüncü taraf kod, yazı tipi ve logo:** DigitalKhatt (MIT), harfbuzzjs,
-  HarfBuzz, wawoff2 ve Brotli; altbilgideki GitHub logosu ise GitHub'ın
-  markasıdır. Bildirimleri ve lisans metinleri `THIRD_PARTY_NOTICES.md`,
-  `vendor/LICENSE`, `vendor/LICENSE-Apache-2.0` ve
-  `vendor/woff2-decompress/LICENSE` dosyalarında.
-- **Veri, ses ve yazı tipi dosyaları** (`data/`, `audio/`, `fonts/`,
-  `tools/raw-data/`): Arapça metin ve sayfa düzeni, meal, kelime meali, Sa'dî
-  tefsiri, Konu Fihristi, Sure Bilgisi, ses adresleri ve zamanlamaları, eûzü
-  klipleri, sure başlığı yazı tipi. Kaynakları ve lisans durumları dosya dosya
-  `VERI_KAYNAKLARI.md`'de. Bu verilerin çoğunun indirildiği QUL, kullandığımız
-  hiçbir kaynak için lisans bilgisi vermiyor ("We don't have copyright
-  information for this resource."); bu yüzden kaynakların büyük bölümünün hak
-  sahibi ve izin durumu doğrulanamayan olarak kayıtlı. Bu bir hukuki görüş
-  değildir.
+- **Third-party code, fonts and logo:** DigitalKhatt (MIT), harfbuzzjs,
+  HarfBuzz, wawoff2 and Brotli; the GitHub logo in the footer is GitHub's
+  trademark. Their notices and license texts are in `THIRD_PARTY_NOTICES.md`,
+  `vendor/LICENSE`, `vendor/LICENSE-Apache-2.0` and
+  `vendor/woff2-decompress/LICENSE`.
+- **Data, audio and font files** (`data/`, `audio/`, `fonts/`,
+  `tools/raw-data/`): the Arabic text and page layout, translation,
+  word-by-word translation, Sa'dî tafsir, Topic Index, Surah Info, audio
+  addresses and timings, a'udhu clips, the surah header font. Their sources and
+  license status, file by file, are in `VERI_KAYNAKLARI.md` (in Turkish). QUL,
+  from which most of this data was downloaded, gives no license information
+  for any of the sources we use ("We don't have copyright information for this
+  resource."); so the rights holder and permission status of most of the
+  sources could not be verified and are recorded as such. This is not legal
+  advice.
 
-**Atıf.** Konu Fihristi'ndeki ontoloji konuları Quranic Arabic Corpus'a (Kais
-Dukes, Leeds Üniversitesi; GNU GPL v3) dayanıyor: https://corpus.quran.com
-(kullanım koşulu: kaynak açıkça belirtilecek ve bu adrese bağlantı verilecek).
-Verilerin çoğu QUL'dan (https://qul.tarteel.ai), Arapça yazı tipi ve dizgi
-tekniği DigitalKhatt'tan (https://github.com/DigitalKhatt/digitalkhatt-js)
-alındı. Sa'dî tefsirinin Türkçe çevirisinin kaynağı QuranEnc.com'dur
-(https://quranenc.com/tr/home); çeviriler yayıncıya ve kaynağa atıf, sürüm
-numarası ve değişiklik yapmama şartlarıyla yeniden yayımlanabiliyor (ayrıntı
-`VERI_KAYNAKLARI.md`, bölüm 5). Uygulama bu atfı gösteriyor: ayet panelinde
-tefsir metninin altında ve arama sonuçlarında "Tefsir (Sa'dî)" bölümünün
-başında "Türkçe çeviri: QuranEnc.com (Kur'an-ı Kerim Ansiklopedisi), sürüm
-V1.0.0." satırı çıkıyor (sürüm, QuranEnc'in
-listesinde görünen sürümdür, kopyanın o sürüm olduğu doğrulanmadı). Ayrıca
-Ezber penceresinin altındaki "Kaynak Kod — GitHub" bağlantısının yanında,
-GitHub'daki `VERI_KAYNAKLARI.md`'ye giden bir "Kaynaklar ve lisanslar"
-bağlantısı var; Konu Fihristi penceresinde Corpus'a doğrudan atıf henüz yok
-([açık işler](GELISTIRICI.md#lisans-ve-telif-açık-işler)).
+**Attribution.** The ontology topics in the Topic Index are based on the
+Quranic Arabic Corpus (Kais Dukes, University of Leeds; GNU GPL v3):
+https://corpus.quran.com (condition of use: the source must be clearly named
+and this address linked). Most of the data comes from QUL
+(https://qul.tarteel.ai), and the Arabic font and typesetting technique from
+DigitalKhatt (https://github.com/DigitalKhatt/digitalkhatt-js). The source of
+the Turkish translation of the Sa'dî tafsir is QuranEnc.com
+(https://quranenc.com/tr/home); the translations may be republished subject to
+credit to the publisher and the source, a version number and no modification
+(details in `VERI_KAYNAKLARI.md`, section 5). The app shows this credit: below
+the tafsir text in the verse panel, and at the top of the "Tefsir (Sa'dî)"
+section in search results, it displays the line "Türkçe çeviri: QuranEnc.com
+(Kur'an-ı Kerim Ansiklopedisi), sürüm V1.0.0." (Turkish for "Turkish
+translation: QuranEnc.com (Encyclopedia of the Noble Qur'an), version
+V1.0.0."; the version is the one shown in QuranEnc's list, but that the copy is
+that version was not verified). In addition, next to the "Kaynak Kod — GitHub"
+link under the Ezber window there is a "Kaynaklar ve lisanslar" link that goes
+to `VERI_KAYNAKLARI.md` on GitHub; the Topic Index window does not yet credit
+the Corpus directly ([open items](GELISTIRICI.md#lisans-ve-telif-açık-işler)).
 
-**Hak sahibiyseniz** ve atıfın düzeltilmesini ya da bir içeriğin kaldırılmasını
-istiyorsanız, `VERI_KAYNAKLARI.md`'deki "Hak sahibiyseniz" bölümüne bakın.
+**If you are a rights holder** and want the credit corrected or some content
+removed, see the "Hak sahibiyseniz" ("If you are a rights holder") section of
+`VERI_KAYNAKLARI.md`.

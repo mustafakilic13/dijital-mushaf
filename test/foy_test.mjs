@@ -8,7 +8,7 @@
 //      numaralı adımlar (>= 2, 1'den boşluksuz), "**Beklenen**" ve en az bir madde.
 //   2. Kapsam: GELISTIRICI.md'deki iki kontrol listesinin (ER: "Erişilebilirlik: gerçek cihaz/ekran okuyucu testi",
 //      PW: "PWA: gerçek tarayıcıda ses önbelleği testi") HER maddesi en az bir kartın Kaynak satırında geçiyor; hiçbir
-//      kart olmayan bir maddeye (ER-99) ya da README'de olmayan bir bölüme ("README: ...") bağlı değil. Madde sayısı
+//      kart olmayan bir maddeye (ER-99) ya da Türkçe README'de (README.tr.md) olmayan bir bölüme ("README: ...") bağlı değil. Madde sayısı
 //      listeden okunur: listeye madde eklenince test, föye kart eklenene kadar başarısız olur.
 //   3. Kaynak maddeleri tablosu: her ER-n / PW-n için bir satır, sırayla; satırdaki ilk sözcükler maddenin gerçek
 //      başıyla aynı (maddeler araya eklenip numaralar kayarsa kartlar sessizce yanlış maddeye bağlanırdı).
@@ -20,7 +20,7 @@
 //   6. "Gerekir" terimleri bilinen sözlükten ve föyün "Ne gerekir" tablosuyla aynı.
 //   7. Boş form: sonuç tablosunda her kart için bir satır (sırayla, aynı başlıkla), Sonuç ve Not hücreleri BOŞ
 //      (doldurulmuş bir kopya depoya girmesin; sonuçlar bir Issue'ya yazılır); rapor şablonu alanları var.
-//   8. Belge bağları: GELISTIRICI.md'nin iki kontrol listesi, README.md'nin "Bilinen sınırlar" bölümü föye bağlanıyor;
+//   8. Belge bağları: GELISTIRICI.md'nin iki kontrol listesi, README.tr.md'nin "Bilinen sınırlar" bölümü föye bağlanıyor;
 //      GitHub'da yanlış görünecek şeyler yok: gizlenen çıplak <etiket>, ve satır başında sayı ya da madde işaretine benzeyen
 //      (iç içe liste yapan) satırlar: "3. 1. sayfayı incele", satır sonunda kırılıp "  50. sayfayı açar." diye başlayan devam satırı.
 // Başarısız olursa ileti, föyde ya da GELISTIRICI.md'de neyin düzeltileceğini söyler.
@@ -97,7 +97,8 @@ function sectionByHeading(text, headingLine) {
 const FOY = "TEST_FOYU.md";
 const foy = read(FOY);
 const dev = read("GELISTIRICI.md");
-const readme = read("README.md");
+// Föy Türkçe: "README: <başlık>" kaynakları Türkçe kullanıcı belgesinin (README.tr.md) başlıklarıdır.
+const readme = read("README.tr.md");
 const foyLines = foy.split("\n");
 
 // ---- GELISTIRICI.md'deki kontrol listeleri ---------------------------------------------------------
@@ -214,11 +215,11 @@ const covered = new Set();
         if (Number(m[1]) >= 1 && Number(m[1]) <= pw.length) covered.add(`PW-${m[1]}`);
         else bad.push(`${c.id}: ${tok} (listede ${pw.length} madde var)`);
       } else if ((m = /^README: (.+)$/.exec(tok))) {
-        if (!readmeHeads.has(m[1].trim())) bad.push(`${c.id}: README'de "${m[1].trim()}" başlığı yok`);
+        if (!readmeHeads.has(m[1].trim())) bad.push(`${c.id}: README.tr.md'de "${m[1].trim()}" başlığı yok`);
       } else bad.push(`${c.id}: tanınmayan kaynak "${tok}" (ER-n, PW-n ya da README: <başlık> olmalı)`);
     }
   }
-  check("föy: kartların Kaynak belirteçleri gerçek (ER-n/PW-n listede var, 'README: bölüm' README'de bir başlık)", bad.length === 0, bad.join(" | "));
+  check("föy: kartların Kaynak belirteçleri gerçek (ER-n/PW-n listede var, 'README: bölüm' README.tr.md'de bir başlık)", bad.length === 0, bad.join(" | "));
   const missing = allItems.filter((it) => !covered.has(it.id));
   check(
     `kapsam: GELISTIRICI.md'deki ${allItems.length} kontrol maddesinin (ER ${er.length} + PW ${pw.length}) hepsi en az bir kartta`,
@@ -469,8 +470,8 @@ const VOCAB = ["yalnızca tarayıcı", "ekran okuyucu", "klavye", "dokunmatik ci
   const mentions = (text) => /\]\(TEST_FOYU\.md(?:#[^)]*)?\)/.test(text);
   check("GELISTIRICI.md: gerçek-cihaz erişilebilirlik listesi (ER) TEST_FOYU.md'ye bağlanıyor", mentions(sectionByHeading(dev, ER_HEADING)));
   check("GELISTIRICI.md: PWA gerçek tarayıcı listesi (PW) TEST_FOYU.md'ye bağlanıyor", mentions(sectionByHeading(dev, PW_HEADING)));
-  check("README.md: 'Bilinen sınırlar' bölümü TEST_FOYU.md'ye bağlanıyor", mentions(sectionByHeading(readme, "## Bilinen sınırlar")));
-  check("föy: README.md ve GELISTIRICI.md'ye bağlanıyor", /\]\(README\.md\)/.test(foy) && /\]\(GELISTIRICI\.md[#)]/.test(foy));
+  check("README.tr.md: 'Bilinen sınırlar' bölümü TEST_FOYU.md'ye bağlanıyor", mentions(sectionByHeading(readme, "## Bilinen sınırlar")));
+  check("föy: README.tr.md ve GELISTIRICI.md'ye bağlanıyor", /\]\(README\.tr\.md\)/.test(foy) && /\]\(GELISTIRICI\.md[#)]/.test(foy));
   // GitHub, kod aralığı dışındaki <etiket>i HTML sayıp gizler ("Sayfa N, <Sure> Suresi" gibi yer tutucular kaybolurdu).
   const bare = foyText.replace(/`[^`\n]*`/g, "").split("\n").map((l, i) => ({ l, n: i + 1 })).filter(({ l }) => /<[A-Za-z/!]/.test(l));
   check("föy: kod aralığı dışında çıplak <etiket> yok (GitHub gizler)", bare.length === 0, bare.map(({ n, l }) => `satır ${n}: ${l.trim().slice(0, 60)}`).join(" | "));

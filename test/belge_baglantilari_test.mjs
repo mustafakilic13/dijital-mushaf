@@ -1,22 +1,25 @@
-// Belgelerin birbirine bağlantılarını ve README.md / GELISTIRICI.md ayrımını denetler.
+// Belgelerin birbirine bağlantılarını ve kullanıcı belgeleri (README.md İngilizce, README.tr.md Türkçe) ile geliştirici
+// belgesinin (GELISTIRICI.md) ayrımını denetler.
 //
-// Neden: tek bir 4.000+ satırlık README, kullanıcı belgesi (README.md) ile geliştirici belgesine
-// (GELISTIRICI.md) ayrıldı. Ayrım sessizce bozulabilir: bölümler bir dosyadan ötekine taşınır ve bağlantılar
-// ya da "bkz." atıfları boşa düşer; kullanıcı belgesine yine dosya yolları, test adları birikir ve kısa belge
-// yeniden duvara döner; "izleme yok, tek dış sunucu ses sunucusu" cümlesi koddan ayrışır. Test altı şeyi sınar:
-//   1. README.md ve GELISTIRICI.md kökte var, her birinde tek bir "# " başlığı var.
-//   2. Belgelerdeki (README.md, GELISTIRICI.md, VERI_KAYNAKLARI.md, THIRD_PARTY_NOTICES.md, TEST_FOYU.md) göreli Markdown
-//      bağlantılarının hedef dosyası var; "#bağlantı"lar hedef belgede GERÇEK bir başlığa (GitHub'ın bağlantı
-//      üretme kuralıyla) çözülüyor; bir belgede aynı bağlantıyı üreten iki başlık yok (bağlantı belirsizleşirdi).
+// Neden: tek bir 4.000+ satırlık README, kullanıcı belgesine ve geliştirici belgesine (GELISTIRICI.md) ayrıldı; kullanıcı
+// belgesi sonra iki dile ayrıldı (README.md İngilizce, GitHub'ın ilk gösterdiği; README.tr.md Türkçe). Ayrım sessizce
+// bozulabilir: bölümler bir dosyadan ötekine taşınır ve bağlantılar ya da "bkz." atıfları boşa düşer; kullanıcı belgesine
+// yine dosya yolları, test adları birikir ve kısa belge yeniden duvara döner; "izleme yok, tek dış sunucu ses sunucusu"
+// cümlesi koddan ayrışır. Test altı şeyi sınar:
+//   1. README.md, README.tr.md ve GELISTIRICI.md kökte var, her birinde tek bir "# " başlığı var.
+//   2. Belgelerdeki (README.md, README.tr.md, GELISTIRICI.md, VERI_KAYNAKLARI.md, THIRD_PARTY_NOTICES.md, TEST_FOYU.md)
+//      göreli Markdown bağlantılarının hedef dosyası var; "#bağlantı"lar hedef belgede GERÇEK bir başlığa (GitHub'ın
+//      bağlantı üretme kuralıyla) çözülüyor; bir belgede aynı bağlantıyı üreten iki başlık yok (bağlantı belirsizleşirdi).
 //   3. GELISTIRICI.md'nin "İçindekiler" listesi, belgenin "## " başlıklarıyla aynı sırada ve aynı adda.
-//   4. README.md kullanıcı belgesi: beklenen bölümler (lisans bölümü dahil) var, GELISTIRICI.md'ye bağlanıyor,
-//      geliştirici ayrıntısı (js/ css/ test/ yolları, .mjs/.js/.css/.py dosya adları, jsdom, npm...) taşımıyor,
-//      kısa kalıyor (<= 400 satır) ve geliştirici belgesinin bölümlerini tekrarlamıyor.
-//   5. GELISTIRICI.md geliştirici belgesi: README.md'ye bağlanıyor, geliştirici bölümleri orada, "Lisans ve telif"
-//      bölümü orada DEĞİL (README.md'de) ve ona yapılan atıfların hepsi README.md'yi anıyor.
-//   6. Gizlilik: README.md "Gizlilik" bölümü ses sunucusunu anıyor; kodda (index.html, sw.js, manifest.json, js/,
-//      css/) geçen dış adreslerin hepsi bilinen listede. Yeni bir dış adres çıkarsa test, belgenin bilerek gözden
-//      geçirilmesini ister (uygulama o adrese istek yapıyorsa "izleme yok" cümlesi artık doğru olmayabilir).
+//   4. İki kullanıcı belgesi (aynı kurallar, bölüm adları dile göre): beklenen bölümler (lisans bölümü dahil) var,
+//      GELISTIRICI.md'ye bağlanıyor, geliştirici ayrıntısı (js/ css/ test/ yolları, .mjs/.js/.css/.py dosya adları, jsdom,
+//      npm...) taşımıyor, kısa kalıyor (<= 400 satır) ve geliştirici belgesinin bölümlerini tekrarlamıyor. İki belgenin
+//      birbirinin çevirisi olarak tutarlılığını (sayılar, adresler, madde sayıları, arayüz etiketleri) test/readme_en_test.mjs sınar.
+//   5. GELISTIRICI.md geliştirici belgesi (Türkçe): Türkçe kullanıcı belgesine (README.tr.md) bağlanıyor, geliştirici
+//      bölümleri orada, "Lisans ve telif" bölümü orada DEĞİL (README.tr.md'de) ve ona yapılan atıfların hepsi README.tr.md'yi anıyor.
+//   6. Gizlilik: iki kullanıcı belgesinin "Gizlilik" / "Privacy" bölümü ses sunucusunu anıyor; kodda (index.html, sw.js,
+//      manifest.json, js/, css/) geçen dış adreslerin hepsi bilinen listede. Yeni bir dış adres çıkarsa test, belgenin
+//      bilerek gözden geçirilmesini ister (uygulama o adrese istek yapıyorsa "izleme yok" cümlesi artık doğru olmayabilir).
 // Başarısız olursa ileti, hangi belgenin neyi eklemesi/düzeltmesi gerektiğini söyler.
 
 import fs from "node:fs";
@@ -95,12 +98,12 @@ function section(text, title) {
 // Satır sayısı `wc -l` gibi sayılır (sondaki satır sonu fazladan bir satır değildir).
 const nLines = (t) => t.replace(/\n$/, "").split("\n").length;
 
-const DOCS = ["README.md", "GELISTIRICI.md", "VERI_KAYNAKLARI.md", "THIRD_PARTY_NOTICES.md", "TEST_FOYU.md"];
+const DOCS = ["README.md", "README.tr.md", "GELISTIRICI.md", "VERI_KAYNAKLARI.md", "THIRD_PARTY_NOTICES.md", "TEST_FOYU.md"];
 const text = Object.fromEntries(DOCS.map((d) => [d, read(d)]));
 
 // ---- 1. Belgeler var, tek H1 ---------------------------------------------------------------
 for (const d of DOCS) check(`${d}: kökte var`, exists(d) && text[d].length > 0);
-for (const d of ["README.md", "GELISTIRICI.md"]) {
+for (const d of ["README.md", "README.tr.md", "GELISTIRICI.md"]) {
   const h1 = headings(text[d]).filter((h) => h.level === 1);
   check(`${d}: tek bir "# " başlığı var`, h1.length === 1, h1.map((h) => h.text).join(" | "));
 }
@@ -111,7 +114,9 @@ check(
   slug("Ezber (Dinle / Oku / Yaz)") === "ezber-dinle--oku--yaz" &&
     slug("Nasıl çalışır (mimari)") === "nasıl-çalışır-mimari" &&
     slug("PWA ve çevrimdışı önbellekleme") === "pwa-ve-çevrimdışı-önbellekleme" &&
-    slug("Testler ve CI") === "testler-ve-ci",
+    slug("Testler ve CI") === "testler-ve-ci" &&
+    slug("License and copyright") === "license-and-copyright" &&
+    slug("Keyboard and screen readers") === "keyboard-and-screen-readers",
 );
 {
   const deadFiles = [];
@@ -170,57 +175,77 @@ const devH2 = headings(dev).filter((h) => h.level === 2).map((h) => h.text);
   check("GELISTIRICI.md: İçindekiler bağlantıları başlıklarının GitHub bağlantısıyla aynı", toc.length === devH2.length && toc.every((t, i) => t.anchor === slug(devH2[i])));
 }
 
-// ---- 4. README.md: kullanıcı belgesi -------------------------------------------------------------
-const readme = text["README.md"];
-const readmeH2 = headings(readme).filter((h) => h.level === 2).map((h) => h.text);
-{
-  const need = ["Neler var", "Kullanım", "Klavye ve ekran okuyucu", "Çevrimdışı kullanım ve kurulum", "Gizlilik", "Bilinen sınırlar", "Geliştiriciler için", "Lisans ve telif"];
-  const missing = need.filter((n) => !readmeH2.includes(n));
-  check("README.md: kullanıcı belgesinin bölümleri var (Neler var, Kullanım, Klavye ve ekran okuyucu, Çevrimdışı..., Gizlilik, Bilinen sınırlar, Geliştiriciler için, Lisans ve telif)", missing.length === 0, `eksik bölümler: ${missing.join(", ")}`);
-  check("README.md: GELISTIRICI.md'ye bağlanıyor (geliştirici ayrıntısının nerede olduğu belli)", links(readme).some((l) => l.target.split("#")[0] === "GELISTIRICI.md"));
-  const lineCount = nLines(readme);
-  check(`README.md: kısa kalıyor (${lineCount} <= 400 satır; uzayan ayrıntı GELISTIRICI.md'ye gider)`, lineCount <= 400);
-  // Kullanıcı belgesinde geliştirici ayrıntısı olmamalı. (tools/raw-data/ gibi veri klasörleri lisans bölümünde anılabilir.)
-  const DEV_MARKERS = [
-    [/\b(?:js|css|test)\/[\w.-]+/, "js/, css/ ya da test/ yolu"],
-    [/\.mjs\b/, ".mjs dosya adı"],
-    [/\b[\w-]+\.(?:js|css|py)\b/, ".js/.css/.py dosya adı"],
-    [/\bjsdom\b|\baxe-core\b|\bnpm\b|\bNode\.js\b/i, "geliştirme/test aracı adı"],
-    [/\baria-[a-z]+\b/i, "ARIA öznitelik adı"],
-  ];
-  const found = DEV_MARKERS.filter(([re]) => re.test(readme)).map(([re, why]) => `${why}: ${(re.exec(readme) || [""])[0]}`);
-  check("README.md: geliştirici ayrıntısı taşımıyor (dosya yolları, test/araç adları GELISTIRICI.md'de)", found.length === 0, found.join(" | "));
-  const dupSections = readmeH2.filter((h) => devH2.includes(h));
-  check("README.md: GELISTIRICI.md'nin bölümlerini tekrarlamıyor (aynı adlı '## ' başlığı yok)", dupSections.length === 0, dupSections.join(", "));
+// ---- 4. README.md ve README.tr.md: kullanıcı belgeleri ---------------------------------------------------
+// İki dil, aynı kurallar; yalnız bölüm adları (ve gizlilik cümlesi) dile göre. İki belgenin birbirinin çevirisi olarak
+// tutarlı kaldığını (aynı sayılar, adresler, madde sayıları...) test/readme_en_test.mjs sınar.
+const USER_DOCS = [
+  {
+    file: "README.tr.md",
+    need: ["Neler var", "Kullanım", "Klavye ve ekran okuyucu", "Çevrimdışı kullanım ve kurulum", "Gizlilik", "Bilinen sınırlar", "Geliştiriciler için", "Lisans ve telif"],
+    privacy: "Gizlilik",
+    privacyRe: /hesap, reklam ya da izleme yoktur/i,
+  },
+  {
+    file: "README.md",
+    need: ["Features", "Usage", "Keyboard and screen readers", "Offline use and installation", "Privacy", "Known limitations", "For developers", "License and copyright"],
+    privacy: "Privacy",
+    privacyRe: /there are no accounts, ads or tracking/i,
+  },
+];
+// Kullanıcı belgesinde geliştirici ayrıntısı olmamalı. (tools/raw-data/ gibi veri klasörleri lisans bölümünde anılabilir.)
+const DEV_MARKERS = [
+  [/\b(?:js|css|test)\/[\w.-]+/, "js/, css/ ya da test/ yolu"],
+  [/\.mjs\b/, ".mjs dosya adı"],
+  [/\b[\w-]+\.(?:js|css|py)\b/, ".js/.css/.py dosya adı"],
+  [/\bjsdom\b|\baxe-core\b|\bnpm\b|\bNode\.js\b/i, "geliştirme/test aracı adı"],
+  [/\baria-[a-z]+\b/i, "ARIA öznitelik adı"],
+];
+const userDocH2 = {};
+for (const { file, need } of USER_DOCS) {
+  const doc = text[file];
+  const h2 = headings(doc).filter((h) => h.level === 2).map((h) => h.text);
+  userDocH2[file] = h2;
+  const missing = need.filter((n) => !h2.includes(n));
+  check(`${file}: kullanıcı belgesinin ${need.length} bölümü var`, missing.length === 0, `eksik bölümler: ${missing.join(", ")} (beklenen: ${need.join(", ")})`);
+  check(`${file}: GELISTIRICI.md'ye bağlanıyor (geliştirici ayrıntısının nerede olduğu belli)`, links(doc).some((l) => l.target.split("#")[0] === "GELISTIRICI.md"));
+  const lineCount = nLines(doc);
+  check(`${file}: kısa kalıyor (${lineCount} <= 400 satır; uzayan ayrıntı GELISTIRICI.md'ye gider)`, lineCount <= 400);
+  const found = DEV_MARKERS.filter(([re]) => re.test(doc)).map(([re, why]) => `${why}: ${(re.exec(doc) || [""])[0]}`);
+  check(`${file}: geliştirici ayrıntısı taşımıyor (dosya yolları, test/araç adları GELISTIRICI.md'de)`, found.length === 0, found.join(" | "));
+  const dupSections = h2.filter((h) => devH2.includes(h));
+  check(`${file}: GELISTIRICI.md'nin bölümlerini tekrarlamıyor (aynı adlı '## ' başlığı yok)`, dupSections.length === 0, dupSections.join(", "));
 }
 
 // ---- 5. GELISTIRICI.md: geliştirici belgesi -------------------------------------------------------
 {
-  check("GELISTIRICI.md: README.md'ye bağlanıyor (kullanıcı belgesinin nerede olduğu belli)", links(dev).some((l) => l.target.split("#")[0] === "README.md"));
+  // GELISTIRICI.md Türkçe bir belge: kullanıcı belgesi olarak Türkçe README'ye (README.tr.md) bağlanır.
+  check("GELISTIRICI.md: README.tr.md'ye bağlanıyor (Türkçe kullanıcı belgesinin nerede olduğu belli)", links(dev).some((l) => l.target.split("#")[0] === "README.tr.md"));
   const essential = ["Nasıl çalışır (mimari)", "Proje yapısı", "Testler ve CI", "Yapılacaklar"];
   const missing = essential.filter((n) => !devH2.includes(n));
   check("GELISTIRICI.md: temel geliştirici bölümleri var (Nasıl çalışır (mimari), Proje yapısı, Testler ve CI, Yapılacaklar)", missing.length === 0, `eksik bölümler: ${missing.join(", ")}`);
-  check('GELISTIRICI.md: "Lisans ve telif" bölümü burada değil (README.md\'de; iki yerde olursa ayrışır)', !devH2.includes("Lisans ve telif"));
-  // "Lisans ve telif" (kapanış tırnağıyla biten tam ad) README.md'deki bölümdür; GELISTIRICI.md'de her anışın hemen önünde README.md geçmeli.
+  check('GELISTIRICI.md: "Lisans ve telif" bölümü burada değil (README.tr.md\'de; iki yerde olursa ayrışır)', !devH2.includes("Lisans ve telif"));
+  // "Lisans ve telif" (kapanış tırnağıyla biten tam ad) README.tr.md'deki bölümdür; GELISTIRICI.md'de her anışın hemen önünde README.tr.md geçmeli.
   const bare = [];
   const re = /"Lisans ve telif"/g;
   let n = 0;
   for (let m = re.exec(dev); m; m = re.exec(dev)) {
     n++;
-    if (!dev.slice(Math.max(0, m.index - 30), m.index).includes("README.md")) bare.push(dev.slice(Math.max(0, m.index - 40), m.index + 20).replace(/\s+/g, " "));
+    if (!dev.slice(Math.max(0, m.index - 30), m.index).includes("README.tr.md")) bare.push(dev.slice(Math.max(0, m.index - 40), m.index + 20).replace(/\s+/g, " "));
   }
-  check(`GELISTIRICI.md: "Lisans ve telif" atıflarının (${n}) hepsi README.md'yi anıyor`, n >= 1 && bare.length === 0, `README.md'siz atıflar: ${bare.join(" | ")}`);
+  check(`GELISTIRICI.md: "Lisans ve telif" atıflarının (${n}) hepsi README.tr.md'yi anıyor`, n >= 1 && bare.length === 0, `README.tr.md'siz atıflar: ${bare.join(" | ")}`);
 }
 
 // ---- 6. Gizlilik cümlesi koddaki dış adreslerle uyumlu ------------------------------------------
 {
-  const priv = section(readme, "Gizlilik").replace(/\s+/g, " ");
-  check('README.md: "Gizlilik" bölümü var', priv.length > 0);
-  check("README.md: Gizlilik bölümü hesap/reklam/izleme olmadığını söylüyor ve tek dış sunucuyu (audio-cdn.tarteel.ai) anıyor", /hesap, reklam ya da izleme yoktur/i.test(priv) && priv.includes("audio-cdn.tarteel.ai"), priv.slice(0, 200));
+  for (const { file, privacy, privacyRe } of USER_DOCS) {
+    const priv = section(text[file], privacy).replace(/\s+/g, " ");
+    check(`${file}: "${privacy}" bölümü var`, priv.length > 0);
+    check(`${file}: "${privacy}" bölümü hesap/reklam/izleme olmadığını söylüyor ve tek dış sunucuyu (audio-cdn.tarteel.ai) anıyor`, privacyRe.test(priv) && priv.includes("audio-cdn.tarteel.ai"), priv.slice(0, 200));
+  }
 
   // Bilinen dış adresler ve nedeni. Hepsi kodda (yorum ya da bağlantı dahil) geçiyor; çalışma anında ağa çıkan TEK adres ses sunucusu.
   const ALLOWED = {
-    "audio-cdn.tarteel.ai": "ayet sesleri (çalışma anında istenen tek dış sunucu; README.md Gizlilik bölümünde anılıyor)",
+    "audio-cdn.tarteel.ai": "ayet sesleri (çalışma anında istenen tek dış sunucu; README.md ve README.tr.md gizlilik bölümlerinde anılıyor)",
     "github.com": "altbilgideki kaynak kod / VERI_KAYNAKLARI.md bağlantıları ve DigitalKhatt kaynağına yorum",
     "digitalkhatt.org": "dizgi tekniğinin kaynağı (yorum)",
     "www.w3.org": "SVG ad alanı tanımlayıcıları (ağ isteği değil)",
@@ -239,7 +264,7 @@ const readmeH2 = headings(readme).filter((h) => h.level === 2).map((h) => h.text
   check(
     `kod: dış adreslerin (${[...hosts.keys()].join(", ")}) hepsi bilinen listede`,
     unknown.length === 0,
-    `bilinmeyen dış adres: ${unknown.map((h) => `${h} (${[...hosts.get(h)].join(", ")})`).join("; ")} -- uygulama bu adrese istek yapıyorsa README.md "Gizlilik" bölümü ve VERI_KAYNAKLARI.md gözden geçirilmeli; yalnızca yorum/bağlantıysa bu testteki ALLOWED listesine eklenmeli`,
+    `bilinmeyen dış adres: ${unknown.map((h) => `${h} (${[...hosts.get(h)].join(", ")})`).join("; ")} -- uygulama bu adrese istek yapıyorsa README.md ("Privacy") ve README.tr.md ("Gizlilik") bölümleri ile VERI_KAYNAKLARI.md gözden geçirilmeli; yalnızca yorum/bağlantıysa bu testteki ALLOWED listesine eklenmeli`,
   );
   // Ses adresi js/ altındaki bir dosyada geçiyor (hangisinde olduğu önemli değil: kod bölünürse test bozulmasın).
   const audioFiles = files.filter((f) => f.startsWith("js/") && read(f).includes("https://audio-cdn.tarteel.ai/quran/"));
@@ -250,5 +275,5 @@ if (failures) {
   console.error(`\n${failures} check(s) failed.`);
   process.exit(1);
 } else {
-  console.log(`All checks passed (belgeler: README.md ${nLines(readme)} satır / ${readmeH2.length} bölüm, GELISTIRICI.md ${nLines(dev)} satır / ${devH2.length} bölüm; bağlantılar, İçindekiler, ayrım, gizlilik; ${checks} kontrol).`);
+  console.log(`All checks passed (belgeler: README.md ${nLines(text["README.md"])} satır / ${userDocH2["README.md"].length} bölüm, README.tr.md ${nLines(text["README.tr.md"])} satır / ${userDocH2["README.tr.md"].length} bölüm, GELISTIRICI.md ${nLines(dev)} satır / ${devH2.length} bölüm; bağlantılar, İçindekiler, ayrım, gizlilik; ${checks} kontrol).`);
 }

@@ -1,5 +1,6 @@
-// Belgelerin depoyla UYUMUNU denetler: GELISTIRICI.md'deki "Proje yapısı" ağacı ve (README.md ile
-// GELISTIRICI.md'deki) komut örnekleri. README.md kullanıcı belgesidir; ağaç geliştirici belgesindedir.
+// Belgelerin depoyla UYUMUNU denetler: GELISTIRICI.md'deki "Proje yapısı" ağacı ve (README.md, README.tr.md ile
+// GELISTIRICI.md'deki) komut örnekleri. README.md (İngilizce) ve README.tr.md (Türkçe) kullanıcı belgeleridir; ağaç
+// geliştirici belgesindedir.
 //
 // Neden: belge sessizce eskir. Bu belgede (README.md bölünmeden önce, tek belgeyken) gerçekten oldu -- depoda hiç olmayan bir
 // `serve.py` anlatılıyordu ("python3 serve.py 8000" çalışmıyordu), ağaçta data/hizb.json,
@@ -29,7 +30,7 @@ function check(name, cond, detail) {
   }
 }
 
-// README.md kullanıcı belgesi, GELISTIRICI.md geliştirici belgesi: "Proje yapısı" ağacı yalnız ikincisinde.
+// README.md ve README.tr.md kullanıcı belgesi, GELISTIRICI.md geliştirici belgesi: "Proje yapısı" ağacı yalnız sonuncusunda.
 function readDoc(name) {
   const file = path.join(ROOT, name);
   const ok = fs.existsSync(file);
@@ -37,6 +38,7 @@ function readDoc(name) {
   return ok ? fs.readFileSync(file, "utf8") : "";
 }
 const readmeText = readDoc("README.md");
+const readmeTrText = readDoc("README.tr.md");
 const devText = readDoc("GELISTIRICI.md");
 const lines = devText.split("\n");
 
@@ -104,6 +106,7 @@ const mustList = [
   "LICENSE",
   "VERI_KAYNAKLARI.md",
   "README.md",
+  "README.tr.md",
   "GELISTIRICI.md",
   "TEST_FOYU.md",
 ].filter((p) => fs.existsSync(path.join(ROOT, p)));
@@ -122,7 +125,7 @@ check("GELISTIRICI.md ağacı: her üst düzey klasör listeli", unlistedDirs.le
 // ---- Komut örnekleri ------------------------------------------------------------------
 // Yalnız ``` kod blokları taranır (açıklama metnindeki ters tırnaklı anmalar değil).
 const codeLines = [];
-for (const doc of [devText, readmeText]) {
+for (const doc of [devText, readmeText, readmeTrText]) {
   let inFence = false;
   for (const l of doc.split("\n")) {
     if (l.startsWith("```")) {
@@ -144,7 +147,7 @@ check("GELISTIRICI.md komutları: `python3`/`node` ile çağrılan her betik dep
 
 const pkg = JSON.parse(fs.readFileSync(path.join(TEST_DIR, "package.json"), "utf8"));
 const npmScripts = new Set(Object.keys(pkg.scripts || {}));
-const npmRuns = [...devText.matchAll(/\bnpm run ([\w:-]+)/g), ...readmeText.matchAll(/\bnpm run ([\w:-]+)/g)].map((m) => m[1]);
+const npmRuns = [devText, readmeText, readmeTrText].flatMap((doc) => [...doc.matchAll(/\bnpm run ([\w:-]+)/g)]).map((m) => m[1]);
 check(`GELISTIRICI.md: \`npm run\` örnekleri bulundu (${npmRuns.length})`, npmRuns.length >= 1);
 const undefinedRuns = [...new Set(npmRuns)].filter((n) => !npmScripts.has(n));
 check("GELISTIRICI.md: `npm run <ad>` komutlarının hepsi test/package.json betiği", undefinedRuns.length === 0, `tanımsız: ${undefinedRuns.join(", ")}`);

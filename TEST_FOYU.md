@@ -3,8 +3,8 @@
 Bu föy, otomatik testlerin ve başsız Chromium ölçümlerinin gösteremediği
 şeyleri GERÇEK ortamda denemek içindir: NVDA, JAWS, VoiceOver ve TalkBack gibi
 ekran okuyucular, Firefox ve Safari, gerçek telefon ve tabletler, gerçek ses
-sunucusu ve yayındaki adres. [README.md](README.md)'deki "Bilinen sınırlar"
-maddelerinin denenebilir karşılığıdır.
+sunucusu ve yayındaki adres. [README.tr.md](README.tr.md)'deki "Bilinen
+sınırlar" maddelerinin denenebilir karşılığıdır.
 
 **Durum:** 26 Kasım 2026 itibarıyla gerçek cihazda yalnızca A1-A8 (duman
 testi), D3, G3 ve G5 koşuldu ve hepsi geçti. Hepsi bir Android 16 telefonda
@@ -24,9 +24,9 @@ Kartların kaynağı iki yerden gelir. **ER-n** ve **PW-n**,
 [Erişilebilirlik: gerçek cihaz/ekran okuyucu testi](GELISTIRICI.md#erişilebilirlik-gerçek-cihazekran-okuyucu-testi)
 (ER) ve
 [PWA: gerçek tarayıcıda ses önbelleği testi](GELISTIRICI.md#pwa-gerçek-tarayıcıda-ses-önbelleği-testi)
-(PW). **README: bölüm** ise README'nin o bölümünde yazan bir sözdür. Beklenenden
-farklı çıkarsa hangi kodun düzeltileceğini o listelerin sonundaki "Beklenenden
-farklı çıkarsa" paragrafı söyler.
+(PW). **README: bölüm** ise Türkçe README'nin (`README.tr.md`) o bölümünde
+yazan bir sözdür. Beklenenden farklı çıkarsa hangi kodun düzeltileceğini o
+listelerin sonundaki "Beklenenden farklı çıkarsa" paragrafı söyler.
 
 ## Bölümler
 
