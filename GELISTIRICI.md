@@ -5,7 +5,9 @@ içindir: mimari, her özelliğin ayrıntılı davranışı ve kodu, erişilebil
 ölçümleri, çevrimdışı önbellekleme, proje yapısı, testler ve CI, veri üretimi ve
 açık işler. Uygulamayı kullanmak için [README.tr.md](README.tr.md) (İngilizcesi:
 [README.md](README.md)); lisans, telif ve atıflar için README.tr.md'deki
-"Lisans ve telif" bölümü ve [VERI_KAYNAKLARI.md](VERI_KAYNAKLARI.md).
+"Lisans ve telif" bölümü ve [VERI_KAYNAKLARI.md](VERI_KAYNAKLARI.md). Katkı
+vermek isteyenler için kısa bir İngilizce rehber de var:
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 QUL (Quranic Universal Library) verileriyle, `digitalkhatt.org/digitalmushaf`
 ile aynı teknikle birebir sayfa görünümlü bir mushaf okuyucu. Derleme adımı
@@ -3663,6 +3665,7 @@ THIRD_PARTY_NOTICES.md  Üçüncü taraf kod ve yazı tipleri: atıf ve lisans m
 VERI_KAYNAKLARI.md      Veri, ses ve yazı tipi dosyalarının kaynakları ve lisans durumu (doğrulandı / doğrulanamadı), atıf yükümlülükleri, açık işler
 README.md               Kullanıcı belgesi, İngilizce (GitHub'da ilk görünen): ne olduğu, nasıl kullanıldığı, klavye ve ekran okuyucu, çevrimdışı, gizlilik, bilinen sınırlar, lisans ve telif (geliştirici ayrıntısı GELISTIRICI.md'de; arayüz ve içerik şimdilik Türkçe)
 README.tr.md            Kullanıcı belgesinin Türkçesi: README.md ile aynı bölümler, aynı sayılar ve adresler (tutarlılığı test/readme_en_test.mjs sınar)
+CONTRIBUTING.md         Katkı rehberi, İngilizce (GitHub'ın yeni sorun ve çekme isteği ekranlarında bağlanır): ne tür yardım istendiği, yerelde çalıştırma ve testler, değişiklik gönderme, veri / lisans / gizlilik / erişilebilirlik kuralları, katkıların lisansı (bkz. "Testler ve CI")
 TEST_FOYU.md            Elle test föyü: gerçek cihaz, ekran okuyucu (NVDA, JAWS, VoiceOver, TalkBack), Firefox/Safari ve gerçek ses sunucusu için adım adım kartlar + boş sonuç tablosu (bkz. "Testler ve CI")
 GELISTIRICI.md          Geliştirici belgesi (bu dosya): mimari, özelliklerin ayrıntısı, erişilebilirlik ölçümleri, PWA, proje yapısı, testler ve CI, veri üretimi, açık işler
 .nojekyll                 Boş dosya: GitHub Pages'in Jekyll işlemesini kapatır
@@ -3731,7 +3734,12 @@ tools/raw-data/           Ham build girdileri (bkz. Veriyi güncellemek): quran-
                           (sadece build_data.py'nin sure başlığı SVG'lerini üretmek için okuduğu
                           kaynak; tarayıcı hiç yüklemiyor, bkz. madde 5 yukarıda)
 .github/workflows/test.yml   CI: push (main), çekme isteği ve elle: `npm ci && npm test` (bkz. "Testler ve CI")
-test/package.json            Test bağımlılıkları (jsdom, axe-core, wawoff2) ve betikler (`npm test`, `test:fast`, `test:corpus`)
+.github/ISSUE_TEMPLATE/config.yml        Yeni sorun ekranının ayarı: boş sorun açmaya izin var, CONTRIBUTING.md bağlantısı
+.github/ISSUE_TEMPLATE/bug_report.yml     "Bug report" sorun formu (hata bildirimi): ne oldu, adımlar, tarayıcı, cihaz, ekran okuyucu
+.github/ISSUE_TEMPLATE/test_report.yml    "Device or browser test report" sorun formu: TEST_FOYU.md koşusunun sonuçları (cihaz, tarayıcı, ekran okuyucu, Arapça ses, ağ, sürüm, G/K/Y/? sonuçları)
+.github/ISSUE_TEMPLATE/translation.yml    "Translation or language contribution" sorun formu: çeviri / okuma önerisi, çeviri kaynağı ve lisansı
+.github/PULL_REQUEST_TEMPLATE.md          Çekme isteği şablonu: ne ve neden, nasıl denendi, onay listesi
+test/package.json            Test bağımlılıkları (jsdom, axe-core, wawoff2, yaml) ve betikler (`npm test`, `test:fast`, `test:corpus`)
 test/package-lock.json        Kilit dosyası (depoda; `npm ci` bunu kurar)
 test/run_all.mjs             Tüm *_test.mjs dosyalarını sırayla çalıştıran koşucu (`npm test`)
 test/run_all_test.mjs         Koşucunun testi: sahte test dizinleriyle çıkış kodları, zaman aşımı, Ctrl+C, Actions çıktısı (Node)
@@ -3739,6 +3747,7 @@ test/ci_test.mjs               CI yapısı: kilit dosyası/package.json uyumu, i
 test/readme_test.mjs            Bu ağacın (bu belgenin "Proje yapısı" bölümü) depoyla uyumu: listelenen her yol var, her dosya listeli (README.md, README.tr.md ve GELISTIRICI.md dahil); belgelerdeki komut örnekleri var olan betikleri çağırıyor (Node)
 test/belge_baglantilari_test.mjs  Belgelerin bağlantıları ve ayrımı: göreli bağlantılar ve #bağlantılar çözülüyor, İçindekiler başlıklarla aynı, iki kullanıcı belgesi (README.md, README.tr.md; geliştirici ayrıntısı yok) ve lisans bölümleri orada, koddaki dış adresler gizlilik cümleleriyle uyumlu (Node)
 test/readme_en_test.mjs          İngilizce README (README.md) ile Türkçesinin (README.tr.md) tutarlılığı: dil anahtarı, aynı bölümler / madde sayıları / sayılar / adresler, arayüz etiketleri koda karşı, arama örnekleri gerçek ayrıştırıcıyla, İngilizce metinde Türkçe sızıntısı yok (Node)
+test/katki_belgeleri_test.mjs   Katkı belgelerinin tutarlılığı: sorun formları GitHub'ın form şemasına uyuyor (yaml paketiyle, YAML 1.1), adresler, föyle tutarlılık, CONTRIBUTING.md komutları ve bölümleri, PR şablonu, "yalnızca Türkçe" ve föyün "Durum" paragrafıyla dürüstlük denetimleri, İngilizce metinde Türkçe sızıntısı yok (Node)
 test/lisans_test.mjs            Lisans/telif belgelerinin depoyla uyumu: LICENSE, README.tr.md ve README.md lisans bölümleri, THIRD_PARTY_NOTICES.md (vendor/ bildirimleri), VERI_KAYNAKLARI.md (her veri/ses/yazı tipi dosyası kayıtlı; sayılar ve ID3 alıntıları tutuyor), belgelerde e-posta yok (Node)
 test/full_corpus_test.mjs  604 sayfayı Node'da render edip DOĞRULAYAN test: hizalama, xScale, kashida, başlık yüksekliği, Ezber->Yaz birimleri, metin katmanı kelime span'ları (jsdom)
 test/search_test.mjs        Arama saf mantığı (Node)
@@ -3836,7 +3845,7 @@ SIGTERM, 3 sn sonra SIGKILL ile öldürülüyor: SIGTERM'i yok sayan bir test de
 öksüz süreç olarak kalmıyor. Seçenekler: `npm test -- --only sw,topics`,
 `--skip full_corpus`, `--list`, `-v`, `--timeout SN`. Kısayollar:
 `npm run test:fast` (tam tarama hariç, ≈ 105-135 sn) ve `npm run test:corpus`
-(yalnız tam tarama; ölçüm raporunun tamamını basar). 35 dosyanın hepsi ≈
+(yalnız tam tarama; ölçüm raporunun tamamını basar). 36 dosyanın hepsi ≈
 2,5-3,5 dk sürüyor (2 çekirdekli sandbox; en uzunları tam tarama 53-86 sn, arama
 arayüzü 19-22 sn, koşucu testi 12 sn, tefsir dil testi 8-12 sn, kapalı panel
 testi 8-10 sn, Ezber klavye testi ≈ 8 sn, Ezber metin katmanı testi ≈ 5 sn,
@@ -3847,7 +3856,7 @@ Ezber aralık testi ≈ 15-19 sn,
 modal liste testi ≈ 8-12 sn,
 liste gezinti testi ≈ 6-8 sn,
 ızgara gezinti testi ≈ 16-18 sn,
-modül sınırı testi ≈ 5-8 sn, elle test föyü ve İngilizce README testleri < 1 sn);
+modül sınırı testi ≈ 5-8 sn, elle test föyü, İngilizce README ve katkı belgeleri testleri < 1 sn);
 GitHub Actions'taki ilk koşuda işin tamamı 1 dk 25 sn sürdü.
 
 **Tam tarama testi artık gerçekten doğruluyor.** `test/full_corpus_test.mjs`
@@ -3890,10 +3899,13 @@ yüzden eklendi.)
 
 **Bağımlılıklar kilitli.** `test/package-lock.json` artık depoda (daha önce
 `.gitignore`'daydı): `npm ci` her yerde aynı sürümleri kuruyor -- jsdom
-25.0.1, axe-core 4.14.0, wawoff2 2.0.1, geçişli paketlerle 63 paket, ≈ 2 sn.
-axe-core'un yeni bir sürümü kuralları değiştirip testleri kendiliğinden
-kıramaz. Güncellemek için `cd test && npm update` ve kilit dosyasını
-commit'lemek yeter. Kilit dosyasındaki 63 adresin hepsi `registry.npmjs.org`.
+25.0.1, axe-core 4.14.0, wawoff2 2.0.1, yaml 2.9.1, geçişli paketlerle 64
+paket, ≈ 2 sn (`yaml` yalnız testlerde var: ISC lisanslı, başka paket
+getirmiyor, uygulamaya girmiyor; sorun formlarını GitHub'ın okuduğu gibi
+okumak için). axe-core'un yeni bir sürümü kuralları değiştirip testleri
+kendiliğinden kıramaz. Güncellemek için `cd test && npm update` ve kilit
+dosyasını commit'lemek yeter. Kilit dosyasındaki 64 adresin hepsi
+`registry.npmjs.org`.
 
 **CI (GitHub Actions).** `.github/workflows/test.yml`: `main`'e her push'ta,
 her çekme isteğinde ve elle (`workflow_dispatch`) Node 22'de `npm ci && npm
@@ -3940,13 +3952,15 @@ yetki, `npm install`, `@main`, önbellek yolu, eski Node, `npm test` komutu,
 bildirilmemiş paket, bozuk betik adı, `working-directory`, eksik iş akışı /
 kilit dosyası / tetikleyici).
 
-**Proje yapısı bölümü de sınanıyor.** `test/readme_test.mjs` (14 kontrol; dosya
+**Proje yapısı bölümü de sınanıyor.** `test/readme_test.mjs` (15 kontrol; dosya
 adı belgeler ayrılmadan kalma), bu belgenin "Proje yapısı" ağacının depoyla
 uyumunu denetliyor: listelenen her yol depoda var; `js/`, `css/`, `tools/`,
-`test/`, `data/` ve `.github/workflows/` altındaki her dosya, kökteki
-`index.html` / `sw.js` / `manifest.json` / `THIRD_PARTY_NOTICES.md` / `LICENSE` /
-`VERI_KAYNAKLARI.md` / `README.md` / `README.tr.md` / `GELISTIRICI.md` ve her
-üst düzey klasör listede; `README.md`, `README.tr.md` ve bu belgenin kod
+`test/`, `data/`, `.github/workflows/` ve `.github/ISSUE_TEMPLATE/` altındaki
+her dosya, kökteki `index.html` / `sw.js` / `manifest.json` /
+`THIRD_PARTY_NOTICES.md` / `LICENSE` / `VERI_KAYNAKLARI.md` / `README.md` /
+`README.tr.md` / `CONTRIBUTING.md` / `GELISTIRICI.md`,
+`.github/PULL_REQUEST_TEMPLATE.md` ve her üst düzey klasör listede;
+`README.md`, `README.tr.md`, `CONTRIBUTING.md` ve bu belgenin kod
 bloklarındaki `python3` / `node` komutları var olan betikleri çağırıyor,
 `npm run` örnekleri `test/package.json`'da tanımlı. Bu denetim gerçek sapmalardan sonra eklendi:
 README, depoda hiç olmamış bir `serve.py`'yi anlatıyordu (`python3 serve.py
@@ -3965,13 +3979,18 @@ da tanımsız `npm run` betiği). Kullanıcı belgesi iki dile ayrıldıktan son
 mutasyon daha denendi ve hepsi yakalandı (ağaçtan çıkan `README.tr.md` ya da
 `test/readme_en_test.mjs` satırı, `README.md`'de var olmayan betik, `README.tr.md`'de
 tanımsız `npm run` betiği).
+Katkı belgeleri eklendikten sonra 8 mutasyon daha denendi ve hepsi yakalandı
+(ağaçtan çıkan `CONTRIBUTING.md`, PR şablonu, `test_report.yml` ya da
+`test/katki_belgeleri_test.mjs` satırı, ağaçta olmayan ya da ağaca yazılmayan
+bir sorun formu, `CONTRIBUTING.md`'de var olmayan betik ya da tanımsız `npm run`
+betiği).
 
 **Belgelerin bağlantıları ve ayrımı da sınanıyor.**
-`test/belge_baglantilari_test.mjs` (43 kontrol, < 1 sn), iki kullanıcı belgesi
+`test/belge_baglantilari_test.mjs` (49 kontrol, < 1 sn), iki kullanıcı belgesi
 (`README.md` İngilizce, `README.tr.md` Türkçe) ile bu belgenin ayrı kalmasını ve
 birbirine bağlı olmasını denetliyor: `README.md`, `README.tr.md`,
-`GELISTIRICI.md`, `VERI_KAYNAKLARI.md`, `THIRD_PARTY_NOTICES.md` ve
-`TEST_FOYU.md`'deki göreli Markdown bağlantılarının hedef dosyası var ve
+`CONTRIBUTING.md`, `GELISTIRICI.md`, `VERI_KAYNAKLARI.md`,
+`THIRD_PARTY_NOTICES.md` ve `TEST_FOYU.md`'deki göreli Markdown bağlantılarının hedef dosyası var ve
 `#bağlantı`lar hedef belgede gerçek bir başlığa çözülüyor (GitHub'ın kuralıyla:
 küçük harf, noktalama atılır, boşluk "-" olur; aynı bağlantıyı üreten iki
 başlık yok); bu belgenin "İçindekiler" listesi "## " başlıklarıyla aynı sırada
@@ -3980,7 +3999,9 @@ kullanıcı belgesi olarak kalıyor (bölüm adları dile göre: beklenen sekiz 
 ve lisans bölümü var, bu belgeye bağlanıyor, 400 satırı aşmıyor; `js/` / `css/` /
 `test/` yolu, `.mjs` / `.js` / `.py` dosya adı, `jsdom`, `npm`, `aria-*` gibi
 geliştirici ayrıntısı taşımıyor ve bu belgenin bölümlerini tekrarlamıyor); bu
-belge Türkçe kullanıcı belgesine (`README.tr.md`) bağlanıyor, `README.tr.md`'deki
+belge Türkçe kullanıcı belgesine (`README.tr.md`) ve katkı rehberine
+(`CONTRIBUTING.md`) bağlanıyor, iki kullanıcı belgesi de katkı rehberine ve
+GitHub'ın yeni sorun ekranına (`issues/new/choose`) bağlanıyor, `README.tr.md`'deki
 "Lisans ve telif" bölümü bu belgede yok ve ona yapılan her atıf `README.tr.md`'yi
 anıyor; iki belgenin "Gizlilik" / "Privacy" bölümü hesap/reklam/izleme
 olmadığını ve tek dış sunucuyu (`audio-cdn.tarteel.ai`) söylüyor, `index.html` /
@@ -4008,6 +4029,11 @@ bozulan gizlilik cümlesi, ölü dosya ya da `#bağlantı`, bu belgede
 `README.tr.md` bağlantısının kalkması ya da `README.tr.md`'deki
 "Lisans ve telif" atfının `README.md`'ye yapılması, ikinci `# ` başlığı, koda
 eklenen bilinmeyen dış adres); `README.md`'ye zararsız bir cümle eklemek ise testi bozmadı.
+Katkı belgeleri eklendikten sonra 7 mutasyon daha denendi: 6'sı yakalandı (katkı
+rehberinde ölü `LICENSE` bağlantısı, `README.md`, `README.tr.md` ya da bu
+belgeden kalkan `CONTRIBUTING.md` bağlantısı, `README.md`'de değişen yeni sorun
+adresi, `README.md`'ye sızan `npm` ayrıntısı), `README.md`'nin giriş cümlesini
+yeniden yazmak ise testi bozmadı.
 
 **İngilizce README de sınanıyor.** `README.md` İngilizce (GitHub'ın ilk
 gösterdiği ve dışarıdan katkı verecek kişilerin okuduğu belge), `README.tr.md`
@@ -4046,7 +4072,68 @@ example", geçerli başka bir arama örneği, Türkçe belgede satır birleştir
 testi bozmadı. Sınır: test çevirinin doğruluğunu ve doğal olup olmadığını
 bilemez; İngilizce metni bir insanın okuması gerekir.
 
-**Lisans ve telif belgeleri de sınanıyor.** `test/lisans_test.mjs` (127 kontrol),
+**Katkı belgeleri de sınanıyor.** [`CONTRIBUTING.md`](CONTRIBUTING.md)
+(İngilizce katkı rehberi), `.github/ISSUE_TEMPLATE/` altındaki sorun formları ve
+`.github/PULL_REQUEST_TEMPLATE.md` dışarıdan gelecek kişilerin ilk gördüğü
+yüzdür ve sessizce bozulur: GitHub bozuk bir sorun formunu hata vermeden
+listeden düşürür, rehberdeki komut bir betik adı değişince eskir, Safari raporu
+isteyen cümle Safari koşulduktan sonra da yazılı kalır.
+`test/katki_belgeleri_test.mjs` (83 kontrol, < 1 sn) dokuz şeyi sınar: (1)
+dosyalar var ve `ISSUE_TEMPLATE/` klasöründe yalnız YAML dosyaları var; (2) üç
+sorun formu GitHub'ın form şemasına uyuyor: `yaml` paketiyle ve GitHub'ın
+kullandığı YAML 1.1 kuralıyla ayrıştırılıyor (tırnaksız `Yes` / `No` mantıksal
+değer olur), üst düzey anahtarlar, öğe türleri ve öznitelikleri, eşsiz `id` ve
+etiketler, dropdown seçenekleri, `checkboxes`, `validations`, her formda en az
+bir zorunlu alan ve farklı bir başlık öneki denetleniyor; doğrulayıcının kendisi
+de bozuk örneklerle sınanıyor (yoksa hiçbir şeyi yakalamayan bir denetim
+olabilirdi); (3) `config.yml` şemaya uyuyor ve depoda olan bir dosyaya
+bağlanıyor; (4) şablonlardaki her adres bu depoya ya da yayın sitesine çıkıyor
+ve `/blob/main/<dosya>` bağlantılarının dosyası var; (5) test raporu formu
+`TEST_FOYU.md` ile tutuyor: anılan kart kodları föyün sonuç tablosunda var, dört
+sonuç kodu (G K Y ?) anlatılıyor, föyün "Durum" paragrafı ile "Sonuç tablosu"
+bölümü gerçekten var, föy de formun adını anıyor; (6) `CONTRIBUTING.md`'de
+beklenen bölümler, komutlar (`cd test` / `npm ci` / `npm test`, `python3 -m
+http.server`), iş akışındakiyle aynı Node sürümü, gerçek test adlarıyla `--only`
+örnekleri, depoda var olan her ters tırnaklı yol ve gerçek bölüm / form / iş
+akışı adları; (7) PR şablonunda işaretsiz onay kutuları, `npm test` ve var olan
+dosya adları var, göreli bağlantı yok (PR gövdesinde çözülmez); (8) dürüstlük:
+"yalnızca Türkçe" notları `index.html`'in `lang="tr"` olmasına bağlı (İngilizce
+arayüz eklendiğinde bu denetim bilerek güncellenir) ve rehberin "Test on real
+devices and browsers" maddesi (en çok Safari, masaüstü Firefox ve ekran okuyucu
+raporu istiyor) föyün "Durum" paragrafıyla tutuyor: föy bunlardan birinin
+koşulduğunu söylerse test, maddeden onu çıkarmanızı ister (paragraf yan tümce
+yan tümce okunuyor: "masaüstü Firefox koşuldu, Safari koşulmadı" Safari'yi hâlâ
+eksik sayar); (9) İngilizce metinde (rehber, formlar, şablon) Türkçe harf ve
+Türkçe işlev sözcüğü yok ve hiçbir satır sayıyla başlamıyor. 68 mutasyonun 64'ü
+yakalandı (bozuk sorun formu: eksik `description` ya da `options`, yanlış öğe
+türü, yinelenen `id` ya da etiket, tırnaksız `Yes`, `validations`'lı
+`checkboxes`, aralık dışı `default`, `None` seçeneği, boşluklu `id`,
+`markdown`'a `id`, sekme girintisi, zorunlu alansız form, aynı adlı iki form;
+bozuk `config.yml`: boş sorunun kapatılması, silinen `about`, bilinmeyen
+anahtar, var olmayan dosyaya bağlantı; dış adres, başka depoya giden adres, ölü
+föy bağlantısı; föyde olmayan kart kodu, anlatılmayan `?` sonuç kodu, değişen
+alan kimliği, kalkan "Durum" anışı, formun adını anmayan föy; rehberde silinen
+bölüm, `npm install`, değişen port, klon adresi, Node sürümü ya da koşucu
+seçeneği, var olmayan test adı ve depo yolu, yanlış bölüm / form / iş akışı adı,
+ölü ya da kalkan bağlantı, sayıyla başlayan satır, yeniden adlandırılan madde,
+değişen sunucu adı; rehberde ve formda kalkan "Turkish only" notu; rehberde,
+formda ve PR şablonunda sızan Türkçe cümle ya da harf; PR şablonunda 8'in altına
+inen kutu sayısı, önceden işaretli kutu, silinen test komutu, göreli bağlantı,
+kapanmayan HTML yorumu, yanlış belge adı; İngilizce arayüze geçmiş `index.html`;
+föyün "Durum" paragrafında koşuldu sayılan Safari ya da masaüstü Firefox, kalkan
+"ekran okuyucu" ibaresi; klasöre giren YAML olmayan dosya ya da geçersiz yeni
+form); dört zararsız değişiklik (rehbere yeni bölüm, yeniden yazılan cümle,
+forma isteğe bağlı alan, klasöre geçerli yeni form) testi bozmadı. Sınır: test,
+GitHub'ın formları gerçekte nasıl gösterdiğini bilemez (şemayı GitHub'ın
+belgelerinde okunduğu hâliyle uygular); formlar depoya girdikten sonra "New
+issue" ekranına bir kez elle bakmak gerekir. Formlar `bug`, `test-report` ve
+`translation` etiketlerini ister; GitHub depoda olmayan etiketi eklemez, bu
+etiketleri depo sahibi oluşturmalıdır (yalnız `bug` GitHub'ın varsayılan
+etiketlerindendir). Test ayrıca rehberdeki kuralların (katkı lisansı, veri ve
+bağımlılık kuralları, yanıt süresi sözü) yerinde olup olmadığını bilemez; onları
+depo sahibi belirler.
+
+**Lisans ve telif belgeleri de sınanıyor.** `test/lisans_test.mjs` (138 kontrol),
 bu belgelerin depoyla uyumunu denetliyor: `LICENSE` tanınan bir lisans metni ve
 resmi metinle birebir (GPL-3.0 ve Apache-2.0 için SHA-256; MIT için şablon) ve
 `README.tr.md` ile `README.md`'deki lisans adıyla aynı; `vendor/` altındaki her dosya
@@ -4062,7 +4149,10 @@ tutuyor; `data/tafsir-saadi.json`, belgede sabitlenen SHA-256 özetiyle aynı
 lisanslar" bağlantısı var ve depoda olan `VERI_KAYNAKLARI.md`'ye gidiyor;
 Sa'dî tefsirinin uygulamadaki atfı (adres, sürüm, görünen cümle) belgelerdeki
 ifadeyle tutuyor ve belgeler atfın "yok" olduğunu iddia etmiyor (aşağıya
-bakın); belgelerde e-posta adresi yok. 43 mutasyonun hepsi yakalandı (ikisi
+bakın); `CONTRIBUTING.md`'nin "License of contributions" bölümü ve PR şablonu
+`LICENSE`'taki lisansı söylüyor (katkı aynı lisansla yayımlanır; veri, ses ve
+yazı tipi dosyalarının kendi şartları var); belgelerde (katkı belgeleri ve
+sorun formları dahil) e-posta adresi yok. 43 mutasyonun hepsi yakalandı (ikisi
 `readme_test.mjs` tarafından): silinen ya da bozulan `LICENSE`, değişen lisans
 adı, bozulan ya da eksilen README / bildirim paragrafları, ağaçtan çıkan
 satırlar, bildirimsiz yeni `vendor/` dosyası, kaydı olmayan yeni veri / ses /
@@ -4081,6 +4171,11 @@ QuranEnc adresi, silinen "hukuki görüş değildir" cümlesi, değişen atıf c
 ya da "doğrulanmadı" notu, "kapsamında DEĞİL" / "are NOT covered by"
 ifadesinin bozulması, anılmayan "Kaynaklar ve lisanslar" bağlantısı, her iki
 belgede sızan e-posta adresi).
+Katkı belgeleri eklendikten sonra 6 mutasyon daha denendi ve hepsi yakalandı
+(katkı rehberinde sızan e-posta adresi, `GPL-3.0-only`'ye çevrilen lisans adı,
+silinen "right to submit it under that license" cümlesi; PR şablonunda silinen
+lisans adı ve sızan e-posta adresi; sorun formunda sızan e-posta adresi --
+denemede uydurma adresler kullanıldı).
 
 **Tefsir atfı da sınanıyor.** `test/tafsir_atif_test.mjs` (80 kontrol, ≈ 7-9
 sn): kredi verisi (kaynak adı `QuranEnc.com`, `https://quranenc.com` altında

@@ -6,8 +6,8 @@
 // bozulabilir: bölümler bir dosyadan ötekine taşınır ve bağlantılar ya da "bkz." atıfları boşa düşer; kullanıcı belgesine
 // yine dosya yolları, test adları birikir ve kısa belge yeniden duvara döner; "izleme yok, tek dış sunucu ses sunucusu"
 // cümlesi koddan ayrışır. Test altı şeyi sınar:
-//   1. README.md, README.tr.md ve GELISTIRICI.md kökte var, her birinde tek bir "# " başlığı var.
-//   2. Belgelerdeki (README.md, README.tr.md, GELISTIRICI.md, VERI_KAYNAKLARI.md, THIRD_PARTY_NOTICES.md, TEST_FOYU.md)
+//   1. README.md, README.tr.md, CONTRIBUTING.md ve GELISTIRICI.md kökte var, her birinde tek bir "# " başlığı var.
+//   2. Belgelerdeki (README.md, README.tr.md, CONTRIBUTING.md, GELISTIRICI.md, VERI_KAYNAKLARI.md, THIRD_PARTY_NOTICES.md, TEST_FOYU.md)
 //      göreli Markdown bağlantılarının hedef dosyası var; "#bağlantı"lar hedef belgede GERÇEK bir başlığa (GitHub'ın
 //      bağlantı üretme kuralıyla) çözülüyor; bir belgede aynı bağlantıyı üreten iki başlık yok (bağlantı belirsizleşirdi).
 //   3. GELISTIRICI.md'nin "İçindekiler" listesi, belgenin "## " başlıklarıyla aynı sırada ve aynı adda.
@@ -15,6 +15,8 @@
 //      GELISTIRICI.md'ye bağlanıyor, geliştirici ayrıntısı (js/ css/ test/ yolları, .mjs/.js/.css/.py dosya adları, jsdom,
 //      npm...) taşımıyor, kısa kalıyor (<= 400 satır) ve geliştirici belgesinin bölümlerini tekrarlamıyor. İki belgenin
 //      birbirinin çevirisi olarak tutarlılığını (sayılar, adresler, madde sayıları, arayüz etiketleri) test/readme_en_test.mjs sınar.
+//      İki belge ayrıca katkı rehberine (CONTRIBUTING.md) ve GitHub'daki yeni sorun ekranına bağlanıyor; GELISTIRICI.md de
+//      CONTRIBUTING.md'ye bağlanıyor (katkı belgelerinin kendi tutarlılığını test/katki_belgeleri_test.mjs sınar).
 //   5. GELISTIRICI.md geliştirici belgesi (Türkçe): Türkçe kullanıcı belgesine (README.tr.md) bağlanıyor, geliştirici
 //      bölümleri orada, "Lisans ve telif" bölümü orada DEĞİL (README.tr.md'de) ve ona yapılan atıfların hepsi README.tr.md'yi anıyor.
 //   6. Gizlilik: iki kullanıcı belgesinin "Gizlilik" / "Privacy" bölümü ses sunucusunu anıyor; kodda (index.html, sw.js,
@@ -98,12 +100,12 @@ function section(text, title) {
 // Satır sayısı `wc -l` gibi sayılır (sondaki satır sonu fazladan bir satır değildir).
 const nLines = (t) => t.replace(/\n$/, "").split("\n").length;
 
-const DOCS = ["README.md", "README.tr.md", "GELISTIRICI.md", "VERI_KAYNAKLARI.md", "THIRD_PARTY_NOTICES.md", "TEST_FOYU.md"];
+const DOCS = ["README.md", "README.tr.md", "CONTRIBUTING.md", "GELISTIRICI.md", "VERI_KAYNAKLARI.md", "THIRD_PARTY_NOTICES.md", "TEST_FOYU.md"];
 const text = Object.fromEntries(DOCS.map((d) => [d, read(d)]));
 
 // ---- 1. Belgeler var, tek H1 ---------------------------------------------------------------
 for (const d of DOCS) check(`${d}: kökte var`, exists(d) && text[d].length > 0);
-for (const d of ["README.md", "README.tr.md", "GELISTIRICI.md"]) {
+for (const d of ["README.md", "README.tr.md", "CONTRIBUTING.md", "GELISTIRICI.md"]) {
   const h1 = headings(text[d]).filter((h) => h.level === 1);
   check(`${d}: tek bir "# " başlığı var`, h1.length === 1, h1.map((h) => h.text).join(" | "));
 }
@@ -208,6 +210,7 @@ for (const { file, need } of USER_DOCS) {
   const missing = need.filter((n) => !h2.includes(n));
   check(`${file}: kullanıcı belgesinin ${need.length} bölümü var`, missing.length === 0, `eksik bölümler: ${missing.join(", ")} (beklenen: ${need.join(", ")})`);
   check(`${file}: GELISTIRICI.md'ye bağlanıyor (geliştirici ayrıntısının nerede olduğu belli)`, links(doc).some((l) => l.target.split("#")[0] === "GELISTIRICI.md"));
+  check(`${file}: katkı rehberine (CONTRIBUTING.md) ve GitHub'daki yeni sorun ekranına bağlanıyor`, links(doc).some((l) => l.target.split("#")[0] === "CONTRIBUTING.md") && doc.includes("https://github.com/mustafakilic13/dijital-mushaf/issues/new/choose"));
   const lineCount = nLines(doc);
   check(`${file}: kısa kalıyor (${lineCount} <= 400 satır; uzayan ayrıntı GELISTIRICI.md'ye gider)`, lineCount <= 400);
   const found = DEV_MARKERS.filter(([re]) => re.test(doc)).map(([re, why]) => `${why}: ${(re.exec(doc) || [""])[0]}`);
@@ -220,6 +223,7 @@ for (const { file, need } of USER_DOCS) {
 {
   // GELISTIRICI.md Türkçe bir belge: kullanıcı belgesi olarak Türkçe README'ye (README.tr.md) bağlanır.
   check("GELISTIRICI.md: README.tr.md'ye bağlanıyor (Türkçe kullanıcı belgesinin nerede olduğu belli)", links(dev).some((l) => l.target.split("#")[0] === "README.tr.md"));
+  check("GELISTIRICI.md: CONTRIBUTING.md'ye bağlanıyor (katkı rehberinin nerede olduğu belli)", links(dev).some((l) => l.target.split("#")[0] === "CONTRIBUTING.md"));
   const essential = ["Nasıl çalışır (mimari)", "Proje yapısı", "Testler ve CI", "Yapılacaklar"];
   const missing = essential.filter((n) => !devH2.includes(n));
   check("GELISTIRICI.md: temel geliştirici bölümleri var (Nasıl çalışır (mimari), Proje yapısı, Testler ve CI, Yapılacaklar)", missing.length === 0, `eksik bölümler: ${missing.join(", ")}`);

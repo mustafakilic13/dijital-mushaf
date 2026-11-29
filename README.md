@@ -18,8 +18,9 @@ screen and used offline.
 > document quotes button and window names as they appear in the app, with an
 > English gloss in parentheses.
 
-This document is for users. If you want to read the code, run it locally, test
-it or contribute, see [GELISTIRICI.md](GELISTIRICI.md) (currently in Turkish).
+This document is for users. To contribute, see
+[CONTRIBUTING.md](CONTRIBUTING.md); to read the code, run it locally or test
+it, see [GELISTIRICI.md](GELISTIRICI.md) (currently in Turkish).
 
 ## Features
 
@@ -277,6 +278,11 @@ on GitHub Pages. The architecture, the details of every feature, accessibility
 measurements, offline caching, tests and CI, data generation and open work are
 described in [GELISTIRICI.md](GELISTIRICI.md) (currently in Turkish). Source
 code: https://github.com/mustafakilic13/dijital-mushaf
+
+**Contributing.** Bug reports, test reports from real devices and screen
+readers, translations and code are welcome. [CONTRIBUTING.md](CONTRIBUTING.md)
+(in English) explains how; to report something, open an issue:
+https://github.com/mustafakilic13/dijital-mushaf/issues/new/choose
 
 ## License and copyright
 

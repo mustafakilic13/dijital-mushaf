@@ -1,0 +1,92 @@
+name: Device or browser test report
+description: Send the results of the manual test sheet (TEST_FOYU.md), run on a real device, browser or screen reader.
+title: "[Test report]: "
+labels: ["test-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The automated tests run in a simulated browser, so they cannot show what
+        happens in Safari, on a real phone, with a real screen reader or against
+        the real audio server. The manual test sheet
+        [TEST_FOYU.md](https://github.com/mustafakilic13/dijital-mushaf/blob/main/TEST_FOYU.md)
+        has step-by-step cards for that. It is currently in Turkish (an English
+        version is planned), but the card codes (A1, B4 and so on) and the
+        result codes are not, and you can report in English or in Turkish.
+
+        You do not have to run every card. Run the ones your device, browser
+        and assistive technology allow, and mark the others `Y`. The "Durum"
+        (status) paragraph at the top of the sheet says which cards have
+        already been run.
+  - type: input
+    id: device
+    attributes:
+      label: Device and operating system, with versions
+      placeholder: "e.g. Pixel 8, Android 16 / iPhone 15, iOS 18 / Windows 11"
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser, with version
+      placeholder: "e.g. Safari 18, Firefox 160"
+    validations:
+      required: true
+  - type: input
+    id: screen-reader
+    attributes:
+      label: Screen reader, with version and settings
+      description: Leave this empty if you did not use one.
+      placeholder: "e.g. NVDA 2025.3 with Firefox; VoiceOver on iPhone"
+  - type: dropdown
+    id: arabic-voice
+    attributes:
+      label: Is an Arabic text-to-speech voice installed on the device?
+      options:
+        - "Yes"
+        - "No"
+        - I am not sure
+        - Not relevant (no screen reader)
+  - type: dropdown
+    id: network
+    attributes:
+      label: Network
+      options:
+        - Wi-Fi
+        - Mobile data
+        - Airplane mode or offline
+        - A mix (please say how in the notes)
+  - type: input
+    id: version
+    attributes:
+      label: Tested version
+      description: |
+        The first 7 characters of the latest commit on the main branch on GitHub
+        when you tested, or the commit you ran if you tested a local copy.
+      placeholder: "e.g. 1a2b3c4"
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Results
+      description: |
+        One line for each card you ran, with its result: `G` passed, `K`
+        failed, `Y` could not be run, `?` could not decide. You can also fill
+        in a copy of the table in the "Sonuç tablosu" section of the sheet and
+        paste it here.
+      placeholder: |
+        A1: G
+        A2: G
+        A6: K - the word highlight stopped after verse 3
+        B4: Y - no screen reader
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: |
+        For every `K` and `?`: what you saw or heard, exactly as it was. For a
+        screen reader, the text it spoke (copied from its speech viewer, if it
+        has one) is the most useful.

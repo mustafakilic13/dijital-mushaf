@@ -1,0 +1,95 @@
+name: Bug report
+description: Something in the app does not work or looks wrong.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a problem. The app's interface is currently in
+        Turkish, but you can write your report in English or in Turkish.
+
+        Please look through the
+        [existing issues](https://github.com/mustafakilic13/dijital-mushaf/issues)
+        first. If the problem is in the Qur'anic text, a translation or a
+        tafsir, give the surah and verse (for example 2:255) so that it can be
+        checked against the source.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What went wrong?
+      description: |
+        Describe the problem. A screenshot or a short screen recording helps;
+        you can paste or drag it into this box.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What did you do, step by step, before the problem appeared?
+      placeholder: |
+        - Open the app
+        - Tap the Sure button and choose Bakara
+        - ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen instead?
+  - type: input
+    id: location
+    attributes:
+      label: Where in the app?
+      description: |
+        The page number, or the surah and verse, and the window you were in (the
+        interface is Turkish: for example Arama, Ezber, Konu Fihristi or Sure
+        Bilgisi).
+      placeholder: "e.g. page 49, or 2:255 in Arama"
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options:
+        - Chrome or another Chromium-based browser (Edge, Brave, Opera, ...)
+        - Firefox
+        - Safari
+        - Another browser (please say which below)
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and operating system, with versions
+      placeholder: "e.g. Pixel 8, Android 16 / MacBook, macOS 15 / Windows 11"
+    validations:
+      required: true
+  - type: dropdown
+    id: how-used
+    attributes:
+      label: How do you use the app?
+      options:
+        - In a browser tab
+        - Installed on the home screen
+        - I am not sure
+  - type: input
+    id: assistive-technology
+    attributes:
+      label: Screen reader or other assistive technology
+      description: Leave this empty if you do not use one.
+      placeholder: "e.g. NVDA with Firefox, VoiceOver on iPhone"
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: |
+        If you can open the browser's developer console (F12 on a computer),
+        paste any red error messages here.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I looked through the existing issues and did not find this problem.
+          required: true

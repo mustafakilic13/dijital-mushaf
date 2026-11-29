@@ -15,7 +15,8 @@
 //      bir durum sözcüğü var.
 //   4. Belgedeki SAYISAL ve ALINTI iddialar depoyla tutuyor: konu sayıları (data/topics-tr.json),
 //      sure bilgisi başlık dağılımı (data/surah-info-tr.json), eûzü klipleri ID3 etiketleri.
-//   5. LICENSE, bildirim ve kaynak belgelerinde e-posta adresi yok (gizlilik koruması).
+//   5. LICENSE, bildirim, kaynak ve katkı belgelerinde (CONTRIBUTING.md, sorun formları, PR şablonu) e-posta adresi yok
+//      (gizlilik koruması); CONTRIBUTING.md'nin "License of contributions" bölümü ve PR şablonu LICENSE'taki lisansı söylüyor.
 //   6. GELISTIRICI.md "Proje yapısı" ağacı yeni dosyaları listeliyor (readme_test.mjs ile birlikte).
 //   7. Uygulama içi atıf: altbilgideki "Kaynaklar ve lisanslar" bağlantısı var ve VERI_KAYNAKLARI.md'ye gidiyor;
 //      altbilgideki GitHub logosu (marka) bildirimde anılıyor.
@@ -129,6 +130,18 @@ check("README.md: lisans bölümü LICENSE, THIRD_PARTY_NOTICES.md ve VERI_KAYNA
 check("README.md: lisans bölümü veri, ses ve yazı tipinin proje lisansı kapsamında OLMADIĞINI söylüyor", /are NOT covered by the project's own license/.test(licSecEn));
 check("README.md: lisans bölümü Quranic Arabic Corpus'u anıyor ve https://corpus.quran.com'a bağlanıyor (kaynak açıkça belirtilecek + bağlantı şartı)", licSecEn.includes("Quranic Arabic Corpus") && licSecEn.includes("https://corpus.quran.com"));
 check("README.md: lisans bölümü kaynakların hak durumunun doğrulanamadığını söylüyor ve hukuki görüş olmadığını belirtiyor", /could not be verified/.test(licSecEn) && /This is not legal advice\./.test(licSecEn));
+
+// CONTRIBUTING.md (katkı rehberi, İngilizce): katkıların lisansı proje lisansıyla aynı; PR şablonundaki onay kutusu da aynı lisansı anıyor.
+{
+  const contrib = exists("CONTRIBUTING.md") ? readText("CONTRIBUTING.md") : "";
+  const sec = section(contrib, /^## License of contributions\s*$/m).replace(/\s+/g, " ");
+  check('CONTRIBUTING.md: "## License of contributions" bölümü var', sec.length > 0);
+  check(`CONTRIBUTING.md: katkı lisansı bölümü LICENSE'taki lisansı (\`${SPDX}\`) söylüyor ve LICENSE dosyasına bağlanıyor`, SPDX !== undefined && sec.includes(`\`${SPDX}\``) && sec.includes("](LICENSE)"), sec.slice(0, 200));
+  check("CONTRIBUTING.md: katkı lisansı bölümü katkının aynı lisansla yayımlanacağını ve gönderenin o hakka sahip olduğunu söylüyor", /released under the same license/.test(sec) && /right to submit it under that license/.test(sec), sec.slice(0, 400));
+  check("CONTRIBUTING.md: katkı lisansı bölümü veri, ses ve yazı tipi dosyalarının kendi şartları olduğunu söylüyor ve VERI_KAYNAKLARI.md'ye yönlendiriyor", /Data, audio and font files have their own terms/.test(sec) && sec.includes("](VERI_KAYNAKLARI.md)"), sec.slice(0, 400));
+  const pr = exists(".github/PULL_REQUEST_TEMPLATE.md") ? readText(".github/PULL_REQUEST_TEMPLATE.md") : "";
+  check(`.github/PULL_REQUEST_TEMPLATE.md: onay kutusu LICENSE'taki lisansı (\`${SPDX}\`) anıyor`, SPDX !== undefined && pr.includes(`\`${SPDX}\``));
+}
 
 // ---- 2. THIRD_PARTY_NOTICES.md ----------------------------------------------------------
 const notices = readText("THIRD_PARTY_NOTICES.md");
@@ -260,7 +273,7 @@ check("VERI_KAYNAKLARI.md: 'Hak sahibiyseniz' ve 'Yeni veri eklerken' bölümler
 }
 
 // ---- 5. E-posta adresi yok ----------------------------------------------------------------
-for (const f of ["LICENSE", "THIRD_PARTY_NOTICES.md", "VERI_KAYNAKLARI.md", "README.md", "README.tr.md", "GELISTIRICI.md", "TEST_FOYU.md"]) {
+for (const f of ["LICENSE", "THIRD_PARTY_NOTICES.md", "VERI_KAYNAKLARI.md", "README.md", "README.tr.md", "GELISTIRICI.md", "TEST_FOYU.md", "CONTRIBUTING.md", ".github/PULL_REQUEST_TEMPLATE.md", ...walk(".github/ISSUE_TEMPLATE")]) {
   const t = exists(f) ? readText(f) : "";
   const m = EMAIL_RE.exec(t);
   check(`${f}: e-posta adresi içermiyor (telif sahibi adı yazılır, e-posta yazılmaz)`, !m, m && m[0].replace(/^(.).*(@.*)$/, "$1***$2"));

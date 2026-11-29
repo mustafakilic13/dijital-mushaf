@@ -10,8 +10,9 @@ kullanılır.
 
 **Canlı:** https://mustafakilic13.github.io/dijital-mushaf/
 
-Bu belge kullanıcılar içindir. Kodu incelemek, yerelde çalıştırmak, test etmek
-ya da katkı vermek isterseniz [GELISTIRICI.md](GELISTIRICI.md)'ye bakın.
+Bu belge kullanıcılar içindir. Katkı vermek için
+[CONTRIBUTING.md](CONTRIBUTING.md)'ye (İngilizce); kodu incelemek, yerelde
+çalıştırmak ya da test etmek için [GELISTIRICI.md](GELISTIRICI.md)'ye bakın.
 
 ## Neler var
 
@@ -244,6 +245,11 @@ doğrudan çalışır. Mimari, her özelliğin ayrıntıları, erişilebilirlik
 ölçümleri, çevrimdışı önbellekleme, testler ve CI, veri üretimi ve açık işler
 [GELISTIRICI.md](GELISTIRICI.md)'de. Kaynak kod:
 https://github.com/mustafakilic13/dijital-mushaf
+
+**Katkı.** Hata bildirimleri, gerçek cihaz ve ekran okuyucu test raporları,
+çeviriler ve kod değişiklikleri memnuniyetle karşılanır. Nasıl yapılacağı
+[CONTRIBUTING.md](CONTRIBUTING.md)'de (İngilizce); bir şey bildirmek için
+sorun açın: https://github.com/mustafakilic13/dijital-mushaf/issues/new/choose
 
 ## Lisans ve telif
 

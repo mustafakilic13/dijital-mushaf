@@ -1,13 +1,14 @@
-// Belgelerin depoyla UYUMUNU denetler: GELISTIRICI.md'deki "Proje yapısı" ağacı ve (README.md, README.tr.md ile
-// GELISTIRICI.md'deki) komut örnekleri. README.md (İngilizce) ve README.tr.md (Türkçe) kullanıcı belgeleridir; ağaç
-// geliştirici belgesindedir.
+// Belgelerin depoyla UYUMUNU denetler: GELISTIRICI.md'deki "Proje yapısı" ağacı ve (README.md, README.tr.md,
+// CONTRIBUTING.md ile GELISTIRICI.md'deki) komut örnekleri. README.md (İngilizce) ve README.tr.md (Türkçe)
+// kullanıcı belgeleridir, CONTRIBUTING.md katkı rehberidir (İngilizce); ağaç geliştirici belgesindedir.
 //
 // Neden: belge sessizce eskir. Bu belgede (README.md bölünmeden önce, tek belgeyken) gerçekten oldu -- depoda hiç olmayan bir
 // `serve.py` anlatılıyordu ("python3 serve.py 8000" çalışmıyordu), ağaçta data/hizb.json,
 // data/recitation-*.json ve iki build betiği yoktu. Test üç şeyi sınar:
 //   1. Ağaçta listelenen her yol depoda var (silinen/adı değişen dosya belgede kalmasın);
-//   2. js/, css/, tools/, test/, data/ ve .github/workflows/ altındaki her dosya ağaçta
-//      listeli (yeni dosya belgesiz kalmasın) + kök dosyalar ve üst düzey klasörler;
+//   2. js/, css/, tools/, test/, data/, .github/workflows/ ve .github/ISSUE_TEMPLATE/ altındaki her dosya ağaçta
+//      listeli (yeni dosya belgesiz kalmasın) + kök dosyalar (CONTRIBUTING.md dahil), .github/PULL_REQUEST_TEMPLATE.md
+//      ve üst düzey klasörler;
 //   3. Kod bloklarındaki `python3 x.py` / `node x.mjs` komutları var olan betikleri
 //      çağırıyor, `npm run <ad>` komutları test/package.json'da tanımlı.
 // Başarısız olursa ileti, GELISTIRICI.md'ye ne eklenmesi/çıkarılması gerektiğini söyler.
@@ -39,6 +40,7 @@ function readDoc(name) {
 }
 const readmeText = readDoc("README.md");
 const readmeTrText = readDoc("README.tr.md");
+const contribText = readDoc("CONTRIBUTING.md");
 const devText = readDoc("GELISTIRICI.md");
 const lines = devText.split("\n");
 
@@ -99,6 +101,8 @@ const mustList = [
   ...filesIn("test", /^package(-lock)?\.json$/),
   ...filesIn("data", /\.json$/),
   ...filesIn(".github/workflows", /\.ya?ml$/),
+  ...filesIn(".github/ISSUE_TEMPLATE", /\.ya?ml$/),
+  ".github/PULL_REQUEST_TEMPLATE.md",
   "index.html",
   "sw.js",
   "manifest.json",
@@ -107,6 +111,7 @@ const mustList = [
   "VERI_KAYNAKLARI.md",
   "README.md",
   "README.tr.md",
+  "CONTRIBUTING.md",
   "GELISTIRICI.md",
   "TEST_FOYU.md",
 ].filter((p) => fs.existsSync(path.join(ROOT, p)));
@@ -125,7 +130,7 @@ check("GELISTIRICI.md ağacı: her üst düzey klasör listeli", unlistedDirs.le
 // ---- Komut örnekleri ------------------------------------------------------------------
 // Yalnız ``` kod blokları taranır (açıklama metnindeki ters tırnaklı anmalar değil).
 const codeLines = [];
-for (const doc of [devText, readmeText, readmeTrText]) {
+for (const doc of [devText, readmeText, readmeTrText, contribText]) {
   let inFence = false;
   for (const l of doc.split("\n")) {
     if (l.startsWith("```")) {
@@ -147,7 +152,7 @@ check("GELISTIRICI.md komutları: `python3`/`node` ile çağrılan her betik dep
 
 const pkg = JSON.parse(fs.readFileSync(path.join(TEST_DIR, "package.json"), "utf8"));
 const npmScripts = new Set(Object.keys(pkg.scripts || {}));
-const npmRuns = [devText, readmeText, readmeTrText].flatMap((doc) => [...doc.matchAll(/\bnpm run ([\w:-]+)/g)]).map((m) => m[1]);
+const npmRuns = [devText, readmeText, readmeTrText, contribText].flatMap((doc) => [...doc.matchAll(/\bnpm run ([\w:-]+)/g)]).map((m) => m[1]);
 check(`GELISTIRICI.md: \`npm run\` örnekleri bulundu (${npmRuns.length})`, npmRuns.length >= 1);
 const undefinedRuns = [...new Set(npmRuns)].filter((n) => !npmScripts.has(n));
 check("GELISTIRICI.md: `npm run <ad>` komutlarının hepsi test/package.json betiği", undefinedRuns.length === 0, `tanımsız: ${undefinedRuns.join(", ")}`);

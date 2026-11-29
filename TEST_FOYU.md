@@ -48,7 +48,9 @@ listelerin sonundaki "Beklenenden farklı çıkarsa" paragrafı söyler.
    söyler; elinde yoksa kartı atla (Y).
 3. Kartta önce "Adımlar"ı yap, sonra "Beklenen"in her satırını gördüğün ya da
    duyduğunla karşılaştır.
-4. Sonucu sonuç tablosunun kopyasına yaz.
+4. Sonucu sonuç tablosunun kopyasına yaz. Sonra GitHub'da yeni bir sorun
+   (issue) aç, "Device or browser test report" formunu seç ve sonuçları
+   oraya yapıştır.
 5. Beklenen'de "Karar sende" diye geçen yerler ölçü değil izlenimdir:
    rahatsız etmiyorsa G, ediyorsa K yaz ve nasıl rahatsız ettiğini Not'a ekle.
 

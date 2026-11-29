@@ -1,0 +1,55 @@
+name: Translation or language contribution
+description: Offer to translate, proofread or review texts, or suggest a source for a translation.
+title: "[Translation]: "
+labels: ["translation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The app's interface and all of its content are currently **Turkish
+        only**. An English interface and English translations of the verses, of
+        the word-by-word translation, of the topics and of the surah
+        information are planned; the tafsir stays Turkish for now. Tell us what
+        you would like to do, so that nobody duplicates work.
+
+        Every text the app ships needs a documented source and license (see
+        [VERI_KAYNAKLARI.md](https://github.com/mustafakilic13/dijital-mushaf/blob/main/VERI_KAYNAKLARI.md)),
+        so if you suggest a translation source, please give its address and
+        the license it can be used under.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What would you like to help with?
+      options:
+        - Proofread or improve the English documentation
+        - Translate or review the app interface in English
+        - Suggest a source for an English translation (verses, word-by-word, topics or surah information)
+        - Review or fix Turkish texts (wording, typos)
+        - Another language
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: languages
+    attributes:
+      label: Language or languages
+      placeholder: "e.g. English"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: |
+        What you propose. For a translation source: its address, who owns it
+        and under which license it may be used.
+    validations:
+      required: true
+  - type: dropdown
+    id: work
+    attributes:
+      label: Would you do the work yourself?
+      options:
+        - Yes, and I would send a pull request
+        - I can review or proofread what others write
+        - No, I am only making a suggestion
