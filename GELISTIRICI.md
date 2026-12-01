@@ -7,7 +7,8 @@ açık işler. Uygulamayı kullanmak için [README.tr.md](README.tr.md) (İngili
 [README.md](README.md)); lisans, telif ve atıflar için README.tr.md'deki
 "Lisans ve telif" bölümü ve [VERI_KAYNAKLARI.md](VERI_KAYNAKLARI.md). Katkı
 vermek isteyenler için kısa bir İngilizce rehber de var:
-[CONTRIBUTING.md](CONTRIBUTING.md).
+[CONTRIBUTING.md](CONTRIBUTING.md); kodun kısa bir İngilizce haritası da
+[ARCHITECTURE.md](ARCHITECTURE.md)'de.
 
 QUL (Quranic Universal Library) verileriyle, `digitalkhatt.org/digitalmushaf`
 ile aynı teknikle birebir sayfa görünümlü bir mushaf okuyucu. Derleme adımı
@@ -98,6 +99,10 @@ bilinen istisna olarak listeli.
 modüllerinde (derleme adımı yok: tarayıcı `import`'ları olduğu gibi yüklüyor). Bölme, her ifadeyi olduğu gibi (metin olarak birebir)
 yeni yerine taşıyarak yapıldı; davranış değişmedi (tek bilinçli fark: `escapeHtml` tek kopyaya indi, aşağıya bakın).
 
+Bu bölümün kısa bir İngilizce özeti [ARCHITECTURE.md](ARCHITECTURE.md)'de: modül grupları, bağımlılık kuralları, veri tablosu,
+çevrimdışı katman ve testlerin haritası. `test/mimari_rehber_test.mjs` o özeti gerçek içe aktarma grafiğine, `data/` klasörüne ve
+`sw.js`'e karşı sınıyor.
+
 **Giriş ve ortak yapı taşları**
 
 - `js/app.js` -- giriş noktası (`index.html` bunu yükler): `main()` verileri yükler, her modülün `setup*` işlevini çağırır, ilk sayfayı
@@ -165,9 +170,10 @@ güvenli, çünkü onlar her yoldan önce ve eksiksiz değerlendirilir. Bu kural
 **Yeni modül eklerken.** (1) `js/` altına dosya + başlık yorumu (ilk satır `// ad.js -- ne yaptığı`); çevrimsel gruba girerse test notu
 istetir. (2) `sw.js` `PRECACHE_URLS`'e ekleyin (alfabetik; `test/sw_test.mjs`, `app.js`'ten erişilen her dosyanın listede olmasını
 ister). (3) `test/uygulama_kaynagi.mjs`'teki `APP_MODULES` (eski `app.js`'in parçasıysa) ya da `LIBRARY_MODULES` (kendi başına duran
-kütüphaneyse) listesine ekleyin. (4) Bu belgedeki "Proje yapısı" ağacına ve bu bölüme birer satır ekleyin. İçe aktarma biçimi
-yalnızca `import { a, b } from "./x.js";`; bölünen modüllerde dışa aktarmalar dosya sonundaki tek `export { a, b };` içinde,
-bildirimlerin kendisi `export`suz (varsayılan/yıldızlı ihraç desteklenmez; test söyler).
+kütüphaneyse) listesine ekleyin. (4) Bu belgedeki "Proje yapısı" ağacına ve bu bölüme birer satır ekleyin. (5)
+`ARCHITECTURE.md`'nin "Modules" bölümünde modülü grubuna ekleyin (`test/mimari_rehber_test.mjs` eksiği söyler). İçe aktarma
+biçimi yalnızca `import { a, b } from "./x.js";`; bölünen modüllerde dışa aktarmalar dosya sonundaki tek `export { a, b };`
+içinde, bildirimlerin kendisi `export`suz (varsayılan/yıldızlı ihraç desteklenmez; test söyler).
 
 **Testler uygulama kaynağını nasıl okuyor.** Birçok test bir işlevi ya da `// <ezber-picker> ... // </ezber-picker>` gibi işaretli bir
 bloğu kaynak metinden çıkarıp Node'da çalıştırıyor. Eskiden tek bir `js/app.js` okunuyordu; şimdi `test/uygulama_kaynagi.mjs`
@@ -3666,6 +3672,7 @@ VERI_KAYNAKLARI.md      Veri, ses ve yazı tipi dosyalarının kaynakları ve li
 README.md               Kullanıcı belgesi, İngilizce (GitHub'da ilk görünen): ne olduğu, nasıl kullanıldığı, klavye ve ekran okuyucu, çevrimdışı, gizlilik, bilinen sınırlar, lisans ve telif (geliştirici ayrıntısı GELISTIRICI.md'de; arayüz ve içerik şimdilik Türkçe)
 README.tr.md            Kullanıcı belgesinin Türkçesi: README.md ile aynı bölümler, aynı sayılar ve adresler (tutarlılığı test/readme_en_test.mjs sınar)
 CONTRIBUTING.md         Katkı rehberi, İngilizce (GitHub'ın yeni sorun ve çekme isteği ekranlarında bağlanır): ne tür yardım istendiği, yerelde çalıştırma ve testler, değişiklik gönderme, veri / lisans / gizlilik / erişilebilirlik kuralları, katkıların lisansı (bkz. "Testler ve CI")
+ARCHITECTURE.md        Kodun kısa haritası, İngilizce: tarayıcıda ne çalışıyor (statik JSON, HarfBuzz ile çizim), modül grupları ve bağımlılık kuralları, veri tablosu, çevrimdışı katman, erişilebilirlik, testler (bkz. "Modül haritası"; `test/mimari_rehber_test.mjs` gerçek koda karşı sınar)
 TEST_FOYU.md            Elle test föyü: gerçek cihaz, ekran okuyucu (NVDA, JAWS, VoiceOver, TalkBack), Firefox/Safari ve gerçek ses sunucusu için adım adım kartlar + boş sonuç tablosu (bkz. "Testler ve CI")
 GELISTIRICI.md          Geliştirici belgesi (bu dosya): mimari, özelliklerin ayrıntısı, erişilebilirlik ölçümleri, PWA, proje yapısı, testler ve CI, veri üretimi, açık işler
 .nojekyll                 Boş dosya: GitHub Pages'in Jekyll işlemesini kapatır
@@ -3748,6 +3755,7 @@ test/readme_test.mjs            Bu ağacın (bu belgenin "Proje yapısı" bölü
 test/belge_baglantilari_test.mjs  Belgelerin bağlantıları ve ayrımı: göreli bağlantılar ve #bağlantılar çözülüyor, İçindekiler başlıklarla aynı, iki kullanıcı belgesi (README.md, README.tr.md; geliştirici ayrıntısı yok) ve lisans bölümleri orada, koddaki dış adresler gizlilik cümleleriyle uyumlu (Node)
 test/readme_en_test.mjs          İngilizce README (README.md) ile Türkçesinin (README.tr.md) tutarlılığı: dil anahtarı, aynı bölümler / madde sayıları / sayılar / adresler, arayüz etiketleri koda karşı, arama örnekleri gerçek ayrıştırıcıyla, İngilizce metinde Türkçe sızıntısı yok (Node)
 test/katki_belgeleri_test.mjs   Katkı belgelerinin tutarlılığı: sorun formları GitHub'ın form şemasına uyuyor (yaml paketiyle, YAML 1.1), adresler, föyle tutarlılık, CONTRIBUTING.md komutları ve bölümleri, PR şablonu, "yalnızca Türkçe" ve föyün "Durum" paragrafıyla dürüstlük denetimleri, İngilizce metinde Türkçe sızıntısı yok (Node)
+test/mimari_rehber_test.mjs     Mimari rehberinin (ARCHITECTURE.md) koddan kopmaması: modül grupları js/ ile, bağımlılık kuralları ve tek döngü gerçek içe aktarma grafiğiyle, veri tablosu data/ ve app.js ile, önbellek adları ve stratejiler sw.js ile, anılan yollar ve adlar var, bağlantılar, İngilizce metinde Türkçe sızıntısı yok (Node)
 test/lisans_test.mjs            Lisans/telif belgelerinin depoyla uyumu: LICENSE, README.tr.md ve README.md lisans bölümleri, THIRD_PARTY_NOTICES.md (vendor/ bildirimleri), VERI_KAYNAKLARI.md (her veri/ses/yazı tipi dosyası kayıtlı; sayılar ve ID3 alıntıları tutuyor), belgelerde e-posta yok (Node)
 test/full_corpus_test.mjs  604 sayfayı Node'da render edip DOĞRULAYAN test: hizalama, xScale, kashida, başlık yüksekliği, Ezber->Yaz birimleri, metin katmanı kelime span'ları (jsdom)
 test/search_test.mjs        Arama saf mantığı (Node)
@@ -3845,7 +3853,7 @@ SIGTERM, 3 sn sonra SIGKILL ile öldürülüyor: SIGTERM'i yok sayan bir test de
 öksüz süreç olarak kalmıyor. Seçenekler: `npm test -- --only sw,topics`,
 `--skip full_corpus`, `--list`, `-v`, `--timeout SN`. Kısayollar:
 `npm run test:fast` (tam tarama hariç, ≈ 105-135 sn) ve `npm run test:corpus`
-(yalnız tam tarama; ölçüm raporunun tamamını basar). 36 dosyanın hepsi ≈
+(yalnız tam tarama; ölçüm raporunun tamamını basar). 37 dosyanın hepsi ≈
 2,5-3,5 dk sürüyor (2 çekirdekli sandbox; en uzunları tam tarama 53-86 sn, arama
 arayüzü 19-22 sn, koşucu testi 12 sn, tefsir dil testi 8-12 sn, kapalı panel
 testi 8-10 sn, Ezber klavye testi ≈ 8 sn, Ezber metin katmanı testi ≈ 5 sn,
@@ -3856,7 +3864,7 @@ Ezber aralık testi ≈ 15-19 sn,
 modal liste testi ≈ 8-12 sn,
 liste gezinti testi ≈ 6-8 sn,
 ızgara gezinti testi ≈ 16-18 sn,
-modül sınırı testi ≈ 5-8 sn, elle test föyü, İngilizce README ve katkı belgeleri testleri < 1 sn);
+modül sınırı testi ≈ 5-8 sn, elle test föyü, İngilizce README, katkı belgeleri ve mimari rehber testleri < 1 sn);
 GitHub Actions'taki ilk koşuda işin tamamı 1 dk 25 sn sürdü.
 
 **Tam tarama testi artık gerçekten doğruluyor.** `test/full_corpus_test.mjs`
@@ -3952,15 +3960,15 @@ yetki, `npm install`, `@main`, önbellek yolu, eski Node, `npm test` komutu,
 bildirilmemiş paket, bozuk betik adı, `working-directory`, eksik iş akışı /
 kilit dosyası / tetikleyici).
 
-**Proje yapısı bölümü de sınanıyor.** `test/readme_test.mjs` (15 kontrol; dosya
+**Proje yapısı bölümü de sınanıyor.** `test/readme_test.mjs` (16 kontrol; dosya
 adı belgeler ayrılmadan kalma), bu belgenin "Proje yapısı" ağacının depoyla
 uyumunu denetliyor: listelenen her yol depoda var; `js/`, `css/`, `tools/`,
 `test/`, `data/`, `.github/workflows/` ve `.github/ISSUE_TEMPLATE/` altındaki
 her dosya, kökteki `index.html` / `sw.js` / `manifest.json` /
 `THIRD_PARTY_NOTICES.md` / `LICENSE` / `VERI_KAYNAKLARI.md` / `README.md` /
-`README.tr.md` / `CONTRIBUTING.md` / `GELISTIRICI.md`,
+`README.tr.md` / `CONTRIBUTING.md` / `ARCHITECTURE.md` / `GELISTIRICI.md`,
 `.github/PULL_REQUEST_TEMPLATE.md` ve her üst düzey klasör listede;
-`README.md`, `README.tr.md`, `CONTRIBUTING.md` ve bu belgenin kod
+`README.md`, `README.tr.md`, `CONTRIBUTING.md`, `ARCHITECTURE.md` ve bu belgenin kod
 bloklarındaki `python3` / `node` komutları var olan betikleri çağırıyor,
 `npm run` örnekleri `test/package.json`'da tanımlı. Bu denetim gerçek sapmalardan sonra eklendi:
 README, depoda hiç olmamış bir `serve.py`'yi anlatıyordu (`python3 serve.py
@@ -3984,12 +3992,15 @@ Katkı belgeleri eklendikten sonra 8 mutasyon daha denendi ve hepsi yakalandı
 `test/katki_belgeleri_test.mjs` satırı, ağaçta olmayan ya da ağaca yazılmayan
 bir sorun formu, `CONTRIBUTING.md`'de var olmayan betik ya da tanımsız `npm run`
 betiği).
+Mimari rehber eklendikten sonra 3 mutasyon daha denendi ve hepsi yakalandı
+(ağaçtan çıkan `ARCHITECTURE.md` ya da `test/mimari_rehber_test.mjs` satırı,
+ağaçta var olmayan bir rehber yolu).
 
 **Belgelerin bağlantıları ve ayrımı da sınanıyor.**
-`test/belge_baglantilari_test.mjs` (49 kontrol, < 1 sn), iki kullanıcı belgesi
+`test/belge_baglantilari_test.mjs` (52 kontrol, < 1 sn), iki kullanıcı belgesi
 (`README.md` İngilizce, `README.tr.md` Türkçe) ile bu belgenin ayrı kalmasını ve
 birbirine bağlı olmasını denetliyor: `README.md`, `README.tr.md`,
-`CONTRIBUTING.md`, `GELISTIRICI.md`, `VERI_KAYNAKLARI.md`,
+`CONTRIBUTING.md`, `ARCHITECTURE.md`, `GELISTIRICI.md`, `VERI_KAYNAKLARI.md`,
 `THIRD_PARTY_NOTICES.md` ve `TEST_FOYU.md`'deki göreli Markdown bağlantılarının hedef dosyası var ve
 `#bağlantı`lar hedef belgede gerçek bir başlığa çözülüyor (GitHub'ın kuralıyla:
 küçük harf, noktalama atılır, boşluk "-" olur; aynı bağlantıyı üreten iki
@@ -4034,6 +4045,9 @@ rehberinde ölü `LICENSE` bağlantısı, `README.md`, `README.tr.md` ya da bu
 belgeden kalkan `CONTRIBUTING.md` bağlantısı, `README.md`'de değişen yeni sorun
 adresi, `README.md`'ye sızan `npm` ayrıntısı), `README.md`'nin giriş cümlesini
 yeniden yazmak ise testi bozmadı.
+Mimari rehber eklendikten sonra 3 mutasyon daha denendi ve hepsi yakalandı
+(`ARCHITECTURE.md`'de ölü dosya bağlantısı ve ikinci `# ` başlığı;
+`CONTRIBUTING.md`'deki rehber bağlantısının ölü bir dosyaya gitmesi).
 
 **İngilizce README de sınanıyor.** `README.md` İngilizce (GitHub'ın ilk
 gösterdiği ve dışarıdan katkı verecek kişilerin okuduğu belge), `README.tr.md`
@@ -4069,7 +4083,11 @@ eşsiz tırnak, silinen ya da bozulan dil anahtarı, sayıyla başlayan devam sa
 silinen "yalnızca Türkçe" notu, `lang` değişen `index.html`); sekiz zararsız
 değişiklik (yeniden kaydırılan ya da yeniden yazılan cümle, "e.g." yerine "for
 example", geçerli başka bir arama örneği, Türkçe belgede satır birleştirme)
-testi bozmadı. Sınır: test çevirinin doğruluğunu ve doğal olup olmadığını
+testi bozmadı.
+Mimari rehber eklendikten sonra 1 mutasyon daha denendi ve yakalandı
+(`README.tr.md`'den silinen rehber cümlesi: iki belgenin her bölümü aynı
+bağlantıları taşımalı).
+Sınır: test çevirinin doğruluğunu ve doğal olup olmadığını
 bilemez; İngilizce metni bir insanın okuması gerekir.
 
 **Katkı belgeleri de sınanıyor.** [`CONTRIBUTING.md`](CONTRIBUTING.md)
@@ -4123,7 +4141,11 @@ kapanmayan HTML yorumu, yanlış belge adı; İngilizce arayüze geçmiş `index
 föyün "Durum" paragrafında koşuldu sayılan Safari ya da masaüstü Firefox, kalkan
 "ekran okuyucu" ibaresi; klasöre giren YAML olmayan dosya ya da geçersiz yeni
 form); dört zararsız değişiklik (rehbere yeni bölüm, yeniden yazılan cümle,
-forma isteğe bağlı alan, klasöre geçerli yeni form) testi bozmadı. Sınır: test,
+forma isteğe bağlı alan, klasöre geçerli yeni form) testi bozmadı.
+Mimari rehber eklendikten sonra 2 mutasyon daha denendi: katkı rehberinin
+başvurduğu "Adding a module" başlığı rehberde yeniden adlandırılınca test
+başarısız oldu, katkı rehberine zararsız bir cümle eklemek testi bozmadı.
+Sınır: test,
 GitHub'ın formları gerçekte nasıl gösterdiğini bilemez (şemayı GitHub'ın
 belgelerinde okunduğu hâliyle uygular); formlar depoya girdikten sonra "New
 issue" ekranına bir kez elle bakmak gerekir. Formlar `bug`, `test-report` ve
@@ -4133,7 +4155,90 @@ etiketlerindendir). Test ayrıca rehberdeki kuralların (katkı lisansı, veri v
 bağımlılık kuralları, yanıt süresi sözü) yerinde olup olmadığını bilemez; onları
 depo sahibi belirler.
 
-**Lisans ve telif belgeleri de sınanıyor.** `test/lisans_test.mjs` (138 kontrol),
+**Mimari rehberi de sınanıyor.** [`ARCHITECTURE.md`](ARCHITECTURE.md),
+yukarıdaki "Modül haritası"nın dışarıdan gelecek geliştiriciler için kısa
+İngilizce özetidir ve bu tür özetler sessizce eskir: modül eklenir, rehber eski
+haritayı anlatmayı sürdürür; "kütüphane modülleri uygulama modüllerini içe
+aktarmaz" cümlesi bir `import` eklenince yalan olur; veri tablosu yeni bir
+`data/` dosyasını bilmez; önbellek adı değişir, rehberde eskisi kalır.
+`test/mimari_rehber_test.mjs` (170 kontrol, < 1 sn) rehberin sayılabilir her
+iddiasını gerçek kodla karşılaştırır: (1) yapı: tek `# ` başlığı, sabit "## " /
+"### " sırası, tablo dışı satırlar 80 sütunu aşmıyor, sekme ve satır sonu
+boşluğu yok, hiçbir kod aralığı satır sonuna bölünmüyor, rehber 400 satırı
+aşmıyor; "Repository map" kökteki her klasörü ve `.html` / `.js` / `.json`
+dosyasını anıyor, rehber kökteki her `.md` belgesine bağlanıyor; ters tırnakla
+anılan her depo yolu depoda var, her göreli bağlantı bir dosyaya çözülüyor; (2)
+"Modules" bölümündeki beş grup `js/` altındaki her dosyayı tam bir kez sayıyor
+(kütüphane grubu `LIBRARY_MODULES` ile, öteki dördü `APP_MODULES` ile aynı
+küme); (3) bağımlılık kuralları gerçek içe aktarma grafiğine karşı: her `import`
+tek biçimde ve var olan bir dosyaya gidiyor, dinamik `import()` ile varsayılan /
+yıldızlı ihraç yok, dosya başına en fazla bir `export { }` bloğu var ve o
+dosyanın son ifadesi; `state.js` ile `html.js` hiçbir şey içe aktarmıyor, kimse
+`app.js`'i içe aktarmıyor, kütüphane modülleri yalnız `html.js`'e ve
+birbirlerine bağlanıyor, grafikte tam bir döngü (Tarjan) var, üyeleri rehberin
+saydığı modüllerle aynı ve hepsi uygulama modülü; döngünün güvenli olduğunun
+kanıtı, rehberin de andığı `test/modul_siniri_test.mjs` (her modülü ayrı süreçte
+ilk modül olarak yüklüyor); (4) başlangıç: `index.html` üç klasik betiği ve en
+sonda tek modül betiği `js/app.js`'i yüklüyor, `app.js` yalnızca `main()` ve
+`registerServiceWorker()`'ı bildiriyor, her `setup*` işlevi çağrılıyor, veriler
+`Promise.all` ile paralel yükleniyor; (5) veri tablosu: `data/` altındaki her
+dosya ve klasör tabloda tam bir kez geçiyor, "start-up" satırları `app.js`'in
+`loadJSON` listesiyle aynı, tembel yüklenen dosyayı "Loaded" sütunundaki modül
+gerçekten çekiyor ve `app.js` açılışta yüklemiyor, "Made by" sütunundaki betik
+var ve dosyanın adını anıyor, betiği olmayan satırı hiçbir `tools/*.py` anmıyor,
+`tools/` altındaki her betik rehberde anılıyor; (6) `sw.js`, CI ve test koşucusu
+rehberin anlattığı gibi: üç önbelleğin adı rehberde aynen yazılı, ses sunucusu,
+ses ve veri için "cache first", kabuk için "network first" dalları, kurulumda ve
+etkinleşmede olanlar, "ASLA değiştirmeyin" uyarısı, kota temizliği ve `Range`
+istekleri, `PRECACHE_URLS`'in her açılış verisini içermesi, CI'nin her çekme
+isteğinde ve `main`'e her push'ta `npm test` çalıştırması, koşucunun her
+`*_test.mjs` dosyasını ayrı süreçte çalıştırması; (7) erişilebilirlik: bölümde
+anılan her modül var ve başka bir modülce içe aktarılıyor (ölü modül
+anlatılmıyor), `#nav-announcer` ile `#ayah-nav` gerçekten var, "roving tabindex"
+modülleri gerçekten `tabindex` yönetiyor, `modal-odak.js` Tab'ı içeride tutuyor;
+(8) ters tırnakla anılan işlev, değişken ve işaret adları (`LineRenderer`,
+`showPage`, `pageCache`, `requestId`, `setupArama`, `// <ezber-picker>` ...)
+kodda var, her `goTo*` işlevi `showPage`'i çağırıyor; (9) rehber öteki
+belgelere, `CONTRIBUTING.md` / `README.md` / `README.tr.md` / bu belge rehbere
+bağlanıyor, rehberin çift tırnakla andığı her Türkçe ad (örneğin "Modül
+haritası") gerçek bir başlık ya da bir arayüz adı; İngilizce metinde Türkçe harf
+ve Türkçe işlev sözcüğü yok (aynı süzgeç bu belgede 50'den çok sözcük buluyor:
+süzgeç gerçekten çalışıyor); ayrıştırıcıların (başlık, madde, tablo, alıntı,
+Tarjan) kendisi bozuk örneklerle sınanıyor.
+
+Rehberi kodla karşılaştırırken ilk taslakta kodla uyuşmayan birkaç cümle bulundu
+ve düzeltildi (örneğin kütüphane modüllerinin neye bağlanabildiği, CI
+tetikleyicilerinin anlatımı, ses önbelleği satırı). 116 mutasyonun hepsi
+beklenen sonucu verdi. 106'sı yakalandı: bozulan yapı (başlık, 80 sütun, sekme,
+satır sonuna taşan kod aralığı, ölü bağlantı, var olmayan yol); bozulan modül
+grupları (gruptan çıkan, iki grupta duran ya da yanlış gruptaki modül); koda
+sokulan kural ihlalleri (`state.js` ya da `html.js`'in içe aktarma yapması,
+`app.js`'i içe aktaran modül, uygulama modülüne bağlanan kütüphane modülü,
+ikinci döngü, döngüye katılan yeni modül, varsayılan ihraç, ikinci ya da dosya
+sonunda olmayan `export` bloğu, dinamik `import()`) ve rehberde bu kurallara
+karşılık gelen cümlelerin bozulması; başlangıçta fazladan ya da yer değiştirmiş
+betik, kalkan `setup*` ve `showPage` çağrıları; veri tablosunda eksik, fazla ya
+da yanlış satır ve "Loaded" / "Made by" hücresi; `sw.js`'te değişen önbellek
+adı, ses sunucusu ve strateji, kalkan ısıtma, "ASLA" uyarısı ve kota temizliği,
+kurulumda açılmayan `DATA_CACHE`; CI'de kalkan tetikleyici ve değişen komut;
+kalkan erişilebilirlik kimlikleri ve Tab tuzağı; yeniden adlandırılan çapa
+adları; kalkan ya da yanlış belgeler arası bağlantı ve alıntı; sızan Türkçe
+cümle ve harf. 10 zararsız değişiklik testi bozmadı: rehbere yeni paragraf,
+yeniden yazılan cümle, değişen tablo açıklaması, `LIBRARY_MODULES`'a ve rehbere
+doğru kaydedilen yeni kütüphane modülü, `sw.js` ya da `app.js`'e yorum, "Where
+to look" tablosuna yeni satır, `README.md`'ye cümle, yeniden sıralanan veri
+satırları, "Made by" hücresine açıklama. Karıştırma denemesi bir boşluk gösterdi
+ve kapatıldı: kurulumda `DATA_CACHE` açıldığını denetleyen ifade kurulum
+işleyicisinin dışındaki bir işlevi de tarıyordu, bu yüzden kurulumdan o satır
+silinince test yine geçiyordu; şimdi yalnızca işleyicinin gövdesine bakıyor.
+
+Sınır: test sayılabilir iddiaları (ad, yol, yön, strateji, sayı) sınar;
+anlatımın açıklığını, İngilizcenin doğallığını ya da yeni gelen birinin
+rehberden kodu gerçekten anlayıp anlamadığını bilemez -- İngilizce metni bir
+insanın okuması gerekir. Uygulamanın gerçek tarayıcıda açılması bu testin
+kapsamında değil (Node + jsdom).
+
+**Lisans ve telif belgeleri de sınanıyor.** `test/lisans_test.mjs` (139 kontrol),
 bu belgelerin depoyla uyumunu denetliyor: `LICENSE` tanınan bir lisans metni ve
 resmi metinle birebir (GPL-3.0 ve Apache-2.0 için SHA-256; MIT için şablon) ve
 `README.tr.md` ile `README.md`'deki lisans adıyla aynı; `vendor/` altındaki her dosya
@@ -4151,8 +4256,8 @@ Sa'dî tefsirinin uygulamadaki atfı (adres, sürüm, görünen cümle) belgeler
 ifadeyle tutuyor ve belgeler atfın "yok" olduğunu iddia etmiyor (aşağıya
 bakın); `CONTRIBUTING.md`'nin "License of contributions" bölümü ve PR şablonu
 `LICENSE`'taki lisansı söylüyor (katkı aynı lisansla yayımlanır; veri, ses ve
-yazı tipi dosyalarının kendi şartları var); belgelerde (katkı belgeleri ve
-sorun formları dahil) e-posta adresi yok. 43 mutasyonun hepsi yakalandı (ikisi
+yazı tipi dosyalarının kendi şartları var); belgelerde (katkı belgeleri, mimari
+rehber ve sorun formları dahil) e-posta adresi yok. 43 mutasyonun hepsi yakalandı (ikisi
 `readme_test.mjs` tarafından): silinen ya da bozulan `LICENSE`, değişen lisans
 adı, bozulan ya da eksilen README / bildirim paragrafları, ağaçtan çıkan
 satırlar, bildirimsiz yeni `vendor/` dosyası, kaydı olmayan yeni veri / ses /
@@ -4176,6 +4281,8 @@ Katkı belgeleri eklendikten sonra 6 mutasyon daha denendi ve hepsi yakalandı
 silinen "right to submit it under that license" cümlesi; PR şablonunda silinen
 lisans adı ve sızan e-posta adresi; sorun formunda sızan e-posta adresi --
 denemede uydurma adresler kullanıldı).
+Mimari rehber eklendikten sonra 1 mutasyon daha denendi ve yakalandı (rehberde
+sızan e-posta adresi -- denemede uydurma bir adres kullanıldı).
 
 **Tefsir atfı da sınanıyor.** `test/tafsir_atif_test.mjs` (80 kontrol, ≈ 7-9
 sn): kredi verisi (kaynak adı `QuranEnc.com`, `https://quranenc.com` altında

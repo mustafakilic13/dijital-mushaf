@@ -276,7 +276,8 @@ Home screen" or "Install app" option.
 There is no build step: it is plain HTML, CSS and JavaScript and runs directly
 on GitHub Pages. The architecture, the details of every feature, accessibility
 measurements, offline caching, tests and CI, data generation and open work are
-described in [GELISTIRICI.md](GELISTIRICI.md) (currently in Turkish). Source
+described in [GELISTIRICI.md](GELISTIRICI.md) (currently in Turkish). A short
+map of the code, in English, is in [ARCHITECTURE.md](ARCHITECTURE.md). Source
 code: https://github.com/mustafakilic13/dijital-mushaf
 
 **Contributing.** Bug reports, test reports from real devices and screen

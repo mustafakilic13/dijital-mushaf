@@ -243,7 +243,8 @@ seçeneğiyle uygulama gibi kurabilirsiniz.
 Derleme adımı yoktur: düz HTML, CSS ve JavaScript'tir ve GitHub Pages'te
 doğrudan çalışır. Mimari, her özelliğin ayrıntıları, erişilebilirlik
 ölçümleri, çevrimdışı önbellekleme, testler ve CI, veri üretimi ve açık işler
-[GELISTIRICI.md](GELISTIRICI.md)'de. Kaynak kod:
+[GELISTIRICI.md](GELISTIRICI.md)'de. Kodun kısa bir haritası (İngilizce)
+[ARCHITECTURE.md](ARCHITECTURE.md)'de. Kaynak kod:
 https://github.com/mustafakilic13/dijital-mushaf
 
 **Katkı.** Hata bildirimleri, gerçek cihaz ve ekran okuyucu test raporları,

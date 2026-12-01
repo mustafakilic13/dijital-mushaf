@@ -15,7 +15,7 @@
 //      bir durum sözcüğü var.
 //   4. Belgedeki SAYISAL ve ALINTI iddialar depoyla tutuyor: konu sayıları (data/topics-tr.json),
 //      sure bilgisi başlık dağılımı (data/surah-info-tr.json), eûzü klipleri ID3 etiketleri.
-//   5. LICENSE, bildirim, kaynak ve katkı belgelerinde (CONTRIBUTING.md, sorun formları, PR şablonu) e-posta adresi yok
+//   5. LICENSE, bildirim, kaynak ve katkı belgelerinde (CONTRIBUTING.md, ARCHITECTURE.md, sorun formları, PR şablonu) e-posta adresi yok
 //      (gizlilik koruması); CONTRIBUTING.md'nin "License of contributions" bölümü ve PR şablonu LICENSE'taki lisansı söylüyor.
 //   6. GELISTIRICI.md "Proje yapısı" ağacı yeni dosyaları listeliyor (readme_test.mjs ile birlikte).
 //   7. Uygulama içi atıf: altbilgideki "Kaynaklar ve lisanslar" bağlantısı var ve VERI_KAYNAKLARI.md'ye gidiyor;
@@ -273,7 +273,7 @@ check("VERI_KAYNAKLARI.md: 'Hak sahibiyseniz' ve 'Yeni veri eklerken' bölümler
 }
 
 // ---- 5. E-posta adresi yok ----------------------------------------------------------------
-for (const f of ["LICENSE", "THIRD_PARTY_NOTICES.md", "VERI_KAYNAKLARI.md", "README.md", "README.tr.md", "GELISTIRICI.md", "TEST_FOYU.md", "CONTRIBUTING.md", ".github/PULL_REQUEST_TEMPLATE.md", ...walk(".github/ISSUE_TEMPLATE")]) {
+for (const f of ["LICENSE", "THIRD_PARTY_NOTICES.md", "VERI_KAYNAKLARI.md", "README.md", "README.tr.md", "GELISTIRICI.md", "TEST_FOYU.md", "CONTRIBUTING.md", "ARCHITECTURE.md", ".github/PULL_REQUEST_TEMPLATE.md", ...walk(".github/ISSUE_TEMPLATE")]) {
   const t = exists(f) ? readText(f) : "";
   const m = EMAIL_RE.exec(t);
   check(`${f}: e-posta adresi içermiyor (telif sahibi adı yazılır, e-posta yazılmaz)`, !m, m && m[0].replace(/^(.).*(@.*)$/, "$1***$2"));

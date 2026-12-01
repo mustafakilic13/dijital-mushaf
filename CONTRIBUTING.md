@@ -9,13 +9,15 @@ and JavaScript with no build step, and it runs directly on GitHub Pages.
 This guide is for people who want to report a problem, test the app, improve
 the texts or change the code. To use the app, see [README.md](README.md).
 
-> **Language.** This guide, the issue forms and the pull request template are
-> in English, and you can write your issues and pull requests in English or in
-> Turkish. The app itself is currently **Turkish only** (interface and
-> content); an English interface and English translations are planned. The
-> developer documentation ([GELISTIRICI.md](GELISTIRICI.md)) and the manual
-> test sheet ([TEST_FOYU.md](TEST_FOYU.md)) are still in Turkish, and the code
-> comments are a mix of English and Turkish. The English documentation is new:
+> **Language.** This guide, the architecture guide
+> ([ARCHITECTURE.md](ARCHITECTURE.md)), the issue forms and the pull request
+> template are in English, and you can write your issues and pull requests in
+> English or in Turkish. The app itself is currently **Turkish only**
+> (interface and content); an English interface and English translations are
+> planned. The detailed developer documentation
+> ([GELISTIRICI.md](GELISTIRICI.md)) and the manual test sheet
+> ([TEST_FOYU.md](TEST_FOYU.md)) are still in Turkish, and the code comments
+> are a mix of English and Turkish. The English documentation is new:
 > corrections to its wording are welcome.
 
 ## Ways to help
@@ -39,7 +41,8 @@ the texts or change the code. To use the app, see [README.md](README.md).
   interface language, open an issue with the "Translation or language
   contribution" form, so that work is not duplicated and the source and
   license of the texts can be checked first (see "Ground rules" below).
-- **Fix code or documentation.** The "Yapılacaklar" (to do) section of
+- **Fix code or documentation.** [ARCHITECTURE.md](ARCHITECTURE.md) is a short
+  map of the code, in English. The "Yapılacaklar" (to do) section of
   [GELISTIRICI.md](GELISTIRICI.md) lists open work. For anything larger than a
   small fix, please open an issue first and describe what you plan to do.
 
@@ -97,7 +100,8 @@ change in a real one: say in the pull request which browsers you tried.
 - Add or update tests together with the change. New source, test, data and
   `.github` files must be listed in the "Proje yapısı" (project structure)
   tree in [GELISTIRICI.md](GELISTIRICI.md); `test/readme_test.mjs` fails and
-  tells you what is missing.
+  tells you what is missing. A new module in `js/` has a few more steps,
+  listed under "Adding a module" in [ARCHITECTURE.md](ARCHITECTURE.md).
 - [README.md](README.md) and its Turkish translation
   [README.tr.md](README.tr.md) say the same things (same sections, numbers and
   addresses), and `test/readme_en_test.mjs` checks that. If you can only write

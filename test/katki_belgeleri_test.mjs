@@ -62,6 +62,7 @@ function stripFences(text) {
     .join("\n");
 }
 const h2s = (text) => [...stripFences(text).matchAll(/^## +(.+?)\s*$/gm)].map((m) => m[1]);
+const h3s = (text) => [...stripFences(text).matchAll(/^### +(.+?)\s*$/gm)].map((m) => m[1]);
 const h1s = (text) => [...stripFences(text).matchAll(/^# +(.+?)\s*$/gm)].map((m) => m[1]);
 function allStrings(v, out = []) {
   if (typeof v === "string") out.push(v);
@@ -356,6 +357,7 @@ const testForm = forms["test_report.yml"];
 const contrib = read(CONTRIB);
 const contribFlat = flat(contrib); // satır kırılmaları tırnaklı adları bölebilir
 const dev = read("GELISTIRICI.md");
+const arch = read("ARCHITECTURE.md");
 const readme = read("README.md");
 {
   check("CONTRIBUTING.md: tek bir '# ' başlığı var", h1s(contrib).length === 1, h1s(contrib).join(" | "));
@@ -409,9 +411,10 @@ const readme = read("README.md");
     ["Erişilebilirlik", "GELISTIRICI.md", dev],
     ["Privacy", "README.md", readme],
     ["Ground rules", "CONTRIBUTING.md", contrib],
+    ["Adding a module", "ARCHITECTURE.md", arch, 3], // ARCHITECTURE.md'de bir '### ' başlığı
   ];
-  const badRefs = sectionRefs.filter(([name, , text]) => !contribFlat.includes(`"${name}"`) || !h2s(text).includes(name)).map(([name, file]) => `"${name}" (${file})`);
-  check(`CONTRIBUTING.md: alıntılanan ${sectionRefs.length} bölüm adı yazılı ve gösterdiği belgede gerçek bir '## ' başlığı`, badRefs.length === 0, badRefs.join(", "));
+  const badRefs = sectionRefs.filter(([name, , text, level]) => !contribFlat.includes(`"${name}"`) || !(level === 3 ? h3s(text) : h2s(text)).includes(name)).map(([name, file]) => `"${name}" (${file})`);
+  check(`CONTRIBUTING.md: alıntılanan ${sectionRefs.length} bölüm adı yazılı ve gösterdiği belgede gerçek bir '## ' (ARCHITECTURE.md'dekiler '### ') başlığı`, badRefs.length === 0, badRefs.join(", "));
   const formNames = ["Device or browser test report", "Bug report", "Translation or language contribution"];
   const badForms = formNames.filter((n) => !contribFlat.includes(`"${n}"`) || !Object.values(forms).some((f) => f.name === n));
   check(`CONTRIBUTING.md: anılan ${formNames.length} sorun formunun adı gerçek formlarla aynı`, badForms.length === 0, badForms.join(" | "));
