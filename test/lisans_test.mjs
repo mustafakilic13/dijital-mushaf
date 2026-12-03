@@ -306,7 +306,7 @@ for (const f of ["LICENSE", "THIRD_PARTY_NOTICES.md", "VERI_KAYNAKLARI.md", "REA
   const repoLink = links.find((l) => /^https:\/\/github\.com\/[^/]+\/[^/]+$/.test(attr(l, "href") || ""));
   const srcLink = links.find((l) => attr(l, "id") === "ezber-sources-link");
   check('index.html: altbilgide depo bağlantısı ("Kaynak Kod — GitHub") var', !!repoLink && /Kaynak Kod/.test(repoLink.inner));
-  check('index.html: altbilgide "Kaynaklar ve lisanslar" bağlantısı var (uygulama içi atıf)', !!srcLink && /<span>Kaynaklar ve lisanslar<\/span>/.test(srcLink.inner));
+  check('index.html: altbilgide "Kaynaklar ve lisanslar" bağlantısı var (uygulama içi atıf)', !!srcLink && /<span(?:\s[^>]*)?>Kaynaklar ve lisanslar<\/span>/.test(srcLink.inner));  // span'ın data-i18n gibi öznitelikleri olabilir (js/i18n.js)
   if (repoLink && srcLink) {
     const href = attr(srcLink, "href");
     const prefix = `${attr(repoLink, "href")}/blob/main/`;

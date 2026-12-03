@@ -92,13 +92,15 @@ tafsir.
 `index.html` loads three classic scripts (HarfBuzz and the WOFF2 decoder, all
 from `vendor/`) and then `js/app.js` as a module. `main()` in `js/app.js`:
 
-1. loads HarfBuzz with the font, and the core data files (the "start-up" rows
+1. chooses the interface language with `initLanguage` (see "Interface
+   language") and applies it to the texts in `index.html`;
+2. loads HarfBuzz with the font, and the core data files (the "start-up" rows
    in "Data"), all in parallel;
-2. stores the data in `state`, builds the lookup tables and creates the
+3. stores the data in `state`, builds the lookup tables and creates the
    `LineRenderer`;
-3. calls the `setup*` functions (`setupModals`, `setupNav`, `setupPlayback`
+4. calls the `setup*` functions (`setupModals`, `setupNav`, `setupPlayback`
    and so on), which attach the event handlers of each part of the interface;
-4. shows the first page with `showPage` and hides the loading message.
+5. shows the first page with `showPage` and hides the loading message.
 
 Apart from `registerServiceWorker()`, `js/app.js` contains nothing else.
 
@@ -134,7 +136,9 @@ The application is a set of small ES modules in `js/`, one concern per module.
   drawing), `js/wordmeal.js`, `js/meal.js`, `js/tafsir.js`, `js/surahinfo.js`
   and `js/topics.js` (each loads and shapes one kind of content), `js/search.js`
   (search logic: normalization, query parsing, index), `js/arama.js` (the
-  search modal's interface) and the accessibility helpers `js/modal-odak.js`,
+  search modal's interface), `js/i18n.js` with its two text tables
+  `js/strings-tr.js` and `js/strings-en.js` (the interface language, see
+  "Interface language") and the accessibility helpers `js/modal-odak.js`,
   `js/sekme-gezintisi.js`, `js/liste-gezintisi.js`, `js/izgara-gezintisi.js`
   and `js/ayet-gezgini.js` (see "Accessibility").
 
@@ -179,6 +183,34 @@ The application is a set of small ES modules in `js/`, one concern per module.
   counter (for example `requestId` in `state.playback`) that is bumped on every
   start, stop or advance, and each asynchronous step compares it before it
   touches the state or the DOM, so a stale continuation does nothing.
+
+### Interface language
+
+The interface has two languages, Turkish (the default) and English. The
+choice and the lookup live in `js/i18n.js`; the texts are two flat tables,
+`js/strings-tr.js` and `js/strings-en.js`, with the same keys in the same
+order.
+
+- Text written in `index.html` stays Turkish in the file. An element with a
+  `data-i18n` attribute (or `data-i18n-aria-label`, `data-i18n-title`,
+  `data-i18n-placeholder` or `data-i18n-content`) names a key, and
+  `applyStaticTexts` replaces its text, or that attribute, from the table of
+  the chosen language. Applying Turkish again restores the file exactly.
+- Text that JavaScript writes at run time calls `t("key", { name: value })`
+  instead of using a literal. A language change fires a `mushaf:langchange`
+  event on the document, so views that are on screen can draw again.
+- A missing English text falls back to Turkish, and a missing key shows the
+  key. `initLanguage` picks `?lang=en` from the address (for that visit
+  only), then the choice stored by the language switch, then the browser
+  language (only while `AUTO_DETECT` is on) and finally Turkish.
+- To add a language, copy `js/strings-en.js`, translate the values and
+  register the table in `js/i18n.js`.
+
+`test/i18n_test.mjs` compares the tables with each other and with
+`index.html`, and fails when a Turkish text in `index.html` has no key. Texts
+that some modules still write themselves stay Turkish for now: the English
+interface is being completed step by step, and the language switch is not in
+the interface yet.
 
 ### Adding a module
 
@@ -290,8 +322,9 @@ kinds:
   `test/sw_test.mjs`.
 - **Interface behaviour in jsdom**, with the real `index.html` and the real
   modules, for example `test/arama_ui_test.mjs` (search),
-  `test/erisilebilirlik_test.mjs` (accessibility, with axe-core) and
-  `test/ezber_klavye_test.mjs` (the memorization keyboard).
+  `test/erisilebilirlik_test.mjs` (accessibility, with axe-core),
+  `test/ezber_klavye_test.mjs` (the memorization keyboard) and
+  `test/i18n_test.mjs` (the interface language).
 - **Whole-data scans:** `test/full_corpus_test.mjs` renders all 604 pages in
   Node and checks the layout, and several other tests walk through every entry
   of a data file.
@@ -325,6 +358,7 @@ reader can show.
 | offline behaviour | `sw.js`, with `test/sw_test.mjs` |
 | the look | `css/style.css` |
 | an interface text or the page shell | `index.html` and the module that fills it in |
+| the English (or Turkish) wording of an interface text | `js/strings-en.js`, `js/strings-tr.js`, `js/i18n.js` |
 | the data | `tools/`, `data/` and [VERI_KAYNAKLARI.md](VERI_KAYNAKLARI.md) |
 
 Most functions are plain declarations, so `grep -n "function name(" js/*.js`

@@ -1,0 +1,122 @@
+// strings-tr.js -- Turkish interface strings (the default language and the fallback for every missing key).
+//
+// One flat table: key -> text. The keys are used by `data-i18n*` attributes in index.html and by t("key") calls in the
+// modules (see js/i18n.js). RULES (test/i18n_test.mjs enforces them):
+//   - this file and js/strings-en.js have exactly the same keys in the same order, so the two can be compared line by line;
+//   - every text that index.html shows by default is repeated here WORD FOR WORD (the Turkish interface does not change when
+//     a `data-i18n` mark is added);
+//   - {name} marks a value the code fills in: t("key", { name: ... }); both languages must use the same marks;
+//   - no leading/trailing spaces (the attribute-driven code keeps the whitespace that index.html already has).
+
+export const STRINGS_TR = {
+  // Belge ve açılış
+  "doc.title": "Mushaf — Dijital Kur'an-ı Kerim",
+  "doc.description": "Digital Khatt V2 mushaf dizgisiyle birebir sayfa görünümlü Kur'an-ı Kerim okuyucu.",
+  "loading.text": "Mushaf yükleniyor…",
+
+  // Birimler: üst çubuk ve Cüz sekmeleri
+  "unit.juz": "Cüz",
+  "unit.hizb": "Hizb",
+  "unit.rub": "Rub",
+  "unit.manzil": "Menzil",
+  "unit.page": "Sayfa",
+  "unit.surah": "Sure",
+
+  // Sayfa okları ve ayet gezgini
+  "nav.next": "Sonraki sayfa",
+  "nav.next.title": "Sonraki sayfa (←)",
+  "nav.prev": "Önceki sayfa",
+  "nav.prev.title": "Önceki sayfa (→)",
+  "ayahnav.label": "Sayfa gezgini",
+  "ayahnav.surahs": "Sure başlıkları",
+  "ayahnav.ayahs": "Sayfadaki ayetler",
+  "ayahnav.hint": "Ayetler arasında gezinmek için yukarı ve aşağı ok tuşlarını, ayrıntıyı açıp kapatmak için Enter tuşunu kullanın.",
+  "ayahnav.hint.short": "↑ ↓ ayet seç · Enter ayrıntı · Esc kapat",
+
+  // Alt çubuk
+  "ezber.reveal": "Sıradaki kelimeyi aç",
+  "search.button": "Arama",
+
+  // Ezber > Yaz: Arapça harf klavyesi (harf adları Unicode karakter adlarını izler: birbirine benzeyen çiftler kulakla ayrılsın)
+  "yaz.keyboard": "Arapça harf klavyesi",
+  "yaz.letter.alef": "elif",
+  "yaz.letter.beh": "be",
+  "yaz.letter.teh": "te",
+  "yaz.letter.theh": "se",
+  "yaz.letter.jeem": "cim",
+  "yaz.letter.hah": "ha",
+  "yaz.letter.khah": "hı",
+  "yaz.letter.dal": "dal",
+  "yaz.letter.thal": "zel",
+  "yaz.letter.reh": "ra",
+  "yaz.letter.zain": "ze",
+  "yaz.letter.seen": "sin",
+  "yaz.letter.sheen": "şın",
+  "yaz.letter.sad": "sad",
+  "yaz.letter.dad": "dad",
+  "yaz.letter.tah": "tı",
+  "yaz.letter.zah": "zı",
+  "yaz.letter.ain": "ayn",
+  "yaz.letter.ghain": "gayn",
+  "yaz.letter.feh": "fe",
+  "yaz.letter.qaf": "kaf",
+  "yaz.letter.kaf": "kef",
+  "yaz.letter.lam": "lam",
+  "yaz.letter.meem": "mim",
+  "yaz.letter.noon": "nun",
+  "yaz.letter.heh": "he",
+  "yaz.letter.waw": "vav",
+  "yaz.letter.yeh": "ye",
+  "yaz.letter.hamza": "hemze",
+  "yaz.hint.label": "İpucu: kelimenin Türkçe anlamı",
+
+  // Ortak
+  "common.close": "Kapat",
+  "common.back": "Geri dön",
+
+  // Seçim pencereleri
+  "pick.surah": "Sure Seç",
+  "pick.juz": "Cüz Seç",
+  "pick.page": "Sayfaya Git",
+  "pick.reciter": "Kârî Seç",
+
+  // Sayfaya Git
+  "page.dec": "Bir önceki sayfa",
+  "page.input": "Sayfa numarası",
+  "page.inc": "Bir sonraki sayfa",
+  "page.go": "Git",
+  "page.slider": "Sayfa kaydırıcı",
+
+  // Ezber penceresi
+  "ezber.title": "Ezber",
+  "ezber.tab.dinle": "Dinle",
+  "ezber.tab.oku": "Oku",
+  "ezber.tab.yaz": "Yaz",
+  "ezber.reciter": "Kârî",
+  "ezber.surah": "Sure",
+  "ezber.range": "Başlangıç / Bitiş Ayet",
+  "ezber.from": "Başlangıç ayeti",
+  "ezber.to": "Bitiş ayeti",
+  "ezber.repeat": "Ayet Tekrar Sayısı",
+  "ezber.repeat.hint": "(her ayet kaç kez okunsun)",
+  "ezber.repeatall": "Aynısını Tekrar Sayısı",
+  "ezber.repeatall.hint": "(tüm aralık kaç kez baştan alınsın)",
+  "ezber.apply.dinle": "Uygula ve Dinlemeye Başla",
+  "ezber.apply.oku": "Uygula ve Okumaya Başla",
+  "ezber.apply.yaz": "Uygula ve Yazmaya Başla",
+  "ezber.oku.hint": "Ayetler bulanıklaştırılır; sayfaya her dokunuşunda bir kelime daha netleşir. Ayetin son kelimesi netleşince o ayet seslendirilir ve sıradakine geçilir.",
+  "ezber.yaz.hint": "Ayetler bulanıklaştırılır; alttaki Arapça klavyeyle harf harf yazarsın. Doğru harf o birimi netleştirir; 💡 ipucu o kelimenin Türkçe anlamını gösterir.",
+
+  // Pencere altı bağlantıları
+  "footer.source": "Kaynak Kod — GitHub",
+  "footer.licenses": "Kaynaklar ve lisanslar",
+
+  // Sure Bilgisi
+  "info.link": "Bağlantı",
+
+  // Arama
+  "search.title": "Arama",
+  "search.placeholder": "Sure, ayet veya kelime ara…",
+  "search.input": "Ara",
+  "search.clear": "Aramayı temizle",
+};

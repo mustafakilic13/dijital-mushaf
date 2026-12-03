@@ -28,6 +28,7 @@ klavye ve ekran okuyucu erişimi ("Erişilebilirlik"); kurulabilir, çevrimdış
 
 - [Nasıl çalışır (mimari)](#nasıl-çalışır-mimari)
 - [Modül haritası](#modül-haritası)
+- [Arayüz dili](#arayüz-dili)
 - [Gezinme](#gezinme)
 - [Ayet detay paneli (kelime meali, meal, tefsir)](#ayet-detay-paneli-kelime-meali-meal-tefsir)
 - [Konu Fihristi](#konu-fihristi)
@@ -105,10 +106,13 @@ Bu bölümün kısa bir İngilizce özeti [ARCHITECTURE.md](ARCHITECTURE.md)'de:
 
 **Giriş ve ortak yapı taşları**
 
-- `js/app.js` -- giriş noktası (`index.html` bunu yükler): `main()` verileri yükler, her modülün `setup*` işlevini çağırır, ilk sayfayı
-  gösterir; `registerServiceWorker()`.
+- `js/app.js` -- giriş noktası (`index.html` bunu yükler): `main()` önce arayüz dilini seçer (`initLanguage`), sonra verileri yükler, her
+  modülün `setup*` işlevini çağırır, ilk sayfayı gösterir; `registerServiceWorker()`.
 - `js/state.js` -- paylaşılan durum `state` ve DOM öğe tablosu `els`. Yaprak modül: hiçbir şey içe aktarmaz.
 - `js/html.js` -- `escapeHtml` (TEK kopya). Yaprak modül.
+- `js/i18n.js` -- arayüz dili (Türkçe / İngilizce): `initLanguage`, `setLang`, `t`, `applyStaticTexts`, `setupLangSwitch` (bkz. "Arayüz dili").
+  Kütüphane modülü: yalnızca iki metin tablosunu içe aktarır.
+- `js/strings-tr.js`, `js/strings-en.js` -- iki dilin metin tabloları (`STRINGS_TR`, `STRINGS_EN`): aynı anahtarlar, aynı sırada. Hiçbir şey içe aktarmazlar.
 - `js/data-load.js` -- `loadJSON`, `loadHarfBuzzAndFont`; sayfa -> sure/cüz/hizb/rub/menzil tabloları (`buildPageLookups`).
 - `js/lookup.js` -- salt okunur sorgular: ayetin/sayfanın cüzü, hizbi, rubu, menzili; `ayahBounds`, `ayahPage`, `isAltRuku`...
 
@@ -143,8 +147,8 @@ Bu bölümün kısa bir İngilizce özeti [ARCHITECTURE.md](ARCHITECTURE.md)'de:
 
 Kendi başına duran kütüphane modülleri (`js/justify.js`, `render.js`, `wordmeal.js`, `meal.js`, `tafsir.js`, `surahinfo.js`,
 `topics.js`, `search.js`, `arama.js`, `modal-odak.js`, `sekme-gezintisi.js`, `liste-gezintisi.js`, `izgara-gezintisi.js`,
-`ayet-gezgini.js`) uygulama durumuna (`state` / `els`) bağlanmaz; tek ortak bağımlılıkları `js/html.js`. Bir işlevin yerini bulmak
-için: `grep -n "function ad(" js/*.js`.
+`ayet-gezgini.js`, `i18n.js`, `strings-tr.js`, `strings-en.js`) uygulama durumuna (`state` / `els`) bağlanmaz; tek ortak bağımlılıkları
+`js/html.js` (`i18n.js` yalnızca iki metin tablosuna bağlanır). Bir işlevin yerini bulmak için: `grep -n "function ad(" js/*.js`.
 
 **Çevrimsel içe aktarma ve tek kural.** Uygulama modülleri birbirini kısmen karşılıklı kullanıyor (ör. `page.js` <-> `ayah-panel.js`
 <-> `modals.js`); şu an 10 modül (`ayah-nav`, `ayah-panel`, `ezber-modal`, `ezber-play`, `ezber-study`, `modals`, `page`, `playback`,
@@ -197,6 +201,85 @@ metni içinde ad anma, yerel gölge, `state.js`'ten üst düzey okuma, geçerli 
 her modülün ayrı süreçte ilk giriş yapmasının nedeni bu. Sınırlar: ses sahte bir `Audio` ile denendi (gerçek ses sunucusuna ve canlı
 siteye sandbox'tan erişilemedi); yalnızca Chromium (Firefox ve Safari denenmedi); gerçek bir ekran okuyucuyla (NVDA, JAWS, VoiceOver,
 TalkBack) denenmedi; bu doğrulama araçları depoda yok -- depoda kalan koruma `test/modul_siniri_test.mjs` ve mevcut testlerdir.
+
+## Arayüz dili
+
+Uygulama Türkçe doğdu; dışarıdan gelecek katkıcılar ve test edenler de kullanabilsin diye ikinci bir arayüz dili (İngilizce) ekleniyor. Bu
+bölüm altyapıyı anlatır: `index.html`'deki sabit metinler -- başlıklar, düğme adları, `aria-label`'lar, yer tutucular, belge başlığı. Veriler
+(meal, kelime meali, konular, Sure Bilgisi) ve modüllerin çalışma anında yazdığı metinler sonraki yamaların işi (sınır "Şu an ne var, ne yok"ta,
+iş listesi "Yapılacaklar"da). Kısa İngilizce özeti [ARCHITECTURE.md](ARCHITECTURE.md)'de ("Interface language"); kod `js/i18n.js`,
+`js/strings-tr.js`, `js/strings-en.js`; koruma `test/i18n_test.mjs`.
+
+**Tasarım: Türkçe metin yerinde kalır.** `index.html` Türkçe metni olduğu gibi taşır; çevrilecek öğeye bir işaret konur: `data-i18n="anahtar"`
+(öğenin metni) ya da `data-i18n-aria-label`, `data-i18n-title`, `data-i18n-placeholder`, `data-i18n-content` (o öznitelik). `applyStaticTexts`
+işaretleri etkin dilin tablosundan yazar. Türkçe için yapılacak iş yok: varsayılan kullanıcının DOM'u HİÇ değişmez (test, `index.html`'e Türkçeyi
+uygulayıp çıktının bayt bayt aynı kaldığını sınar); İngilizce üstüne yazılır; Türkçeye dönülünce dosyanın kendi metni geri gelir (tr -> en -> tr
+gidiş-dönüşü de bayt bayt sınanır). Kurallar: `data-i18n` taşıyan öğe yalnız metin içerir (alt öğe yok: `textContent` yazılır); metnin
+çevresindeki boşluk korunur; `lang="tr"` ya da `lang="en"` taşıyan işaretli öğenin `lang`'ı dili izler (Yaz klavyesinin harf adları böyle: ekran
+okuyucu adı doğru dilin sesiyle okusun).
+
+**Tablolar.** `js/strings-tr.js` (`STRINGS_TR`) ve `js/strings-en.js` (`STRINGS_EN`): düz `"anahtar": "metin"` tabloları, elle düzenlenir. İki dilde
+AYNI anahtarlar AYNI sırada durur (satır satır karşılaştırılabilsin); anahtar `alan.ad` biçimindedir (`common.close`, `ezber.tab.dinle`,
+`yaz.letter.alef`); metinde `{ad}` imi olabilir (`t()` doldurur); değer boş olmaz, başında ve sonunda boşluk taşımaz. Türkçe tablo
+`index.html`'deki Türkçe metinle aynıdır (biri düzeltilip öteki unutulursa test söyler). İngilizce tabloda Türkçe harf bulunmaz ve İngilizce
+Türkçenin kopyası olmaz (iki dilde de aynı yazılan "Hizb", "Rub" gibi birkaç terim testte bilinen istisna olarak listeli). Anahtarlar şimdilik
+yalnız `index.html`'deki 87 sabit metni kapsıyor.
+
+**Çalışma anında yazılan metin: `t()`.** Ekrana Türkçe bir dizgi yazan modül onu `t("anahtar", { ad: değer })` ile yazar. Anahtar sırayla etkin
+dilin tablosunda, Türkçe tabloda, en sonunda anahtarın kendisi olarak çözülür: eksik bir İngilizce metin Türkçe görünür, eksik anahtar ekranda
+anahtar olarak görünür (ikisini de test yayına çıkmadan yakalar). Dil değişince `document` üzerinde `mushaf:langchange` olayı (`detail.lang`)
+gönderilir; ekranda duran bir görünüm kendini yeniden çizmek için bunu dinler. Şu an hiçbir modül `t()` kullanmıyor: altyapı hazır, modüllerin
+geçişi ayrı yamalarda, kümeler hâlinde yapılacak.
+
+**Dil seçimi.** `initLanguage()`, `main()`'in ilk işi (`js/app.js`): veri yüklenmeden önce çalışır ve hiçbir koşulda fırlatmaz (dil, Kur'an'ın
+açılmasını durduramaz; erişilemeyen ya da bozuk `localStorage` normal sayılır). Öncelik sırası:
+
+1. adresteki `?lang=en` (ya da `?lang=tr`): yalnız O ziyaret için geçerli, depolanmaz;
+2. dil düğmesinin sakladığı seçim (`localStorage`, anahtar `mushaf:lang`);
+3. tarayıcının dili -- yalnız `AUTO_DETECT` doğruyken; şimdi `false`;
+4. Türkçe.
+
+`AUTO_DETECT` kapalı, çünkü İngilizce arayüz henüz yarım: modüller hâlâ Türkçe yazıyor, veriler Türkçe. Açmak, tarayıcısı İngilizce isteyen herkese
+yarı İngilizce bir uygulama göstermek olur; İngilizce tamamlanınca aynı yamada açılır ve README.md, README.tr.md, CONTRIBUTING.md'deki "yalnız
+Türkçe" notları ile onları sınayan testler birlikte güncellenir. `?lang=` kalıcı değil, çünkü dil düğmesi olmadan kalıcı bir seçim kullanıcıyı
+İngilizceye kilitler, geri dönüş yolu bırakmazdı.
+
+**Dil düğmesi henüz yok.** `setupLangSwitch`, `.lang-switch-btn[data-lang]` düğmelerini bağlar (tıklayınca `setLang`: `<html lang>`, işaretli
+metinler, `aria-pressed`, olay, depolama) ve çalışır durumda sınanıyor; ama düğmeler `index.html`'de YOK. İlk denemede görünür bir düğme iki yeni
+Tab durağı ekledi ve Ezber seçici ile liste gezinti testlerinin Tab sayımlarını bozdu; düğmenin yeri (üst çubuk, altbilgi ya da bir ayarlar
+penceresi) hem tasarım hem erişilebilirlik kararı olduğundan ayrı bir yamaya bırakıldı. Şimdilik İngilizceyi denemek için adrese `?lang=en`
+ekleyin.
+
+**Metni modüllerin yazdığı öğeler (`JS_MANAGED`).** Sekiz öğenin metnini JavaScript yazar; bunlar işaretsiz, Türkçe kalır: `#ezber-btn` ("Ezber" /
+"Bitir"), `#play-btn-action` ("Oynat" / "Duraklat"), `#surah-info-modal-title`, `#topics-modal-title` ve dört Ezber seçici düğme metni
+(`#ezber-{dinle,oku,yaz}-surah-btn-text`, `#ezber-dinle-reciter-btn-text`). İşaretlenseler dil değişince modülün yazdığı duruma değil tablodaki
+metne dönerlerdi. Liste `test/i18n_test.mjs`'te `JS_MANAGED` adıyla durur; her satır, öğeyi yazan kodun satırını tanıyan bir desen de taşır (kod taşınırsa ya da
+silinirse test söyler). Bir modül `t()`'ye geçince öğe listeden çıkarılır, işaretlenir ve tablolara anahtarı eklenir.
+
+**Yaz klavyesi harf adları.** 29 harf düğmesinin erişilebilir adı harf + okunuş (örn. "ا elif"); okunuş `yaz.letter.*` anahtarlarında: Türkçede
+Türkçe okunuşlar ("elif", "be", "te"), İngilizcede Unicode harf adları ("alef", "beh", "teh"). Bir ad değişirse 29 ad iki dilde de birbirinden ayrı
+kalmalı (ekran okuyucu kullanıcısı benzer harfleri kulakla ayırır; test sınar).
+
+**Yeni sabit metin eklemek.** (1) Öğeye `data-i18n="alan.ad"` (öznitelik için `data-i18n-aria-label="alan.ad"` vb.) koyun, Türkçe metni öğede
+bırakın. (2) `js/strings-tr.js`'e AYNI Türkçe metni, `js/strings-en.js`'e İngilizcesini, iki dosyada da aynı yere aynı anahtarla ekleyin. (3)
+`node test/i18n_test.mjs`: işaretsiz metin, tabloda olmayan anahtar, ayrışan Türkçe ve ölü anahtar hataları buradan çıkar. Metnini JavaScript
+yazan bir öğeyi işaretlemeyin: `JS_MANAGED` listesine ekleyin ya da doğrudan `t()` kullanın.
+
+**Yeni dil eklemek.** `js/strings-en.js`'i `js/strings-xx.js`'e kopyalayıp değerleri çevirin (anahtarlar ve sıra aynı); `js/i18n.js`'te `"xx"`'i
+`SUPPORTED_LANGS`'a, tabloyu `TABLES`'a ekleyin; dil düğmesi varsa `data-lang="xx"` düğmesini ekleyin; yeni dosyayı `sw.js` `PRECACHE_URLS`'e,
+`test/uygulama_kaynagi.mjs` `LIBRARY_MODULES`'a, bu belgenin "Proje yapısı" ağacına ve `ARCHITECTURE.md`'ye kaydedin; `test/i18n_test.mjs` şimdi
+iki dil varsayıyor (`SUPPORTED_LANGS` ve tablo karşılaştırmaları), yeni dil için o da güncellenir.
+
+**Şu an ne var, ne yok.** Var: altyapı; `index.html`'in tüm sabit metinleri iki dilde (75 metin ve 34 öznitelik işareti, 87 anahtar); `?lang=en` ile
+İngilizce deneme; Türkçe arayüzün değişmemesi. Yok: dil düğmesi; modüllerin yazdığı metinler (Ezber ve Oynat düğmeleri, modal başlıkları, seçici
+metinleri, ekran okuyucu anonsları, hata iletileri) -- İngilizcede Türkçe görünürler; veriler (meal, kelime meali, konular, Sure Bilgisi)
+Türkçe; tarayıcı dilinden otomatik seçim; İngilizce metinlerin bir insan tarafından gözden geçirilmesi.
+
+**Bilinen sınırlar.** (1) HTML Türkçe geldiği için `?lang=en` ile açılışta, modül çalışana kadar çok kısa bir Türkçe görünüm ("Mushaf
+yükleniyor…") olabilir (`<script type="module">` ertelenir ve uygulama modülleri indirilmeden dil seçilemez); yavaş bağlantıda göze çarpar,
+ölçülmedi. (2) Gerçek Chromium'da denendi (aşağıda, "Testler ve CI"): servis worker kurulduktan sonra çevrimdışıyken `/?lang=en` açılıyor ve
+İngilizce; Firefox ve Safari denenmedi. (3) `test/i18n_test.mjs` mantığı ve tutarlılığı sınar; İngilizce metnin kalitesini (anlam, ton, terim
+seçimi) ve gerçek ekran okuyucudaki okunuşunu sınayamaz: İngilizce metni bir insan okumalı.
 
 ## Gezinme
 
@@ -3691,6 +3774,9 @@ js/sekme-gezintisi.js          Sekme listeleri (Cüz, Ezber): Sol/Sağ/Home/End 
 js/liste-gezintisi.js          Modal listeleri (Sure, Cüz/Hizb/Rub/Menzil, Ezber seçicileri): ok tuşu gezintisi + tek Tab durağı (roving tabindex), düz düğmeler (bkz. "Erişilebilirlik")
 js/izgara-gezintisi.js         Sure modalındaki ayet düğmeleri ızgarası: görsel düzene göre iki boyutlu ok tuşu gezintisi + tek Tab durağı (roving tabindex), düz düğmeler (bkz. "Erişilebilirlik")
 js/ayet-gezgini.js              Ayet gezgini: sayfadaki ayet/sure başlığı için görünmez <nav> -- klavye ve ekran okuyucu erişimi (bkz. "Erişilebilirlik")
+js/i18n.js                      Arayüz dili (Türkçe / İngilizce): seçim (initLanguage), t(), index.html'deki data-i18n işaretlerinin uygulanması, dil düğmesi bağlantısı (bkz. "Arayüz dili")
+js/strings-tr.js                Türkçe metin tablosu (STRINGS_TR): anahtar -> metin; index.html'deki Türkçe metinle aynı olmak zorunda
+js/strings-en.js                İngilizce metin tablosu (STRINGS_EN): Türkçe tabloyla aynı anahtarlar, aynı sırada
 js/app.js               Giriş noktası: main() verileri yükler, her modülün setup* işlevini çağırır, ilk sayfayı gösterir; registerServiceWorker() (bkz. "Modül haritası")
 js/state.js               Paylaşılan durum (state) ve DOM öğe tablosu (els); yaprak modül
 js/html.js                 escapeHtml (tek kopya); yaprak modül
@@ -3787,6 +3873,7 @@ test/izgara_gezintisi_test.mjs     Ayet düğmeleri ızgarası: CSS'ten türetil
 test/uygulama_kaynagi.mjs         Testlerin ortak yardımcısı (test değil): uygulama modüllerinin birleşik kaynağı appSource, moduleSource, importedNames (bkz. "Modül haritası")
 test/foy_test.mjs                 Elle test föyünün tutarlılığı: kart yapısı, GELISTIRICI.md'deki ER/PW maddelerinin hepsi kapsanıyor, «...» uygulama metinleri ve `...` başvuruları kodda var, sonuç tablosu boş (Node)
 test/modul_siniri_test.mjs        Modül sınırı: import grafiği, çevrimsel gruptaki her modül İLK modül olarak yüklenebiliyor (jsdom, ayrı süreç), eksik import taraması, tek escapeHtml, app.js yalnızca açılış (Node + jsdom)
+test/i18n_test.mjs                Arayüz dili: iki tablo aynı anahtar / sıra / {ad} imleri, index.html'deki her işaret tabloda ve Türkçe tabloyla aynı, işaretsiz Türkçe metin kalmadı (yalnız JS yönetimli sekiz öğe), dil seçimi önceliği, Türkçe uygulamak DOM'u değiştirmiyor, tr -> en -> tr gidiş-dönüş, setLang / initLanguage / dil düğmesi, bağlantılar (Node + jsdom)
 ```
 
 ## Çalıştırma
@@ -3853,7 +3940,7 @@ SIGTERM, 3 sn sonra SIGKILL ile öldürülüyor: SIGTERM'i yok sayan bir test de
 öksüz süreç olarak kalmıyor. Seçenekler: `npm test -- --only sw,topics`,
 `--skip full_corpus`, `--list`, `-v`, `--timeout SN`. Kısayollar:
 `npm run test:fast` (tam tarama hariç, ≈ 105-135 sn) ve `npm run test:corpus`
-(yalnız tam tarama; ölçüm raporunun tamamını basar). 37 dosyanın hepsi ≈
+(yalnız tam tarama; ölçüm raporunun tamamını basar). 38 dosyanın hepsi ≈
 2,5-3,5 dk sürüyor (2 çekirdekli sandbox; en uzunları tam tarama 53-86 sn, arama
 arayüzü 19-22 sn, koşucu testi 12 sn, tefsir dil testi 8-12 sn, kapalı panel
 testi 8-10 sn, Ezber klavye testi ≈ 8 sn, Ezber metin katmanı testi ≈ 5 sn,
@@ -3864,7 +3951,7 @@ Ezber aralık testi ≈ 15-19 sn,
 modal liste testi ≈ 8-12 sn,
 liste gezinti testi ≈ 6-8 sn,
 ızgara gezinti testi ≈ 16-18 sn,
-modül sınırı testi ≈ 5-8 sn, elle test föyü, İngilizce README, katkı belgeleri ve mimari rehber testleri < 1 sn);
+modül sınırı testi ≈ 5-8 sn, arayüz dili testi ≈ 1-2 sn, elle test föyü, İngilizce README, katkı belgeleri ve mimari rehber testleri < 1 sn);
 GitHub Actions'taki ilk koşuda işin tamamı 1 dk 25 sn sürdü.
 
 **Tam tarama testi artık gerçekten doğruluyor.** `test/full_corpus_test.mjs`
@@ -4360,6 +4447,82 @@ yazımın kodda olduğunu) denetlemez. Kullanıcı belgesi iki dile ayrıldıkta
 `README.tr.md`'ye bağlanmayan föy, Türkçe README'de olmayan bir "README: başlık"
 kaynağı).
 
+**Arayüz dili de sınanıyor.** `test/i18n_test.mjs` (99 kontrol, ≈ 1-2 sn; Node
+ve jsdom), "Arayüz dili"nin sessizce bozulabilecek yerlerini bekler: Türkçe
+tablo ile `index.html` ayrışabilir (biri düzeltilir, öteki unutulur) ve "Türkçe
+arayüz değişmedi" sözü yalan olur; biri `index.html`'e işaretsiz bir Türkçe
+metin ekler ve İngilizce arayüzde sessizce Türkçe kalır; İngilizce tablo eksik
+ya da fazla anahtar taşır, Türkçenin kopyası olur ya da `{ad}` imlerini bozar;
+dil seçiminin önceliği ya da uygulanışı (tr -> en -> tr) bozulur. Altı grup: (1)
+tablolar: iki dilde aynı anahtarlar aynı sırada, anahtar biçimi `alan.ad`,
+tekrar eden anahtar yok, değerler boş değil ve baş/son boşluk taşımıyor, `{ad}`
+imleri aynı, İngilizcede Türkçe harf yok, İngilizce Türkçenin kopyası değil (iki
+dilde de aynı yazılan altı terim istisna listesinde), 29 harf adı iki dilde de
+birbirinden ayrı; (2) `index.html`: her işaretin anahtarı iki tabloda var,
+işaretli öğe yalnız metin taşıyor, Türkçe metin Türkçe tabloyla aynı, bilinmeyen
+`data-i18n*` özniteliği yok, işaretsiz Türkçe metin ya da öznitelik kalmadı
+(Arapça ve `JS_MANAGED`'daki sekiz öğe hariç; listedeki her öğenin yazan satırı
+hâlâ kodda), tablodaki her anahtar kullanılıyor, `js/` altındaki her
+`t("anahtar")` çağrısı tabloda var; (3) saf mantık: `normalizeLang` (16 girdi),
+`detectLang` (14 durum: öncelik adres > depolanan > tarayıcı > Türkçe), `t()`
+(yedek sırası, `{ad}` doldurma, `$&` gibi dizilerin yorumlanmaması,
+`constructor` gibi prototip adlarının işlev döndürmemesi); (4) DOM'a uygulama,
+gerçek `index.html` üzerinde: Türkçe uygulamak çıktıyı bayt bayt aynı bırakıyor,
+tr -> en -> tr bayt bayt aynı, İngilizcede her işaret İngilizce ve görünen
+metinde Türkçe harf kalmıyor, JS yönetimli öğelere dokunulmuyor; `setLang`,
+`initLanguage` (öncelik, `?lang=`'in depolanmaması, bozuk ya da erişilemeyen
+`localStorage`, beklenmedik hata) ve `setupLangSwitch` (bağlama, tek seferlik
+bağlama, tıklama başına bir olay, `aria-pressed`); (5) bağlantılar: `app.js`
+`initLanguage`'i `main()`'in ilk işi olarak çağırıyor, `sw.js` üç dosyayı
+önbelleğe alıyor, üç dosya `LIBRARY_MODULES`'ta, `i18n.js` yalnız iki tabloya
+bağlı, belgelerde bölümler var; (6) yardımcıların (işaretsiz metin tarayıcısı,
+`t()` anahtarı çıkarıcı) kendi sınamaları. Denetimler metnin kendisini değil
+tablodaki karşılığını bekler: bir çevirmen İngilizce bir ifadeyi düzeltince test
+kırılmaz.
+
+79 mutasyonun hepsi beklenen sonucu verdi (betik depoda değil). 65 bozucu
+değişikliğin hepsi yakalandı: bir anahtarı silmek, iki anahtarın sırasını
+değiştirmek, İngilizce değerde Türkçe harf, Türkçenin kopyası, tek tabloda
+`{n}`, yinelenen anahtar, boş değer, ölü ya da biçimsiz anahtar, birbirine
+benzeyen iki harf adının aynı olması; `index.html`'de işaretsiz Türkçe metin ya
+da `aria-label`, bilinmeyen anahtar ya da `data-i18n-*` özniteliği, sessizce
+değişen Türkçe metin, işaretli öğede alt öğe, kaldırılan işaret (metin,
+`<title>`, `meta`), `<html lang="en">`, işaretlenen ya da yazma kodu değişen JS
+yönetimli öğe; `i18n.js`'te öncelik sırasının bozulması, `AUTO_DETECT = true`,
+açılışta seçimin depolanması, olayın ya da `<html lang>`'in yazılmaması,
+`aria-pressed`'in güncellenmemesi, boşluğun korunmaması, `lang` özniteliğinin
+izlenmemesi, `content` ve `placeholder` özniteliklerinin çevrilmemesi, Türkçe
+yedeğin ya da `{ad}` doldurmanın kalkması, prototip adları, küçük harfe
+çevirmenin ya da bölge ekini ayırmanın kalkması, çift bağlama, `initLanguage`'in
+hatayı yutmaması ve düğmeleri bağlamaması, `localStorage`'ı okuyan ya da yazan
+kodun korumasız olması, desteklenmeyen dilin kabulü, `persist`'in yok sayılması,
+depolama ve olay adlarının değişmesi; `sw.js`'ten, `app.js`'ten ya da
+`LIBRARY_MODULES`'tan kalkan satırlar, `i18n.js`'in `html.js`'e bağlanması, yeni
+bir ihraç, belgelerde eksilen anma. 12 zararsız değişiklik testi bozmadı (yorum,
+doğru eklenen yeni metin, tablo dosyasına yorum ve boş satır, aynı anahtarla
+ikinci öğe, işaretsiz Arapça metin ya da simge, belgeye paragraf, İngilizce
+ifadelerin düzeltilmesi). İki değişiklik davranışı hiç değiştirmediği için
+(eşdeğer mutant) ayrıca sayıldı: `String.prototype.replace` işlevin döndürdüğünü
+zaten dizgeye çevirir; `readStoredLang` ve `storeLang` `storageOf`'u zaten kendi
+`try` bloklarında çağırır. Mutasyon çalışması iki boşluk gösterdi ve kapatıldı:
+ilk sürüm İngilizce ifadelerin kendisini bekliyordu (çevirmen bir kelimeyi
+düzeltince kırılırdı) ve `initLanguage`'in düğmeleri bağlamasını hiçbir kontrol
+sınamıyordu.
+
+Gerçek tarayıcıda bir kez ayrıca denendi (Playwright ile Chromium, yerel sunucu;
+betik depoda yok): Türkçe varsayılan açılış, değişmemiş orijinal siteyle bayt
+bayt aynı ekran görüntüsü, aynı başlık, görünen metin, 258 öznitelik ve `lang`
+değerleri veriyor (390 ve 1280 px genişlikte) ve konsol temiz; `?lang=en`
+açılışı hatasız, İngilizce başlık, etiket ve modal metinleriyle görünüyor;
+çalışma anında en -> tr geçişi sayfayı orijinalin imzasına döndürüyor, tr -> en
+ilk İngilizce imzayı veriyor; servis worker üç yeni dosyayı önbelleğe alıyor ve
+çevrimdışıyken `/?lang=en` İngilizce açılıyor.
+
+Sınır: test mantık ve tutarlılığı sınar; İngilizce metnin kalitesini (anlam,
+ton, terim seçimi), gerçek ekran okuyucudaki okunuşunu ve Firefox ile
+Safari'deki davranışı sınamaz; yavaş bağlantıda açılıştaki kısa Türkçe görünüm
+de ölçülmedi.
+
 ## Sayfa boyutlandırma mantığı
 
 Okuyucu, PDF görüntüleyicilerin "Page Width" moduyla aynı mantıkla çalışıyor
@@ -4471,6 +4634,22 @@ doğrulanamadı. Öncelik sırası (ayrıntı `VERI_KAYNAKLARI.md`, "Açık işl
 10. Altbilgideki GitHub simgesinin (`THIRD_PARTY_NOTICES.md`, bölüm 5) yolunun
     kaynağını bulmak ve renginin GitHub logo kuralına uyup uymadığını
     denetlemek; olmazsa simgeyi kaldırıp yalnızca metin bırakmak.
+
+### Arayüz dili ve İngilizce içerik: açık işler
+
+Altyapı ve `index.html`'in sabit metinleri tamam (bkz. "Arayüz dili"); İngilizceyi tamamlamak için sıra (her adım ayrı yama):
+
+1. Modüllerin çalışma anında yazdığı metinleri `t()`'ye geçirmek, kümeler hâlinde (Ezber ve Oynat, modal başlıkları ve seçici düğmeleri,
+   ekran okuyucu anonsları, hata iletileri); geçen her öğe `JS_MANAGED` listesinden çıkar. Kaynağı düzenli ifadeyle okuyan testlerin
+   (Ezber seçici, liste gezintisi...) dizgi beklentileri aynı yamada güncellenir.
+2. Dil düğmesi: yeri (üst çubuk, altbilgi ya da ayarlar penceresi) ve klavye / ekran okuyucu davranışı kararlaştırılacak; Tab sırası
+   testleri yeni durağa göre güncellenir.
+3. İngilizce veri: meal (Saheeh International; QuranEnc.com `english_saheeh`, QuranEnc'in kullanım koşullarıyla: metne dokunulmaz, yayıncı
+   ve QuranEnc anılır, sürüm gösterilir), kelime meali (QUL), konular, Sure Bilgisi (QUL'un İngilizce metni; kaynak ve izin durumu
+   `VERI_KAYNAKLARI.md`'de "Doğrulanamadı" olarak kaydedilir). Tefsir yalnız Türkçe kalır.
+4. İngilizce arama (sure adları, meal ve kelime meali İngilizce aranabilsin).
+5. `AUTO_DETECT`'i açmak; README.md, README.tr.md ve CONTRIBUTING.md'deki "yalnız Türkçe" notlarını ve onları sınayan testleri güncellemek.
+6. İngilizce metinlerin bir insan tarafından okunması; `TEST_FOYU.md`'ye İngilizce arayüz için bir kart eklenmesi.
 
 ### Erişilebilirlik: gerçek cihaz/ekran okuyucu testi
 

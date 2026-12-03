@@ -42,6 +42,7 @@ export const APP_MODULES = [
 export const LIBRARY_MODULES = [
   "arama.js",
   "ayet-gezgini.js",
+  "i18n.js",
   "izgara-gezintisi.js",
   "justify.js",
   "liste-gezintisi.js",
@@ -50,6 +51,8 @@ export const LIBRARY_MODULES = [
   "render.js",
   "search.js",
   "sekme-gezintisi.js",
+  "strings-en.js",
+  "strings-tr.js",
   "surahinfo.js",
   "tafsir.js",
   "topics.js",

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Mushaf — Dijital Kur'an-ı Kerim</title>
-<meta name="description" content="Digital Khatt V2 mushaf dizgisiyle birebir sayfa görünümlü Kur'an-ı Kerim okuyucu." />
+<title data-i18n="doc.title">Mushaf — Dijital Kur'an-ı Kerim</title>
+<meta name="description" content="Digital Khatt V2 mushaf dizgisiyle birebir sayfa görünümlü Kur'an-ı Kerim okuyucu." data-i18n-content="doc.description" />
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="icons/icon-192.png" type="image/png" />
 <link rel="apple-touch-icon" href="icons/icon-512.png" />
@@ -12,6 +12,13 @@
 <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
+  <!-- Arayüz dili (js/i18n.js; bkz. GELISTIRICI.md "Arayüz dili" ve ARCHITECTURE.md "Interface language"): bu dosyadaki Türkçe metin
+       VARSAYILANDIR ve olduğu gibi kalır. Öğeye data-i18n özniteliği (değeri: tablo anahtarı) konursa öğenin metni; data-i18n-aria-label,
+       data-i18n-title, data-i18n-placeholder ya da data-i18n-content konursa ilgili öznitelik, js/strings-tr.js ve js/strings-en.js
+       tablolarındaki karşılığıyla değişir (Türkçe tablo bu dosyadaki metinle AYNI olmak zorunda: test/i18n_test.mjs). Yeni bir metin
+       eklerken hem işareti hem iki tablodaki anahtarı ekleyin. İŞARETSİZ kalanlar metni JS'in sonradan yazdığı öğelerdir (Ezber ve
+       Oynat düğmeleri, bazı modal başlıkları, seçici düğme metinleri); onlar ilgili modülün t() çağrılarına taşınana kadar Türkçe
+       kalır (test/i18n_test.mjs'teki JS_MANAGED listesi). -->
   <div id="nav-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <div id="loading" class="loading">
@@ -21,7 +28,7 @@
         <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="60 200"/>
       </svg>
     </div>
-    <p>Mushaf yükleniyor…</p>
+    <p data-i18n="loading.text">Mushaf yükleniyor…</p>
   </div>
 </div>
 
@@ -30,32 +37,32 @@
   <header class="topbar">
     <button id="juz-btn" class="topbar-btn topbar-btn--juz" aria-haspopup="dialog">
       <span class="juz-btn-main">
-        <span class="topbar-btn-label">Cüz</span>
+        <span class="topbar-btn-label" data-i18n="unit.juz">Cüz</span>
         <span class="topbar-btn-value" id="juz-btn-value">—</span>
       </span>
       <span class="juz-btn-subdivisions">
         <span class="juz-btn-sub">
-          <span class="juz-btn-sub-label">Hizb</span>
+          <span class="juz-btn-sub-label" data-i18n="unit.hizb">Hizb</span>
           <span class="juz-btn-sub-value" id="hizb-btn-value">—</span>
         </span>
         <span class="juz-btn-sub">
-          <span class="juz-btn-sub-label">Rub</span>
+          <span class="juz-btn-sub-label" data-i18n="unit.rub">Rub</span>
           <span class="juz-btn-sub-value" id="rub-btn-value">—</span>
         </span>
         <span class="juz-btn-sub">
-          <span class="juz-btn-sub-label">Menzil</span>
+          <span class="juz-btn-sub-label" data-i18n="unit.manzil">Menzil</span>
           <span class="juz-btn-sub-value" id="manzil-btn-value">—</span>
         </span>
       </span>
     </button>
 
     <button id="page-btn" class="topbar-btn topbar-btn--page" aria-haspopup="dialog">
-      <span class="topbar-btn-label">Sayfa</span>
+      <span class="topbar-btn-label" data-i18n="unit.page">Sayfa</span>
       <span class="topbar-btn-value"><span id="page-btn-value">—</span><span class="topbar-btn-total" id="page-btn-total"></span></span>
     </button>
 
     <button id="surah-btn" class="topbar-btn topbar-btn--surah" aria-haspopup="dialog">
-      <span class="topbar-btn-label">Sure</span>
+      <span class="topbar-btn-label" data-i18n="unit.surah">Sure</span>
       <span class="topbar-btn-value" id="surah-btn-value">
         <span class="topbar-btn-value-num" id="surah-btn-num">—</span>
         <span class="topbar-btn-value-arabic" id="surah-btn-arabic" lang="ar"></span>
@@ -64,7 +71,7 @@
   </header>
 
   <main class="reader">
-    <button id="next-page" class="nav-edge nav-edge--next" aria-label="Sonraki sayfa" title="Sonraki sayfa (←)">
+    <button id="next-page" class="nav-edge nav-edge--next" aria-label="Sonraki sayfa" data-i18n-aria-label="nav.next" title="Sonraki sayfa (←)" data-i18n-title="nav.next.title">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
 
@@ -72,18 +79,18 @@
          tıklanabiliyordu. Burada sayfadaki sure başlıkları ve ayetler gerçek düğme olarak sunuluyor
          (görsel olarak gizli; odak halkası sayfadaki vurgunun üstüne çiziliyor). .reader-scroll'dan ÖNCE:
          CSS (#ayah-nav[data-kbd] ~ .reader-scroll ...) kardeş seçiciyle sayfadaki vurguyu boyuyor. -->
-    <nav id="ayah-nav" class="ayah-nav sr-only" aria-label="Sayfa gezgini" hidden>
-      <ul class="ayah-nav-surahs" aria-label="Sure başlıkları" hidden></ul>
-      <ul class="ayah-nav-ayahs" aria-label="Sayfadaki ayetler" aria-describedby="ayah-nav-hint" hidden></ul>
-      <p id="ayah-nav-hint" hidden>Ayetler arasında gezinmek için yukarı ve aşağı ok tuşlarını, ayrıntıyı açıp kapatmak için Enter tuşunu kullanın.</p>
+    <nav id="ayah-nav" class="ayah-nav sr-only" aria-label="Sayfa gezgini" data-i18n-aria-label="ayahnav.label" hidden>
+      <ul class="ayah-nav-surahs" aria-label="Sure başlıkları" data-i18n-aria-label="ayahnav.surahs" hidden></ul>
+      <ul class="ayah-nav-ayahs" aria-label="Sayfadaki ayetler" data-i18n-aria-label="ayahnav.ayahs" aria-describedby="ayah-nav-hint" hidden></ul>
+      <p id="ayah-nav-hint" data-i18n="ayahnav.hint" hidden>Ayetler arasında gezinmek için yukarı ve aşağı ok tuşlarını, ayrıntıyı açıp kapatmak için Enter tuşunu kullanın.</p>
     </nav>
-    <div class="ayah-nav-hint" aria-hidden="true">↑ ↓ ayet seç · Enter ayrıntı · Esc kapat</div>
+    <div class="ayah-nav-hint" aria-hidden="true" data-i18n="ayahnav.hint.short">↑ ↓ ayet seç · Enter ayrıntı · Esc kapat</div>
 
     <div class="reader-scroll">
       <div id="page-container" class="page-container"></div>
     </div>
 
-    <button id="prev-page" class="nav-edge nav-edge--prev" aria-label="Önceki sayfa" title="Önceki sayfa (→)">
+    <button id="prev-page" class="nav-edge nav-edge--prev" aria-label="Önceki sayfa" data-i18n-aria-label="nav.prev" title="Önceki sayfa (→)" data-i18n-title="nav.prev.title">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
   </main>
@@ -95,12 +102,12 @@
          Görsel olarak gizli (.sr-only); klavyeyle odaklanınca alt çubuğun üstünde görünüyor (CSS:
          .ezber-reveal-btn:focus-visible). Sırası bilerek Ezber/Bitir'den hemen sonra: Tab/Shift+Tab ona
          komşu. -->
-    <button id="ezber-reveal" class="ezber-reveal-btn sr-only" type="button" hidden>Sıradaki kelimeyi aç</button>
+    <button id="ezber-reveal" class="ezber-reveal-btn sr-only" type="button" data-i18n="ezber.reveal" hidden>Sıradaki kelimeyi aç</button>
     <button id="play-btn" class="action-btn action-btn--play" type="button" aria-labelledby="play-btn-action play-btn-label">
       <span id="play-btn-action" class="sr-only">Oynat</span>
       <span id="play-btn-label" class="action-btn-play-label" lang="ar">بسم الله الرحمن الرحيم</span>
     </button>
-    <button id="arama-btn" class="action-btn action-btn--side" type="button" aria-haspopup="dialog">Arama</button>
+    <button id="arama-btn" class="action-btn action-btn--side" type="button" aria-haspopup="dialog" data-i18n="search.button">Arama</button>
   </footer>
 
 </div>
@@ -109,44 +116,45 @@
      odak buraya girince "Arapça harf klavyesi, grup" der. Her tuşun adı = görünen Arapça harf (lang="ar") + Türkçe okunuşu
      (.sr-only, lang="tr"): ekran okuyucunun Arapça sesi yoksa da tuş anlaşılır; görünen harf ada dahil (WCAG 2.5.3). Tuşlar
      ayrı Tab durakları; ayrıca oklarla gezilebiliyor ve Arapça klavye düzeniyle doğrudan yazılabiliyor (ezber-study.js:
-     onEzberYazKeyboardKeydown, onEzberYazPhysicalKey). -->
-<div class="yaz-keyboard" id="yaz-keyboard" role="group" aria-label="Arapça harf klavyesi" hidden>
+     onEzberYazKeyboardKeydown, onEzberYazPhysicalKey).
+     Okunuşlar data-i18n'li (js/i18n.js): arayüz dili değişince hem metin hem lang (tr/en) değişir. -->
+<div class="yaz-keyboard" id="yaz-keyboard" role="group" aria-label="Arapça harf klavyesi" data-i18n-aria-label="yaz.keyboard" hidden>
   <p class="yaz-hint-text" id="yaz-hint-text" hidden></p>
   <div class="yaz-keyboard-row">
-    <button type="button" class="yaz-key" lang="ar" data-char="ا">ا<span class="sr-only" lang="tr"> elif</span></button>
-    <button type="button" class="yaz-key" lang="ar" data-char="ب">ب<span class="sr-only" lang="tr"> be</span></button>
-    <button type="button" class="yaz-key" lang="ar" data-char="ت">ت<span class="sr-only" lang="tr"> te</span></button>
-    <button type="button" class="yaz-key" lang="ar" data-char="ث">ث<span class="sr-only" lang="tr"> se</span></button>
-    <button type="button" class="yaz-key" lang="ar" data-char="ج">ج<span class="sr-only" lang="tr"> cim</span></button>
-    <button type="button" class="yaz-key" lang="ar" data-char="ح">ح<span class="sr-only" lang="tr"> ha</span></button>
-    <button type="button" class="yaz-key" lang="ar" data-char="خ">خ<span class="sr-only" lang="tr"> hı</span></button>
-    <button type="button" class="yaz-key" lang="ar" data-char="د">د<span class="sr-only" lang="tr"> dal</span></button>
-    <button type="button" class="yaz-key" lang="ar" data-char="ذ">ذ<span class="sr-only" lang="tr"> zel</span></button>
-    <button type="button" class="yaz-key" lang="ar" data-char="ر">ر<span class="sr-only" lang="tr"> ra</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="ا">ا<span class="sr-only" lang="tr" data-i18n="yaz.letter.alef"> elif</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="ب">ب<span class="sr-only" lang="tr" data-i18n="yaz.letter.beh"> be</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="ت">ت<span class="sr-only" lang="tr" data-i18n="yaz.letter.teh"> te</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="ث">ث<span class="sr-only" lang="tr" data-i18n="yaz.letter.theh"> se</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="ج">ج<span class="sr-only" lang="tr" data-i18n="yaz.letter.jeem"> cim</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="ح">ح<span class="sr-only" lang="tr" data-i18n="yaz.letter.hah"> ha</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="خ">خ<span class="sr-only" lang="tr" data-i18n="yaz.letter.khah"> hı</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="د">د<span class="sr-only" lang="tr" data-i18n="yaz.letter.dal"> dal</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="ذ">ذ<span class="sr-only" lang="tr" data-i18n="yaz.letter.thal"> zel</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="ر">ر<span class="sr-only" lang="tr" data-i18n="yaz.letter.reh"> ra</span></button>
   </div>
   <div class="yaz-keyboard-row">
-    <button type="button" class="yaz-key" lang="ar" data-char="ز">ز<span class="sr-only" lang="tr"> ze</span></button>
-    <button type="button" class="yaz-key" lang="ar" data-char="س">س<span class="sr-only" lang="tr"> sin</span></button>
-    <button type="button" class="yaz-key" lang="ar" data-char="ش">ش<span class="sr-only" lang="tr"> şın</span></button>
-    <button type="button" class="yaz-key" lang="ar" data-char="ص">ص<span class="sr-only" lang="tr"> sad</span></button>
-    <button type="button" class="yaz-key" lang="ar" data-char="ض">ض<span class="sr-only" lang="tr"> dad</span></button>
-    <button type="button" class="yaz-key" lang="ar" data-char="ط">ط<span class="sr-only" lang="tr"> tı</span></button>
-    <button type="button" class="yaz-key" lang="ar" data-char="ظ">ظ<span class="sr-only" lang="tr"> zı</span></button>
-    <button type="button" class="yaz-key" lang="ar" data-char="ع">ع<span class="sr-only" lang="tr"> ayn</span></button>
-    <button type="button" class="yaz-key" lang="ar" data-char="غ">غ<span class="sr-only" lang="tr"> gayn</span></button>
-    <button type="button" class="yaz-key" lang="ar" data-char="ف">ف<span class="sr-only" lang="tr"> fe</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="ز">ز<span class="sr-only" lang="tr" data-i18n="yaz.letter.zain"> ze</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="س">س<span class="sr-only" lang="tr" data-i18n="yaz.letter.seen"> sin</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="ش">ش<span class="sr-only" lang="tr" data-i18n="yaz.letter.sheen"> şın</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="ص">ص<span class="sr-only" lang="tr" data-i18n="yaz.letter.sad"> sad</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="ض">ض<span class="sr-only" lang="tr" data-i18n="yaz.letter.dad"> dad</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="ط">ط<span class="sr-only" lang="tr" data-i18n="yaz.letter.tah"> tı</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="ظ">ظ<span class="sr-only" lang="tr" data-i18n="yaz.letter.zah"> zı</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="ع">ع<span class="sr-only" lang="tr" data-i18n="yaz.letter.ain"> ayn</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="غ">غ<span class="sr-only" lang="tr" data-i18n="yaz.letter.ghain"> gayn</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="ف">ف<span class="sr-only" lang="tr" data-i18n="yaz.letter.feh"> fe</span></button>
   </div>
   <div class="yaz-keyboard-row">
-    <button type="button" class="yaz-key" lang="ar" data-char="ق">ق<span class="sr-only" lang="tr"> kaf</span></button>
-    <button type="button" class="yaz-key" lang="ar" data-char="ك">ك<span class="sr-only" lang="tr"> kef</span></button>
-    <button type="button" class="yaz-key" lang="ar" data-char="ل">ل<span class="sr-only" lang="tr"> lam</span></button>
-    <button type="button" class="yaz-key" lang="ar" data-char="م">م<span class="sr-only" lang="tr"> mim</span></button>
-    <button type="button" class="yaz-key" lang="ar" data-char="ن">ن<span class="sr-only" lang="tr"> nun</span></button>
-    <button type="button" class="yaz-key" lang="ar" data-char="ه">ه<span class="sr-only" lang="tr"> he</span></button>
-    <button type="button" class="yaz-key" lang="ar" data-char="و">و<span class="sr-only" lang="tr"> vav</span></button>
-    <button type="button" class="yaz-key" lang="ar" data-char="ي">ي<span class="sr-only" lang="tr"> ye</span></button>
-    <button type="button" class="yaz-key" lang="ar" data-char="ء">ء<span class="sr-only" lang="tr"> hemze</span></button>
-    <button type="button" class="yaz-key yaz-key--hint" data-hint aria-label="İpucu: kelimenin Türkçe anlamı">💡</button>
+    <button type="button" class="yaz-key" lang="ar" data-char="ق">ق<span class="sr-only" lang="tr" data-i18n="yaz.letter.qaf"> kaf</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="ك">ك<span class="sr-only" lang="tr" data-i18n="yaz.letter.kaf"> kef</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="ل">ل<span class="sr-only" lang="tr" data-i18n="yaz.letter.lam"> lam</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="م">م<span class="sr-only" lang="tr" data-i18n="yaz.letter.meem"> mim</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="ن">ن<span class="sr-only" lang="tr" data-i18n="yaz.letter.noon"> nun</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="ه">ه<span class="sr-only" lang="tr" data-i18n="yaz.letter.heh"> he</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="و">و<span class="sr-only" lang="tr" data-i18n="yaz.letter.waw"> vav</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="ي">ي<span class="sr-only" lang="tr" data-i18n="yaz.letter.yeh"> ye</span></button>
+    <button type="button" class="yaz-key" lang="ar" data-char="ء">ء<span class="sr-only" lang="tr" data-i18n="yaz.letter.hamza"> hemze</span></button>
+    <button type="button" class="yaz-key yaz-key--hint" data-hint aria-label="İpucu: kelimenin Türkçe anlamı" data-i18n-aria-label="yaz.hint.label">💡</button>
   </div>
 </div>
 
@@ -155,8 +163,8 @@
 <div class="modal-sheet" id="surah-modal" role="dialog" aria-modal="true" aria-labelledby="surah-modal-title" tabindex="-1" hidden>
   <div class="modal-handle" aria-hidden="true"></div>
   <div class="modal-header">
-    <h2 id="surah-modal-title">Sure Seç</h2>
-    <button class="modal-close" data-close aria-label="Kapat">
+    <h2 id="surah-modal-title" data-i18n="pick.surah">Sure Seç</h2>
+    <button class="modal-close" data-close aria-label="Kapat" data-i18n-aria-label="common.close">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
   </div>
@@ -166,16 +174,16 @@
 <div class="modal-sheet" id="juz-modal" role="dialog" aria-modal="true" aria-labelledby="juz-modal-title" tabindex="-1" hidden>
   <div class="modal-handle" aria-hidden="true"></div>
   <div class="modal-header">
-    <h2 id="juz-modal-title">Cüz Seç</h2>
-    <button class="modal-close" data-close aria-label="Kapat">
+    <h2 id="juz-modal-title" data-i18n="pick.juz">Cüz Seç</h2>
+    <button class="modal-close" data-close aria-label="Kapat" data-i18n-aria-label="common.close">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
   </div>
   <div class="tab-bar" role="tablist">
-    <button type="button" class="tab-bar-btn" role="tab" id="juz-tab-juz" aria-selected="true" tabindex="0" aria-controls="juz-list" data-tab="juz">Cüz</button>
-    <button type="button" class="tab-bar-btn" role="tab" id="juz-tab-hizb" aria-selected="false" tabindex="-1" aria-controls="hizb-list" data-tab="hizb">Hizb</button>
-    <button type="button" class="tab-bar-btn" role="tab" id="juz-tab-rub" aria-selected="false" tabindex="-1" aria-controls="rub-list" data-tab="rub">Rub</button>
-    <button type="button" class="tab-bar-btn" role="tab" id="juz-tab-manzil" aria-selected="false" tabindex="-1" aria-controls="manzil-list" data-tab="manzil">Menzil</button>
+    <button type="button" class="tab-bar-btn" role="tab" id="juz-tab-juz" aria-selected="true" tabindex="0" aria-controls="juz-list" data-tab="juz" data-i18n="unit.juz">Cüz</button>
+    <button type="button" class="tab-bar-btn" role="tab" id="juz-tab-hizb" aria-selected="false" tabindex="-1" aria-controls="hizb-list" data-tab="hizb" data-i18n="unit.hizb">Hizb</button>
+    <button type="button" class="tab-bar-btn" role="tab" id="juz-tab-rub" aria-selected="false" tabindex="-1" aria-controls="rub-list" data-tab="rub" data-i18n="unit.rub">Rub</button>
+    <button type="button" class="tab-bar-btn" role="tab" id="juz-tab-manzil" aria-selected="false" tabindex="-1" aria-controls="manzil-list" data-tab="manzil" data-i18n="unit.manzil">Menzil</button>
   </div>
   <div class="modal-list" id="juz-list" role="tabpanel" aria-labelledby="juz-tab-juz"></div>
   <div class="modal-list" id="hizb-list" role="tabpanel" aria-labelledby="juz-tab-hizb" hidden></div>
@@ -186,38 +194,38 @@
 <div class="modal-sheet modal-sheet--compact" id="page-modal" role="dialog" aria-modal="true" aria-labelledby="page-modal-title" tabindex="-1" hidden>
   <div class="modal-handle" aria-hidden="true"></div>
   <div class="modal-header">
-    <h2 id="page-modal-title">Sayfaya Git</h2>
-    <button class="modal-close" data-close aria-label="Kapat">
+    <h2 id="page-modal-title" data-i18n="pick.page">Sayfaya Git</h2>
+    <button class="modal-close" data-close aria-label="Kapat" data-i18n-aria-label="common.close">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
   </div>
   <form class="page-jump-form" id="page-jump-form">
-    <button type="button" class="page-jump-step" id="page-jump-dec" aria-label="Bir önceki sayfa">−</button>
-    <input type="number" id="page-jump-input" min="1" inputmode="numeric" aria-label="Sayfa numarası" />
-    <button type="button" class="page-jump-step" id="page-jump-inc" aria-label="Bir sonraki sayfa">+</button>
-    <button type="submit" class="page-jump-go">Git</button>
+    <button type="button" class="page-jump-step" id="page-jump-dec" aria-label="Bir önceki sayfa" data-i18n-aria-label="page.dec">−</button>
+    <input type="number" id="page-jump-input" min="1" inputmode="numeric" aria-label="Sayfa numarası" data-i18n-aria-label="page.input" />
+    <button type="button" class="page-jump-step" id="page-jump-inc" aria-label="Bir sonraki sayfa" data-i18n-aria-label="page.inc">+</button>
+    <button type="submit" class="page-jump-go" data-i18n="page.go">Git</button>
   </form>
-  <input type="range" class="page-jump-slider" id="page-jump-slider" min="1" aria-label="Sayfa kaydırıcı" />
+  <input type="range" class="page-jump-slider" id="page-jump-slider" min="1" aria-label="Sayfa kaydırıcı" data-i18n-aria-label="page.slider" />
 </div>
 
 <div class="modal-sheet" id="ezber-modal" role="dialog" aria-modal="true" aria-labelledby="ezber-modal-title" tabindex="-1" hidden>
   <div class="modal-handle" aria-hidden="true"></div>
   <div class="modal-header">
-    <h2 id="ezber-modal-title">Ezber</h2>
-    <button class="modal-close" data-close aria-label="Kapat">
+    <h2 id="ezber-modal-title" data-i18n="ezber.title">Ezber</h2>
+    <button class="modal-close" data-close aria-label="Kapat" data-i18n-aria-label="common.close">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
   </div>
   <div class="tab-bar" role="tablist" id="ezber-tabs">
-    <button type="button" class="tab-bar-btn" role="tab" id="ezber-tab-dinle" aria-selected="true" tabindex="0" aria-controls="ezber-panel-dinle" data-tab="dinle">Dinle</button>
-    <button type="button" class="tab-bar-btn" role="tab" id="ezber-tab-oku" aria-selected="false" tabindex="-1" aria-controls="ezber-panel-oku" data-tab="oku">Oku</button>
-    <button type="button" class="tab-bar-btn" role="tab" id="ezber-tab-yaz" aria-selected="false" tabindex="-1" aria-controls="ezber-panel-yaz" data-tab="yaz">Yaz</button>
+    <button type="button" class="tab-bar-btn" role="tab" id="ezber-tab-dinle" aria-selected="true" tabindex="0" aria-controls="ezber-panel-dinle" data-tab="dinle" data-i18n="ezber.tab.dinle">Dinle</button>
+    <button type="button" class="tab-bar-btn" role="tab" id="ezber-tab-oku" aria-selected="false" tabindex="-1" aria-controls="ezber-panel-oku" data-tab="oku" data-i18n="ezber.tab.oku">Oku</button>
+    <button type="button" class="tab-bar-btn" role="tab" id="ezber-tab-yaz" aria-selected="false" tabindex="-1" aria-controls="ezber-panel-yaz" data-tab="yaz" data-i18n="ezber.tab.yaz">Yaz</button>
   </div>
 
   <div class="ezber-panel" id="ezber-panel-dinle" role="tabpanel" aria-labelledby="ezber-tab-dinle">
     <form class="ezber-form" id="ezber-dinle-form">
       <div class="ezber-field">
-        <span class="ezber-field-label" id="ezber-dinle-reciter-label">Kârî</span>
+        <span class="ezber-field-label" id="ezber-dinle-reciter-label" data-i18n="ezber.reciter">Kârî</span>
         <button type="button" class="ezber-picker-btn" id="ezber-dinle-reciter-btn" aria-labelledby="ezber-dinle-reciter-label ezber-dinle-reciter-btn-text">
           <span class="ezber-picker-btn-text" id="ezber-dinle-reciter-btn-text">Husarî (Mücevved)</span>
           <svg class="ezber-picker-btn-chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -225,7 +233,7 @@
         <input type="hidden" id="ezber-dinle-reciter" value="husary" />
       </div>
       <div class="ezber-field">
-        <span class="ezber-field-label" id="ezber-dinle-surah-label">Sure</span>
+        <span class="ezber-field-label" id="ezber-dinle-surah-label" data-i18n="ezber.surah">Sure</span>
         <button type="button" class="ezber-picker-btn" id="ezber-dinle-surah-btn" aria-labelledby="ezber-dinle-surah-label ezber-dinle-surah-btn-text">
           <span class="ezber-picker-btn-text" id="ezber-dinle-surah-btn-text">1. Fâtiha</span>
           <svg class="ezber-picker-btn-chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -233,29 +241,29 @@
         <input type="hidden" id="ezber-dinle-surah" value="1" />
       </div>
       <div class="ezber-field">
-        <span class="ezber-field-label">Başlangıç / Bitiş Ayet</span>
+        <span class="ezber-field-label" data-i18n="ezber.range">Başlangıç / Bitiş Ayet</span>
         <div class="ezber-range-row">
-          <input type="number" id="ezber-dinle-from" min="1" inputmode="numeric" aria-label="Başlangıç ayeti" required />
+          <input type="number" id="ezber-dinle-from" min="1" inputmode="numeric" aria-label="Başlangıç ayeti" data-i18n-aria-label="ezber.from" required />
           <span aria-hidden="true">—</span>
-          <input type="number" id="ezber-dinle-to" min="1" inputmode="numeric" aria-label="Bitiş ayeti" required />
+          <input type="number" id="ezber-dinle-to" min="1" inputmode="numeric" aria-label="Bitiş ayeti" data-i18n-aria-label="ezber.to" required />
         </div>
       </div>
       <label class="ezber-field">
-        <span class="ezber-field-label">Ayet Tekrar Sayısı <small>(her ayet kaç kez okunsun)</small></span>
+        <span class="ezber-field-label"><span data-i18n="ezber.repeat">Ayet Tekrar Sayısı</span> <small data-i18n="ezber.repeat.hint">(her ayet kaç kez okunsun)</small></span>
         <input type="number" id="ezber-repeat" min="1" max="99" value="1" inputmode="numeric" required />
       </label>
       <label class="ezber-field">
-        <span class="ezber-field-label">Aynısını Tekrar Sayısı <small>(tüm aralık kaç kez baştan alınsın)</small></span>
+        <span class="ezber-field-label"><span data-i18n="ezber.repeatall">Aynısını Tekrar Sayısı</span> <small data-i18n="ezber.repeatall.hint">(tüm aralık kaç kez baştan alınsın)</small></span>
         <input type="number" id="ezber-repeat-all" min="1" max="99" value="1" inputmode="numeric" required />
       </label>
-      <button type="submit" class="ezber-apply-btn">Uygula ve Dinlemeye Başla</button>
+      <button type="submit" class="ezber-apply-btn" data-i18n="ezber.apply.dinle">Uygula ve Dinlemeye Başla</button>
     </form>
   </div>
 
   <div class="ezber-panel" id="ezber-panel-oku" role="tabpanel" aria-labelledby="ezber-tab-oku" hidden>
     <form class="ezber-form" id="ezber-oku-form">
       <div class="ezber-field">
-        <span class="ezber-field-label" id="ezber-oku-surah-label">Sure</span>
+        <span class="ezber-field-label" id="ezber-oku-surah-label" data-i18n="ezber.surah">Sure</span>
         <button type="button" class="ezber-picker-btn" id="ezber-oku-surah-btn" aria-labelledby="ezber-oku-surah-label ezber-oku-surah-btn-text">
           <span class="ezber-picker-btn-text" id="ezber-oku-surah-btn-text">1. Fâtiha</span>
           <svg class="ezber-picker-btn-chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -263,22 +271,22 @@
         <input type="hidden" id="ezber-oku-surah" value="1" />
       </div>
       <div class="ezber-field">
-        <span class="ezber-field-label">Başlangıç / Bitiş Ayet</span>
+        <span class="ezber-field-label" data-i18n="ezber.range">Başlangıç / Bitiş Ayet</span>
         <div class="ezber-range-row">
-          <input type="number" id="ezber-oku-from" min="1" inputmode="numeric" aria-label="Başlangıç ayeti" required />
+          <input type="number" id="ezber-oku-from" min="1" inputmode="numeric" aria-label="Başlangıç ayeti" data-i18n-aria-label="ezber.from" required />
           <span aria-hidden="true">—</span>
-          <input type="number" id="ezber-oku-to" min="1" inputmode="numeric" aria-label="Bitiş ayeti" required />
+          <input type="number" id="ezber-oku-to" min="1" inputmode="numeric" aria-label="Bitiş ayeti" data-i18n-aria-label="ezber.to" required />
         </div>
       </div>
-      <p class="ezber-field-hint">Ayetler bulanıklaştırılır; sayfaya her dokunuşunda bir kelime daha netleşir. Ayetin son kelimesi netleşince o ayet seslendirilir ve sıradakine geçilir.</p>
-      <button type="submit" class="ezber-apply-btn">Uygula ve Okumaya Başla</button>
+      <p class="ezber-field-hint" data-i18n="ezber.oku.hint">Ayetler bulanıklaştırılır; sayfaya her dokunuşunda bir kelime daha netleşir. Ayetin son kelimesi netleşince o ayet seslendirilir ve sıradakine geçilir.</p>
+      <button type="submit" class="ezber-apply-btn" data-i18n="ezber.apply.oku">Uygula ve Okumaya Başla</button>
     </form>
   </div>
 
   <div class="ezber-panel" id="ezber-panel-yaz" role="tabpanel" aria-labelledby="ezber-tab-yaz" hidden>
     <form class="ezber-form" id="ezber-yaz-form">
       <div class="ezber-field">
-        <span class="ezber-field-label" id="ezber-yaz-surah-label">Sure</span>
+        <span class="ezber-field-label" id="ezber-yaz-surah-label" data-i18n="ezber.surah">Sure</span>
         <button type="button" class="ezber-picker-btn" id="ezber-yaz-surah-btn" aria-labelledby="ezber-yaz-surah-label ezber-yaz-surah-btn-text">
           <span class="ezber-picker-btn-text" id="ezber-yaz-surah-btn-text">1. Fâtiha</span>
           <svg class="ezber-picker-btn-chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -286,34 +294,34 @@
         <input type="hidden" id="ezber-yaz-surah" value="1" />
       </div>
       <div class="ezber-field">
-        <span class="ezber-field-label">Başlangıç / Bitiş Ayet</span>
+        <span class="ezber-field-label" data-i18n="ezber.range">Başlangıç / Bitiş Ayet</span>
         <div class="ezber-range-row">
-          <input type="number" id="ezber-yaz-from" min="1" inputmode="numeric" aria-label="Başlangıç ayeti" required />
+          <input type="number" id="ezber-yaz-from" min="1" inputmode="numeric" aria-label="Başlangıç ayeti" data-i18n-aria-label="ezber.from" required />
           <span aria-hidden="true">—</span>
-          <input type="number" id="ezber-yaz-to" min="1" inputmode="numeric" aria-label="Bitiş ayeti" required />
+          <input type="number" id="ezber-yaz-to" min="1" inputmode="numeric" aria-label="Bitiş ayeti" data-i18n-aria-label="ezber.to" required />
         </div>
       </div>
-      <p class="ezber-field-hint">Ayetler bulanıklaştırılır; alttaki Arapça klavyeyle harf harf yazarsın. Doğru harf o birimi netleştirir; 💡 ipucu o kelimenin Türkçe anlamını gösterir.</p>
-      <button type="submit" class="ezber-apply-btn">Uygula ve Yazmaya Başla</button>
+      <p class="ezber-field-hint" data-i18n="ezber.yaz.hint">Ayetler bulanıklaştırılır; alttaki Arapça klavyeyle harf harf yazarsın. Doğru harf o birimi netleştirir; 💡 ipucu o kelimenin Türkçe anlamını gösterir.</p>
+      <button type="submit" class="ezber-apply-btn" data-i18n="ezber.apply.yaz">Uygula ve Yazmaya Başla</button>
     </form>
   </div>
 
   <div class="ezber-picker" id="ezber-surah-picker" role="group" aria-labelledby="ezber-surah-picker-title" tabindex="-1" hidden>
     <div class="ezber-picker-header">
-      <button type="button" class="ezber-picker-back" id="ezber-surah-picker-back" aria-label="Geri dön">
+      <button type="button" class="ezber-picker-back" id="ezber-surah-picker-back" aria-label="Geri dön" data-i18n-aria-label="common.back">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <span id="ezber-surah-picker-title">Sure Seç</span>
+      <span id="ezber-surah-picker-title" data-i18n="pick.surah">Sure Seç</span>
     </div>
     <div class="modal-list" id="ezber-surah-picker-list"></div>
   </div>
 
   <div class="ezber-picker" id="ezber-reciter-picker" role="group" aria-labelledby="ezber-reciter-picker-title" tabindex="-1" hidden>
     <div class="ezber-picker-header">
-      <button type="button" class="ezber-picker-back" id="ezber-reciter-picker-back" aria-label="Geri dön">
+      <button type="button" class="ezber-picker-back" id="ezber-reciter-picker-back" aria-label="Geri dön" data-i18n-aria-label="common.back">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <span id="ezber-reciter-picker-title">Kârî Seç</span>
+      <span id="ezber-reciter-picker-title" data-i18n="pick.reciter">Kârî Seç</span>
     </div>
     <div class="modal-list" id="ezber-reciter-picker-list"></div>
   </div>
@@ -321,11 +329,11 @@
   <div class="ezber-modal-footer">
     <a href="https://github.com/mustafakilic13/dijital-mushaf" target="_blank" rel="noopener noreferrer" class="ezber-modal-footer-link">
       <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-      <span>Kaynak Kod — GitHub</span>
+      <span data-i18n="footer.source">Kaynak Kod — GitHub</span>
     </a>
     <a href="https://github.com/mustafakilic13/dijital-mushaf/blob/main/VERI_KAYNAKLARI.md" target="_blank" rel="noopener noreferrer" class="ezber-modal-footer-link" id="ezber-sources-link">
       <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6 M9 16h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span>Kaynaklar ve lisanslar</span>
+      <span data-i18n="footer.licenses">Kaynaklar ve lisanslar</span>
     </a>
   </div>
 </div>
@@ -334,17 +342,17 @@
   <div class="modal-handle" aria-hidden="true"></div>
   <div class="modal-header">
     <h2 id="surah-info-modal-title">Sure Bilgisi</h2>
-    <button class="modal-close" data-close aria-label="Kapat">
+    <button class="modal-close" data-close aria-label="Kapat" data-i18n-aria-label="common.close">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
   </div>
   <div class="modal-list info-body" id="surah-info-body"></div>
   <div class="info-detail" id="surah-info-detail" hidden>
     <div class="info-detail-header">
-      <button type="button" class="info-detail-back" id="surah-info-detail-back" aria-label="Geri dön">
+      <button type="button" class="info-detail-back" id="surah-info-detail-back" aria-label="Geri dön" data-i18n-aria-label="common.back">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <span>Bağlantı</span>
+      <span data-i18n="info.link">Bağlantı</span>
     </div>
     <div class="modal-list info-detail-body" id="surah-info-detail-body"></div>
   </div>
@@ -354,12 +362,12 @@
   <div class="modal-handle" aria-hidden="true"></div>
   <div class="modal-header">
     <div class="topics-modal-header-start">
-      <button type="button" class="info-detail-back" id="topics-modal-back" aria-label="Geri dön" hidden>
+      <button type="button" class="info-detail-back" id="topics-modal-back" aria-label="Geri dön" data-i18n-aria-label="common.back" hidden>
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
       <h2 id="topics-modal-title">Konu</h2>
     </div>
-    <button class="modal-close" data-close aria-label="Kapat">
+    <button class="modal-close" data-close aria-label="Kapat" data-i18n-aria-label="common.close">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
   </div>
@@ -369,15 +377,15 @@
 <div class="modal-sheet modal-sheet--arama" id="arama-modal" role="dialog" aria-modal="true" aria-labelledby="arama-title" tabindex="-1" hidden>
   <div class="modal-handle" aria-hidden="true"></div>
   <div class="modal-header">
-    <h2 id="arama-title">Arama</h2>
-    <button class="modal-close" data-close aria-label="Kapat">
+    <h2 id="arama-title" data-i18n="search.title">Arama</h2>
+    <button class="modal-close" data-close aria-label="Kapat" data-i18n-aria-label="common.close">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
   </div>
   <form class="arama-form" role="search" autocomplete="off">
     <svg class="arama-form-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-    <input class="arama-input" type="search" enterkeyhint="search" placeholder="Sure, ayet veya kelime ara…" aria-label="Ara" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
-    <button type="button" class="arama-clear" aria-label="Aramayı temizle" hidden>
+    <input class="arama-input" type="search" enterkeyhint="search" placeholder="Sure, ayet veya kelime ara…" data-i18n-placeholder="search.placeholder" aria-label="Ara" data-i18n-aria-label="search.input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+    <button type="button" class="arama-clear" aria-label="Aramayı temizle" data-i18n-aria-label="search.clear" hidden>
       <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
   </form>

@@ -1,13 +1,15 @@
 // app.js -- uygulamanın giriş noktası (index.html bunu <script type="module"> ile yükler).
 //
 // Uygulama kodu js/ altındaki odaklı modüllere bölünmüştür (bkz. GELISTIRICI.md "Modül haritası"). Burada yalnızca açılış var:
-// main() verileri yükler, her modülün kurulum (setup*) işlevini çağırır ve ilk sayfayı gösterir.
+// main() önce arayüz dilini kurar (initLanguage), sonra verileri yükler, her modülün kurulum (setup*) işlevini çağırır ve ilk sayfayı
+// gösterir.
 
 import { setupArama } from "./arama.js";
 import { ayahArabicText, ayahRawWordsAnywhere } from "./ayah-panel.js";
 import { buildPageLookups, loadHarfBuzzAndFont, loadJSON } from "./data-load.js";
 import { setupEzberModal } from "./ezber-modal.js";
 import { setupEzberReveal, setupEzberYazKeyboard } from "./ezber-study.js";
+import { initLanguage } from "./i18n.js";
 import { loadMealData } from "./meal.js";
 import { closeModal, openModal, setupModals } from "./modals.js";
 import { setupNav } from "./page-nav.js";
@@ -23,6 +25,7 @@ import { setupWakeLock } from "./wake-lock.js";
 import { loadWordMealData } from "./wordmeal.js";
 
 async function main() {
+  initLanguage(); // index.html'deki metinler seçili dile çevrilir (js/i18n.js); asla fırlatmaz, yüklemeyi durduramaz
   try {
     const [{ hb, font, spaceWidth }, mushaf, surahs, surahPages, juz, hizb, rub, manzil, ayahs, pageFirstAyahData, ruku] = await Promise.all([
       loadHarfBuzzAndFont(),

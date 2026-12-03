@@ -194,12 +194,12 @@ check(`${ARCH} var ve içi dolu (>= 2000 karakter)`, arch.length >= 2000, `${ARC
 check(`${ARCH}: tek bir H1 var: "Architecture of Mushaf"`, json(titlesAt(1)) === json(["Architecture of Mushaf"]), `bulunan H1: ${titlesAt(1).join(" | ")}`);
 const H2 = ["At a glance", "Repository map", "How a page is drawn", "Start-up", "Modules", "Data", "Offline support", "Accessibility", "Tests", "Where to look"];
 check(`${ARCH}: H2 başlıkları ve sırası (${H2.length} bölüm)`, json(titlesAt(2)) === json(H2), `bulunan: ${titlesAt(2).join(" | ")} -- bölüm eklendi/yeniden adlandırıldıysa bu testteki H2 listesini ve bölüme verilen göndermeleri güncelleyin`);
-const H3 = ["Dependency rules", "Shared state and rendering", "Adding a module"];
+const H3 = ["Dependency rules", "Shared state and rendering", "Interface language", "Adding a module"];
 check(`${ARCH}: H3 başlıkları ve sırası`, json(titlesAt(3)) === json(H3), `bulunan: ${titlesAt(3).join(" | ")}`);
 {
   const at = (title) => hs.findIndex((h) => h.level === 2 && h.title === title);
   const inside = hs.slice(at("Modules") + 1, at("Data")).filter((h) => h.level === 3).map((h) => h.title);
-  check(`${ARCH}: üç H3 başlığı da "Modules" bölümünün içinde`, at("Modules") >= 0 && json(inside) === json(H3), inside.join(" | "));
+  check(`${ARCH}: ${H3.length} H3 başlığı da "Modules" bölümünün içinde`, at("Modules") >= 0 && json(inside) === json(H3), inside.join(" | "));
 }
 check(`${ARCH}: H4 ve daha derin başlık yok`, hs.every((h) => h.level <= 3));
 check(`${ARCH}: kod bloğu çitleri (\`\`\`) eşli`, archLines.filter((l) => l.startsWith("```")).length % 2 === 0);
