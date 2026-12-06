@@ -69,6 +69,7 @@ const PRECACHE_URLS = [
   "js/i18n.js",
   "js/izgara-gezintisi.js",
   "js/justify.js",
+  "js/lang-data.js",
   "js/liste-gezintisi.js",
   "js/lookup.js",
   "js/meal.js",

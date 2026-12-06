@@ -310,17 +310,23 @@ each is subject to its owner's terms:
   license status, file by file, are in `VERI_KAYNAKLARI.md` (in Turkish). QUL,
   from which most of this data was downloaded, gives no license information
   for any of the sources we use ("We don't have copyright information for this
-  resource."); so the rights holder and permission status of most of the
-  sources could not be verified and are recorded as such. This is not legal
-  advice.
+  resource."; for the English word-by-word translation, that it has not
+  confirmed the license yet); so the rights holder and permission status of
+  most of the sources could not be verified and are recorded as such. This is
+  not legal advice.
 
 **Attribution.** The ontology topics in the Topic Index are based on the
 Quranic Arabic Corpus (Kais Dukes, University of Leeds; GNU GPL v3):
 https://corpus.quran.com (condition of use: the source must be clearly named
-and this address linked). Most of the data comes from QUL
-(https://qul.tarteel.ai), and the Arabic font and typesetting technique from
-DigitalKhatt (https://github.com/DigitalKhatt/digitalkhatt-js). The source of
-the Turkish translation of the Sa'dî tafsir is QuranEnc.com
+and this address linked). The English word-by-word translation
+(`data/word-meal-en.json`, QUL resource 92) is almost identical to the
+Corpus's word-by-word translation in the three places we compared
+(Al-Fatiha, 2:255, 10:2), so we treat it as based on the Corpus; QUL itself
+says it has not confirmed that resource's license (`VERI_KAYNAKLARI.md`,
+section 4). Most of the data comes from QUL (https://qul.tarteel.ai), and the
+Arabic font and typesetting technique from DigitalKhatt
+(https://github.com/DigitalKhatt/digitalkhatt-js). The source of the Turkish
+translation of the Sa'dî tafsir is QuranEnc.com
 (https://quranenc.com/tr/home); the translations may be republished subject to
 credit to the publisher and the source, a version number and no modification
 (details in `VERI_KAYNAKLARI.md`, section 5). The app shows this credit: below
@@ -331,8 +337,9 @@ translation: QuranEnc.com (Encyclopedia of the Noble Qur'an), version
 V1.0.0."; the version is the one shown in QuranEnc's list, but that the copy is
 that version was not verified). In addition, next to the "Kaynak Kod — GitHub"
 link under the Ezber window there is a "Kaynaklar ve lisanslar" link that goes
-to `VERI_KAYNAKLARI.md` on GitHub; the Topic Index window does not yet credit
-the Corpus directly ([open items](GELISTIRICI.md#lisans-ve-telif-açık-işler)).
+to `VERI_KAYNAKLARI.md` on GitHub; the Topic Index window and the English
+word-by-word cards do not yet credit the Corpus directly
+([open items](GELISTIRICI.md#lisans-ve-telif-açık-işler)).
 
 **If you are a rights holder** and want the credit corrected or some content
 removed, see the "Hak sahibiyseniz" ("If you are a rights holder") section of

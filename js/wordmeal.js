@@ -1,7 +1,11 @@
 // wordmeal.js
 //
-// "Kelime meal" -- word-by-word Turkish translation, shown in a panel that
-// opens beneath the tapped ayah's last line (see ayah-panel.js's openWordMeal).
+// "Kelime meal" -- word-by-word translation, shown in a panel that opens
+// beneath the tapped ayah's last line (see ayah-panel.js's openWordMeal). There
+// is one file per interface language (see lang-data.js): data/word-meal.json
+// (Turkish) and data/word-meal-en.json (English). The loader below hands out
+// the file of the language the interface is in; both files follow the contract
+// described next.
 //
 // data/word-meal.json is a flat { "surah:ayah:position": "turkish text" }
 // map (QUL's word-by-word translation export, ~70k entries). `position` is
@@ -20,47 +24,39 @@
 // Verified against every one of the 6236 ayahs: every ayah has an entry at
 // position 1 (so there's always a card to fold into) and every used
 // position is within that ayah's real word count.
+//
+// data/word-meal-en.json has the same shape and the same contract (checked by
+// tools/build_word_meal_en.py and test/word_meal_en_test.mjs), but English
+// glosses are given for almost every word, so folding happens in only three
+// places (2:181:4, 8:6:5, 13:37:9: "ma" after "ba'da", glossed together as
+// "after what"). English glosses mark the words they add in parentheses, e.g.
+// "(of) Allah".
 
 import { escapeHtml } from "./html.js";
+import { t } from "./i18n.js";
+import { createLangData } from "./lang-data.js";
 
 // U+06DD ARABIC END OF AYAH, prefixes the ayah-ending glyph's text. Also
 // used by ayah-panel.js's ayahArabicText (Konu Fihristi's plain-text ayah
 // rendering) to strip the same marker outside this module's own cards.
 export const MARKER = "\u06dd";
 
-let cachedData = null;
-let dataPromise = null;
+const wordMeal = createLangData({ tr: "data/word-meal.json", en: "data/word-meal-en.json" });
 
-export function isWordMealDataReady() {
-  return cachedData !== null;
+// `lang` defaults to the interface language; none of the callers passes one.
+export function isWordMealDataReady(lang) {
+  return wordMeal.isReady(lang);
 }
 
 // The resolved translation map, or null if it hasn't finished loading yet.
-export function getCachedWordMealData() {
-  return cachedData;
+export function getCachedWordMealData(lang) {
+  return wordMeal.get(lang);
 }
 
-// Fetches (once) and caches data/word-meal.json for the rest of the
-// session -- repeat calls resolve immediately from the cache.
-export function loadWordMealData() {
-  if (cachedData) return Promise.resolve(cachedData);
-  if (!dataPromise) {
-    dataPromise = fetch("data/word-meal.json")
-      .then((res) => {
-        if (!res.ok) throw new Error(`Failed to load data/word-meal.json: ${res.status}`);
-        return res.json();
-      })
-      .then((data) => {
-        cachedData = data;
-        dataPromise = null;
-        return data;
-      })
-      .catch((err) => {
-        dataPromise = null;
-        throw err;
-      });
-  }
-  return dataPromise;
+// Fetches (once per language) and caches the language's file for the rest of
+// the session -- repeat calls resolve immediately from the cache.
+export function loadWordMealData(lang) {
+  return wordMeal.load(lang);
 }
 
 // `rawWords`: mushaf.json word objects ({i,t}) for one ayah, in reading
@@ -96,10 +92,11 @@ export function buildWordMealCards(rawWords, translations, surah, ayah) {
 }
 
 // Cards -> the word-meal body's inner HTML: a right-to-left, wrapping row
-// of Arabic-word/Turkish-gloss cards.
+// of Arabic-word/gloss cards. The gloss has no lang attribute of its own: it
+// is in the interface language, which <html lang> already says.
 export function renderWordMealCardsHTML(cards) {
   if (!cards.length) {
-    return `<p class="word-meal-empty">Bu ayet için kelime meali bulunamadı.</p>`;
+    return `<p class="word-meal-empty">${escapeHtml(t("wordmeal.empty"))}</p>`;
   }
   const items = cards
     .map(

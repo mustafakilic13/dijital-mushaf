@@ -117,4 +117,8 @@ export const STRINGS_EN = {
   "search.placeholder": "Search for a surah, verse or word…",
   "search.input": "Search",
   "search.clear": "Clear search",
+
+  // Verse panel: word by word
+  "wordmeal.label": "Word by Word",
+  "wordmeal.empty": "No word-by-word translation was found for this verse.",
 };

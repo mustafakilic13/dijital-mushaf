@@ -276,15 +276,20 @@ DEĞİL; her biri kendi sahibinin koşullarına tabidir:
   klipleri, sure başlığı yazı tipi. Kaynakları ve lisans durumları dosya dosya
   `VERI_KAYNAKLARI.md`'de. Bu verilerin çoğunun indirildiği QUL, kullandığımız
   hiçbir kaynak için lisans bilgisi vermiyor ("We don't have copyright
-  information for this resource."); bu yüzden kaynakların büyük bölümünün hak
+  information for this resource."; İngilizce kelime meali için lisansı henüz
+  doğrulamadığını söylüyor); bu yüzden kaynakların büyük bölümünün hak
   sahibi ve izin durumu doğrulanamayan olarak kayıtlı. Bu bir hukuki görüş
   değildir.
 
 **Atıf.** Konu Fihristi'ndeki ontoloji konuları Quranic Arabic Corpus'a (Kais
 Dukes, Leeds Üniversitesi; GNU GPL v3) dayanıyor: https://corpus.quran.com
 (kullanım koşulu: kaynak açıkça belirtilecek ve bu adrese bağlantı verilecek).
-Verilerin çoğu QUL'dan (https://qul.tarteel.ai), Arapça yazı tipi ve dizgi
-tekniği DigitalKhatt'tan (https://github.com/DigitalKhatt/digitalkhatt-js)
+İngilizce kelime meali (`data/word-meal-en.json`, QUL kaynağı 92),
+karşılaştırdığımız üç yerde (Fâtiha, 2:255, 10:2) Corpus'un kelime çevirisiyle
+hemen hemen aynı; bu yüzden Corpus'a dayandığını varsayıyoruz; QUL bu kaynağın
+lisansını kendisinin henüz doğrulamadığını söylüyor (`VERI_KAYNAKLARI.md`,
+bölüm 4). Verilerin çoğu QUL'dan (https://qul.tarteel.ai), Arapça yazı tipi ve
+dizgi tekniği DigitalKhatt'tan (https://github.com/DigitalKhatt/digitalkhatt-js)
 alındı. Sa'dî tefsirinin Türkçe çevirisinin kaynağı QuranEnc.com'dur
 (https://quranenc.com/tr/home); çeviriler yayıncıya ve kaynağa atıf, sürüm
 numarası ve değişiklik yapmama şartlarıyla yeniden yayımlanabiliyor (ayrıntı
@@ -295,7 +300,8 @@ V1.0.0." satırı çıkıyor (sürüm, QuranEnc'in
 listesinde görünen sürümdür, kopyanın o sürüm olduğu doğrulanmadı). Ayrıca
 Ezber penceresinin altındaki "Kaynak Kod — GitHub" bağlantısının yanında,
 GitHub'daki `VERI_KAYNAKLARI.md`'ye giden bir "Kaynaklar ve lisanslar"
-bağlantısı var; Konu Fihristi penceresinde Corpus'a doğrudan atıf henüz yok
+bağlantısı var; Konu Fihristi penceresinde ve İngilizce kelime meali
+kartlarında Corpus'a doğrudan atıf henüz yok
 ([açık işler](GELISTIRICI.md#lisans-ve-telif-açık-işler)).
 
 **Hak sahibiyseniz** ve atıfın düzeltilmesini ya da bir içeriğin kaldırılmasını

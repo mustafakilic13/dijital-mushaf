@@ -49,6 +49,7 @@ import { fileURLToPath } from "url";
 import { JSDOM, VirtualConsole } from "jsdom";
 import axeCore from "axe-core";
 import { tafsirSourceIds, tafsirSourceLabel, isTafsirSourceAvailable, resolveTafsirText, tafsirCreditHTML } from "../js/tafsir.js";
+import { t } from "../js/i18n.js";
 import { appSource } from "./uygulama_kaynagi.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -145,6 +146,7 @@ const DEP_NAMES = [
   "state", "console", "setTimeout", "requestAnimationFrame",
   "tafsirSourceIds", "tafsirSourceLabel", "isTafsirSourceAvailable", "isTafsirDataReady", "getCachedTafsirData", "loadTafsirData", "resolveTafsirText", "tafsirCreditHTML",
   "ayahRawWords", "buildWordMealCards", "getCachedWordMealData", "getMealText", "getCachedMealData", "ayahTopicsRowHTML", "renderWordMealCardsHTML", "renderMealHTML",
+  "t",
 ];
 const factory = new Function(...DEP_NAMES, `const WORD_MEAL_LOADING_HTML = ${loadingM[1]};\n${NAMES.map((n) => SRCS[n]).join("\n")}\nreturn { ${NAMES.join(", ")} };`);
 
@@ -216,7 +218,8 @@ function makeEnv({ sources = "real", dataReady = true, realTimers = false } = {}
     getCachedMealData: () => null,
     ayahTopicsRowHTML: () => "",
     renderWordMealCardsHTML: () => "",
-    renderMealHTML: (t) => `<p>${t}</p>`,
+    renderMealHTML: (text) => `<p>${text}</p>`,
+    t, // the real i18n.js t(): ayahPanelBodyHTML writes the "Kelime Meali" label through it
   };
   const api = factory(...DEP_NAMES.map((n) => deps[n]));
   bodyEl.innerHTML = api.ayahPanelBodyHTML(AYAH);

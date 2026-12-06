@@ -119,4 +119,8 @@ export const STRINGS_TR = {
   "search.placeholder": "Sure, ayet veya kelime ara…",
   "search.input": "Ara",
   "search.clear": "Aramayı temizle",
+
+  // Ayet paneli: kelime meali
+  "wordmeal.label": "Kelime Meali",
+  "wordmeal.empty": "Bu ayet için kelime meali bulunamadı.",
 };

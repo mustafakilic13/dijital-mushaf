@@ -8,6 +8,7 @@
 import { announce } from "./announce.js";
 import { syncAyahNav } from "./ayah-nav.js";
 import { escapeHtml } from "./html.js";
+import { t } from "./i18n.js";
 import { ayahBounds, ayahWordRange } from "./lookup.js";
 import { getCachedMealData, getMealText, isMealDataReady, loadMealData, renderMealHTML } from "./meal.js";
 import { layoutPageContainer, mountClosedPage } from "./page-layout.js";
@@ -187,7 +188,7 @@ function ayahPanelBodyHTML(ayah) {
 
   return `${ayahTopicsRowHTML(ayah.surah, ayah.ayah)}
     <div class="wm-section">
-      <div class="wm-section-label">Kelime Meali</div>
+      <div class="wm-section-label">${escapeHtml(t("wordmeal.label"))}</div>
       ${renderWordMealCardsHTML(cards)}
     </div>
     <div class="wm-section">

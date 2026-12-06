@@ -45,6 +45,7 @@ export const LIBRARY_MODULES = [
   "i18n.js",
   "izgara-gezintisi.js",
   "justify.js",
+  "lang-data.js",
   "liste-gezintisi.js",
   "meal.js",
   "modal-odak.js",

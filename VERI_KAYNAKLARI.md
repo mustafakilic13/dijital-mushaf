@@ -1,6 +1,6 @@
 # Veri, ses ve yazı tipi kaynakları
 
-Son denetim: 2026-11-14. Bu belge bir hukuki görüş DEĞİLDİR; projenin
+Son denetim: 2026-11-14 (bölüm 4'teki İngilizce kelime meali: Aralık 2026). Bu belge bir hukuki görüş DEĞİLDİR; projenin
 kullandığı verilerin nereden geldiğini ve kullanım koşullarının ne kadarının
 doğrulanabildiğini kaydeder. Kod ve yazı tipi lisansları için
 `THIRD_PARTY_NOTICES.md`'ye, projenin kendi lisansı için `LICENSE`'a bakın.
@@ -34,6 +34,7 @@ kaynak metinlerin hakları, o metinlerin sahiplerindedir.
 | `data/juz.json`, `data/hizb.json`, `data/rub.json`, `data/manzil.json`, `data/ruku.json` | bölüm başlangıçları | QUL "Quran metadata" exportları | Olgusal |
 | `data/meal.json` | Elmalılı meali | QUL translation id 233 "Elmalili Hamdi Yazir" | Doğrulanamadı |
 | `data/word-meal.json` | Türkçe kelime kelime meal | QUL translation id 99 "Turkish wbw translation" | Doğrulanamadı |
+| `data/word-meal-en.json` | İngilizce kelime kelime meal | QUL translation id 92 "English Word by Word Translation" (yazar, yayıncı ve kaynak belirtilmemiş); `tools/build_word_meal_en.py` ile temizlendi | Kısmen doğrulandı (QUL'un lisans sayfası okundu: "lisans henüz doğrulanmadı, yayıncının koşullarına bakın"; metin Quranic Arabic Corpus'un kelime çevirisiyle karşılaştırılan üç yerde (Fâtiha, 2:255, 10:2) neredeyse aynı, bu yüzden Corpus'un GPL v3 + atıf şartı bu veri için de geçerli sayıldı; asıl kaynak ve izin doğrulanamadı, bkz. bölüm 4) |
 | `data/tafsir-saadi.json` | Türkçe Sa'dî tefsiri | QUL tafsir id 484 "Tafsir As-Saadi - Turkish"; çevirinin asıl kaynağı QuranEnc.com (proje sahibi bildirdi) | Kısmen doğrulandı (QuranEnc.com şartları okundu: yeniden yayım şartlı serbest; atıf ve sürüm numarası uygulamada gösteriliyor; QUL kopyasının QuranEnc metniyle ve gösterilen sürümle aynılığı ile çevirmen adı doğrulanamadı, bkz. bölüm 5) |
 | `data/topics-tr.json` | 2512 konu (ontoloji, tematik, genel) | QUL ayah-topics id 45; Türkçesi bu projede üretildi | Kısmen doğrulandı (ontoloji: GPL v3 + atıf şartı); tematik ve genel: Doğrulanamadı |
 | `data/surah-info-tr.json` | 114 sure bilgisi | QUL surah-info id 3 (İngilizce); Türkçesi bu projede üretildi | Doğrulanamadı |
@@ -60,12 +61,15 @@ indirildi. QUL bir dağıtım yeridir; kaynakların sahibi değildir:
   GitHub deposunda yayımlanması, ses dosyalarının barındırılması ya da CDN'in
   kullanımı soruları yanıtlanmamış, GitHub issue'ya yönlendirilmiştir.
 - Kaynak sayfaları: bu projenin kullandığı QUL kaynaklarının lisans sayfalarının
-  (`/resources/<tür>/<id>/licence`) hepsi aynı cümleyi veriyor: "We don't have
-  copyright information for this resource." Okunan sayfalar: translation/233
-  (Elmalılı), translation/99 (kelime meali), tafsir/484 (Sa'dî, Türkçe),
-  ayah-topics/45 (konular), quran-script/48 (Arapça metin), font/247 (DigitalKhatt
-  V2), font/237 (V4 Surah Name Color), recitation/114 (Abdülbâsıt),
-  surah-info/3 (sure bilgisi, İngilizce).
+  (`/resources/<tür>/<id>/licence`) biri dışında hepsi aynı cümleyi veriyor:
+  "We don't have copyright information for this resource." Okunan sayfalar:
+  translation/233 (Elmalılı), translation/99 (kelime meali), tafsir/484 (Sa'dî,
+  Türkçe), ayah-topics/45 (konular), quran-script/48 (Arapça metin), font/247
+  (DigitalKhatt V2), font/237 (V4 Surah Name Color), recitation/114
+  (Abdülbâsıt), surah-info/3 (sure bilgisi, İngilizce). İstisna translation/92
+  (İngilizce kelime meali): "We have not confirmed the licence of this resource
+  yet. Check the terms with its publisher before you use it in a product."
+  (bkz. bölüm 4).
 
 Dolayısıyla "QUL'dan indirildi" bir lisans değildir; her kaynağın gerçek hak
 sahibi ve koşulları ayrıca belirlenmelidir. Aşağıdaki bölümler bunun
@@ -101,6 +105,8 @@ denetimde ne kadar yapılabildiğini kaydeder.
 
 ## 4. Kelime meali
 
+**Türkçe (`data/word-meal.json`)**
+
 - `data/word-meal.json`: QUL translation id 99, "Turkish wbw translation"
   ("The meaning of each word of the Quran in Turkish"). Sayfa kaynak ve lisans
   vermiyor.
@@ -109,6 +115,54 @@ denetimde ne kadar yapılabildiğini kaydeder.
   doğrulanamadı.
 - `tools/patch_word_meal.py` kaynaktaki bilinen bir kaymayı (2:267) düzeltir;
   bu, kaynak verinin sahibini değiştirmez.
+
+**İngilizce (`data/word-meal-en.json`)**
+
+- QUL translation id 92, "English Word by Word Translation"
+  (https://qul.tarteel.ai/resources/translation/92; sayfadaki güncelleme tarihi
+  4 Aralık 2025; sayfa Aralık 2026'da okundu). Sayfa yazar, yayıncı ya da
+  kaynak vermiyor. Lisans sayfası öteki kaynaklardan farklı bir şey söylüyor:
+  "We have not confirmed the licence of this resource yet. Check the terms with
+  its publisher before you use it in a product." Yani QUL kaynağın lisansını
+  kendisinin doğrulamadığını ve kullanmadan önce yayıncının koşullarına
+  bakılmasını söylüyor; yayıncı belirtilmemiş.
+- Olası asıl kaynak: Quranic Arabic Corpus (bölüm 6). Metin, Corpus'un kelime
+  kelime İngilizce çevirisiyle büyük ölçüde örtüşüyor: Fâtiha'nın tamamı (29
+  kelime), 2:255 (50 kelime) ve 10:2 (26 kelime), corpus.quran.com'un "word by
+  word" sayfalarıyla (Aralık 2026'da) karşılaştırıldı. Karşılıklar, kelimelerin
+  başındaki ve sonundaki noktalama ve tırnak işaretleri dışında aynı (Corpus
+  sayfası iki satırda, 1:5:1 ve 1:5:3'te, karşılığın önüne okunuşu da yazıyor:
+  "iyyāka"); tek anlamlı fark 2:255:42 (QUL "His Seat", Corpus "His Throne").
+  Bu örtüşme verinin Corpus'tan türetildiğini güçlü biçimde düşündürüyor, ama
+  bunu ne QUL ne Corpus söylüyor; yalnızca 105 kelime karşılaştırıldı,
+  türetmenin kapsamı ve QUL'un ya da bir aracısının metinde değişiklik yapıp
+  yapmadığı bilinmiyor. QUL Credits sayfası QuranWBW.com'un birçok dilde kelime
+  kelime çeviri sağladığını söylüyor (Türkçe set için de aynı not geçerli); bu
+  İngilizce setin oradan gelip gelmediği doğrulanamadı.
+- Koşullar: Corpus'tan türetilmişse Corpus'un koşulları (GNU GPL v3; kaynak
+  açıkça belirtilecek ve http://corpus.quran.com'a bağlantı verilecek, bölüm 6)
+  bu veri için de geçerli sayıldı ve bölüm 10'daki atıfla karşılanmaya
+  çalışılıyor; İngilizce kartlarda doğrudan atıf yok. Doğrudan atıf, türetmenin
+  doğrulanması, yayıncının belirlenmesi ve izin durumu: açık iş 11.
+- Üretim: QUL dosyası (`english-wbw-translation.json`) olduğu gibi
+  kullanılmadı. `tools/build_word_meal_en.py` metne dokunmadan üç şey yapar:
+  her ayetin sonundaki "(N)" girdilerini (6236 ayet sonu işareti;
+  `js/wordmeal.js`'in sözleşmesine göre işaretin girdisi olmaz) atar, 497
+  karşılığın başındaki ya da sonundaki boşluğu kırpar ve anahtarları sayısal
+  sırayla, sıkıştırılmış yazar. Çıktıyı `data/mushaf.json` ve
+  `data/ayahs.json`'a karşı denetler (betiğin başında sayılı). Karşılığı olmayan
+  üç gerçek konum (2:181:4, 8:6:5, 13:37:9: "ba'da" + "ma", QUL ikisini "after
+  what" olarak tek karşılıkla veriyor) olduğu gibi bırakıldı; `js/wordmeal.js`
+  bunları bir önceki karta katar.
+- Dosya özetleri (değişirse bu bölümün gözden geçirilmesi için burada sabitlenir
+  ve `test/word_meal_en_test.mjs` ile denetlenir): QUL dosyasının SHA-256'sı
+  `42992eec66ae5dd98659cda9bff9d350def46d953edb2622a8e3a444d56313b9`; `data/word-meal-en.json`'ın SHA-256'sı
+  `9225e8a934c4a8ae3228db1e7510abed576c830f0c6152c4bce81cbcd95e9d86`.
+- Sınırlar: 77.429 karşılığın doğruluğu tek tek denetlenmedi; betiğin kayma
+  taraması sezgiseldir ve sınırları betiğin başında yazılı (yalnız bir kez geçen
+  kelimeyi ve tek bir yanlış karşılığı görmez). Durum: Kısmen doğrulandı
+  (QUL'un lisans sayfası ve Corpus'un koşulları okundu, örtüşme kısmen
+  karşılaştırıldı); asıl kaynak ve izin doğrulanamadı.
 
 ## 5. Sa'dî tefsiri
 
@@ -186,6 +240,9 @@ Lisans sayfası: "We don't have copyright information for this resource."
   Ontoloji sayfası (https://corpus.quran.com/ontology.jsp) ayrı bir lisans
   belirtmiyor; Corpus'un genel koşulları geçerli sayıldı.
   **Atıf**: Bu veri Quranic Arabic Corpus'a dayanır: https://corpus.quran.com
+- **İngilizce kelime meali**: `data/word-meal-en.json` da büyük olasılıkla
+  Corpus'a dayanıyor (bölüm 4); bu bölümdeki Corpus koşulları onun için de
+  geçerli sayıldı.
 - **Tematik**: Clear Quran, Dr. Mustafa Khattab'ın yayımlanmış bir çevirisidir.
   Tematik fihristinin yeniden kullanımına izin veren bir lisans bulunamadı.
 - **Genel**: kaynak ve lisans bilinmiyor.
@@ -272,7 +329,7 @@ Lisans sayfası: "We don't have copyright information for this resource."
 
 | Yükümlülük | Durum |
 |---|---|
-| Quranic Arabic Corpus: kaynak açıkça belirtilecek, https://corpus.quran.com bağlantısı verilecek | `README.md` ve bu belgede var. Uygulama içinde: Ezber penceresi altbilgisindeki "Kaynaklar ve lisanslar" bağlantısı bu belgeye gidiyor (Corpus bağlantısı bölüm 6'da); Konu Fihristi penceresinde doğrudan atıf yok (açık iş 9) |
+| Quranic Arabic Corpus: kaynak açıkça belirtilecek, https://corpus.quran.com bağlantısı verilecek (Konu Fihristi ontolojisi; İngilizce kelime meali de büyük olasılıkla, bölüm 4) | `README.md` ve bu belgede var. Uygulama içinde: Ezber penceresi altbilgisindeki "Kaynaklar ve lisanslar" bağlantısı bu belgeye gidiyor (Corpus bağlantısı bölüm 6'da); Konu Fihristi penceresinde ve İngilizce kelime meali kartlarında doğrudan atıf yok (açık işler 9 ve 11) |
 | QuranEnc.com (Sa'dî tefsirinin Türkçesi): yayıncıya ve kaynağa açık atıf, sürüm numarası, değişiklik yapmama | Atıf: uygulamada ayet panelinde (metnin altında) ve arama sonuçlarında "Tefsir (Sa'dî)" bölümünün başında gösteriliyor; bu belgede ve `README.md`'de de var. Sürüm: V1.0.0 gösteriliyor (QuranEnc'in listesindeki sürüm; kopyanın aynı sürüm olduğu doğrulanmadı, açık iş 2). Dosya değişmedi (bölüm 5) |
 | DigitalKhatt (MIT) bildirimi | `THIRD_PARTY_NOTICES.md` |
 | harfbuzzjs, HarfBuzz, WOFF2, Brotli bildirimleri | `THIRD_PARTY_NOTICES.md`, `vendor/LICENSE*` |
@@ -307,6 +364,12 @@ Lisans sayfası: "We don't have copyright information for this resource."
 10. Altbilgideki GitHub simgesinin (`THIRD_PARTY_NOTICES.md`, bölüm 5) yolunun
     kaynağını bulmak ve renginin GitHub logo kuralına uyup uymadığını
     denetlemek; olmazsa simgeyi kaldırıp yalnızca metin bırakmak.
+11. `data/word-meal-en.json`: QUL 92'nin yayıncısını ve izin durumunu
+    belirlemek; Corpus'tan türetildiğini doğrulamak (QUL'a ya da Corpus'un
+    bakımcılarına sormak); türetilmişse Corpus'a doğrudan atıf ve bağlantı
+    göstermek (Konu Fihristi ile birlikte, madde 9); izin yoksa ya da
+    belirlenemezse İngilizce kelime mealini değiştirmek ya da kaldırmak;
+    karşılıkların doğruluğunu örnekleyerek bir insanın denetlemesi.
 
 ## 12. Hak sahibiyseniz
 

@@ -27,8 +27,9 @@ tests or send a change, see [CONTRIBUTING.md](CONTRIBUTING.md).
   support").
 - **Everything runs in the browser.** There are no accounts, no analytics and
   no server of our own.
-- **The interface is Turkish.** Interface texts are Turkish literals in
-  `index.html` and in the modules; there is no translation layer yet.
+- **The interface is Turkish, with an English one in progress.** Turkish texts
+  stay where they are written; English texts come from a table, so far for the
+  page shell and the word-by-word translation (see "Interface language").
 
 ## Repository map
 
@@ -138,7 +139,8 @@ The application is a set of small ES modules in `js/`, one concern per module.
   (search logic: normalization, query parsing, index), `js/arama.js` (the
   search modal's interface), `js/i18n.js` with its two text tables
   `js/strings-tr.js` and `js/strings-en.js` (the interface language, see
-  "Interface language") and the accessibility helpers `js/modal-odak.js`,
+  "Interface language"), `js/lang-data.js` (loads content that has one file
+  per language) and the accessibility helpers `js/modal-odak.js`,
   `js/sekme-gezintisi.js`, `js/liste-gezintisi.js`, `js/izgara-gezintisi.js`
   and `js/ayet-gezgini.js` (see "Accessibility").
 
@@ -203,11 +205,19 @@ order.
   key. `initLanguage` picks `?lang=en` from the address (for that visit
   only), then the choice stored by the language switch, then the browser
   language (only while `AUTO_DETECT` is on) and finally Turkish.
+- Content that has one file per language is loaded through `js/lang-data.js`:
+  `createLangData({ tr: "...", en: "..." })` gives `load`, `get` and `isReady`,
+  which use the interface language when none is passed, keep one cache entry
+  per file and fall back to the Turkish file for a language without its own.
+  So far only the word-by-word translation has an English file; the
+  translation, the tafsir, the topic index and the surah information are
+  Turkish only.
 - To add a language, copy `js/strings-en.js`, translate the values and
   register the table in `js/i18n.js`.
 
 `test/i18n_test.mjs` compares the tables with each other and with
-`index.html`, and fails when a Turkish text in `index.html` has no key. Texts
+`index.html`, and fails when a Turkish text in `index.html` has no key;
+`test/lang_data_test.mjs` tests the per-language loader. Texts
 that some modules still write themselves stay Turkish for now: the English
 interface is being completed step by step, and the language switch is not in
 the interface yet.
@@ -244,7 +254,8 @@ is needed by the module named.
 | `data/juz.json`, `data/hizb.json`, `data/rub.json`, `data/manzil.json` | Where every navigation unit starts | start-up | `tools/build_data.py` |
 | `data/ruku.json` | Ruku boundaries (they colour the verse numbers) | start-up | QUL resource, no script |
 | `data/meal.json` | The translation | `js/meal.js` | QUL resource |
-| `data/word-meal.json` | The word-by-word translation | `js/wordmeal.js` | QUL resource, fixed by `tools/patch_word_meal.py` |
+| `data/word-meal.json` | The word-by-word translation, Turkish | `js/wordmeal.js` | QUL resource, fixed by `tools/patch_word_meal.py` |
+| `data/word-meal-en.json` | The word-by-word translation, English | `js/wordmeal.js` | QUL resource, cleaned by `tools/build_word_meal_en.py` |
 | `data/tafsir-saadi.json` | The tafsir of as-Sa'di | `js/tafsir.js` | QUL resource |
 | `data/topics-tr.json` | The topic index | `js/topics.js` | QUL resource, translated in this project |
 | `data/surah-info-tr.json` | The surah information texts | `js/surahinfo.js` | QUL resource, translated in this project |
@@ -318,8 +329,8 @@ every pull request and on every push to `main`. The tests fall into a few
 kinds:
 
 - **Pure logic in Node**, such as `test/search_test.mjs`,
-  `test/topics_test.mjs`, `test/recitation_playback_test.mjs` and
-  `test/sw_test.mjs`.
+  `test/topics_test.mjs`, `test/recitation_playback_test.mjs`,
+  `test/lang_data_test.mjs` and `test/sw_test.mjs`.
 - **Interface behaviour in jsdom**, with the real `index.html` and the real
   modules, for example `test/arama_ui_test.mjs` (search),
   `test/erisilebilirlik_test.mjs` (accessibility, with axe-core),
@@ -327,7 +338,8 @@ kinds:
   `test/i18n_test.mjs` (the interface language).
 - **Whole-data scans:** `test/full_corpus_test.mjs` renders all 604 pages in
   Node and checks the layout, and several other tests walk through every entry
-  of a data file.
+  of a data file, for example `test/word_meal_en_test.mjs` (the English
+  word-by-word translation).
 - **Structure:** `test/modul_siniri_test.mjs` enforces the dependency rules
   above.
 - **Documentation:** `test/readme_test.mjs`, `test/belge_baglantilari_test.mjs`,
@@ -359,6 +371,7 @@ reader can show.
 | the look | `css/style.css` |
 | an interface text or the page shell | `index.html` and the module that fills it in |
 | the English (or Turkish) wording of an interface text | `js/strings-en.js`, `js/strings-tr.js`, `js/i18n.js` |
+| content that exists in two languages | `js/lang-data.js` and the module that owns the content |
 | the data | `tools/`, `data/` and [VERI_KAYNAKLARI.md](VERI_KAYNAKLARI.md) |
 
 Most functions are plain declarations, so `grep -n "function name(" js/*.js`

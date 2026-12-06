@@ -935,7 +935,7 @@ for (const f of ["./", "index.html", "js/app.js", "css/style.css", "data/mushaf.
   check(`PRECACHE_URLS'teki her dosya diskte var (biri bile 404 verirse cache.addAll tümüyle reddedilir, install başarısız olur)${dangling.length ? ` -- YOK: ${dangling.join(", ")}` : ""}`, dangling.length === 0);
 }
 check("PRECACHE_URLS ikincil/büyük verileri İÇERMİYOR (word-meal/konular/sure-bilgisi/tefsir/ses-zamanlama/sure-başlıkları -- bunlar İLK KULLANILDIĞINDA önbelleğe giriyor)", (() => {
-  const secondary = ["data/word-meal.json", "data/topics-tr.json", "data/surah-info-tr.json", "data/tafsir-saadi.json", "data/recitation-husary-mujawwad.json", "data/surah-headers/1.json"];
+  const secondary = ["data/word-meal.json", "data/word-meal-en.json", "data/topics-tr.json", "data/surah-info-tr.json", "data/tafsir-saadi.json", "data/recitation-husary-mujawwad.json", "data/surah-headers/1.json"];
   return secondary.every((f) => !PRECACHE_URLS.includes(f));
 })());
 
