@@ -29,7 +29,8 @@ tests or send a change, see [CONTRIBUTING.md](CONTRIBUTING.md).
   no server of our own.
 - **The interface is Turkish, with an English one in progress.** Turkish texts
   stay where they are written; English texts come from a table, so far for the
-  page shell and the word-by-word translation (see "Interface language").
+  page shell, the word-by-word translation and the topic index (see "Interface
+  language").
 
 ## Repository map
 
@@ -209,9 +210,9 @@ order.
   `createLangData({ tr: "...", en: "..." })` gives `load`, `get` and `isReady`,
   which use the interface language when none is passed, keep one cache entry
   per file and fall back to the Turkish file for a language without its own.
-  So far only the word-by-word translation has an English file; the
-  translation, the tafsir, the topic index and the surah information are
-  Turkish only.
+  So far the word-by-word translation and the topic index have an English
+  file; the translation, the tafsir and the surah information are Turkish
+  only.
 - To add a language, copy `js/strings-en.js`, translate the values and
   register the table in `js/i18n.js`.
 
@@ -257,7 +258,8 @@ is needed by the module named.
 | `data/word-meal.json` | The word-by-word translation, Turkish | `js/wordmeal.js` | QUL resource, fixed by `tools/patch_word_meal.py` |
 | `data/word-meal-en.json` | The word-by-word translation, English | `js/wordmeal.js` | QUL resource, cleaned by `tools/build_word_meal_en.py` |
 | `data/tafsir-saadi.json` | The tafsir of as-Sa'di | `js/tafsir.js` | QUL resource |
-| `data/topics-tr.json` | The topic index | `js/topics.js` | QUL resource, translated in this project |
+| `data/topics-tr.json` | The topic index, Turkish | `js/topics.js` | QUL resource, translated in this project |
+| `data/topics-en.json` | The topic index, English | `js/topics.js` | QUL resource, cleaned by `tools/build_topics_en.py` |
 | `data/surah-info-tr.json` | The surah information texts | `js/surahinfo.js` | QUL resource, translated in this project |
 | `data/recitation-husary-mujawwad.json`, `data/recitation-abdulsamad-mujawwad.json` | Word timings for the highlighting, one file per reciter | `js/playback.js` | `tools/build_recitation.py` |
 | `data/surah-headers/` | One SVG path file per surah header | `js/page.js` | `tools/build_data.py` |
@@ -339,7 +341,8 @@ kinds:
 - **Whole-data scans:** `test/full_corpus_test.mjs` renders all 604 pages in
   Node and checks the layout, and several other tests walk through every entry
   of a data file, for example `test/word_meal_en_test.mjs` (the English
-  word-by-word translation).
+  word-by-word translation) and `test/topics_en_test.mjs` (the English topic
+  index).
 - **Structure:** `test/modul_siniri_test.mjs` enforces the dependency rules
   above.
 - **Documentation:** `test/readme_test.mjs`, `test/belge_baglantilari_test.mjs`,

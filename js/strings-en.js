@@ -71,6 +71,7 @@ export const STRINGS_EN = {
   // Shared
   "common.close": "Close",
   "common.back": "Go back",
+  "common.gotoverse": "Go to Verse in the Mushaf",
 
   // Picker windows
   "pick.surah": "Select Surah",
@@ -121,4 +122,18 @@ export const STRINGS_EN = {
   // Verse panel: word by word
   "wordmeal.label": "Word by Word",
   "wordmeal.empty": "No word-by-word translation was found for this verse.",
+
+  // Topic Index: verse panel row and topic window
+  "topics.label": "Topics",
+  "topics.title": "Topic",
+  "topics.missing": "Topic not found.",
+  "topics.ontology": "Ontology",
+  "topics.thematic": "Thematic",
+  "topics.general": "General",
+  "topics.description": "Description",
+  "topics.parent": "Parent Topic",
+  "topics.related": "Related Topics",
+  "topics.children": "Child Topics",
+  "topics.verses": "Verses",
+  "topics.noverses": "No verses are linked to this topic.",
 };

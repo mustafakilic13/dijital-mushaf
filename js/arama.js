@@ -54,6 +54,7 @@ import {
   removeRecentQuery,
 } from "./search.js";
 import { escapeHtml } from "./html.js";
+import { getLang } from "./i18n.js";
 import { buildWordMealCards } from "./wordmeal.js";
 import { markTafsirLanguages, tafsirCreditHTML } from "./tafsir.js";
 
@@ -70,6 +71,14 @@ export const WORD_CARDS_SHOWN = 3; // kelime meali satırında gösterilen eşle
 // Gerçekten Konu Fihristi'nde adıyla bulunan konular (ör. "Şükür"/"Tevekkül"
 // bu adla yok) -- tıklayınca doğrudan konu modalı açılır.
 export const POPULAR_TOPICS = ["Sabır", "Namaz", "Dua", "Tevbe", "Zekât", "Cennet"];
+// Aynı altı konu (aynı topic_id'ler), data/topics-en.json'daki adlarıyla: İngilizce arayüzde konu verisi de
+// İngilizce olduğundan Türkçe ad bulunamazdı (test/topics_en_test.mjs ve arama_ui_test.mjs sınıyor).
+export const POPULAR_TOPICS_EN = ["Patience", "Prayer", "Dua", "Repentance", "Zakat", "Paradise"];
+
+// Arayüz dilinin popüler konu adları (dili olmayanlar Türkçe).
+export function popularTopics(lang = getLang()) {
+  return lang === "en" ? POPULAR_TOPICS_EN : POPULAR_TOPICS;
+}
 
 const ICON = {
   clock: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -209,7 +218,7 @@ export function setupArama(deps) {
       }
     }
     html += sectionHead("Popüler konular");
-    html += `<div class="topic-chip-row arama-chips">${POPULAR_TOPICS.map(
+    html += `<div class="topic-chip-row arama-chips">${popularTopics().map(
       (t) => `<button type="button" class="topic-chip" data-act="chip" data-q="${esc(t)}">${esc(t)}</button>`
     ).join("")}</div>`;
     html += `<p class="arama-hint">Doğrudan gitmek için “2:255”, “Bakara 255”, “cüz 30” veya “sayfa 50” yazın.</p>`;

@@ -35,6 +35,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { JSDOM } from "jsdom";
 import axeCore from "axe-core";
+import { t } from "../js/i18n.js";
 import { createModalFocus, tabbablesIn } from "../js/modal-odak.js";
 import { appSource, appImportedNames } from "./uygulama_kaynagi.mjs";
 import {
@@ -42,7 +43,8 @@ import {
   getTopicsIndex,
   parseAyahsField,
   parseRelatedTopicsField,
-  topicCategoryLabels,
+  topicCategoryKeys,
+  topicCategoryLabel,
   markArabicSpans,
   markTopicLinks,
 } from "../js/topics.js";
@@ -83,7 +85,7 @@ const bareCountOf = (t) => ((t.description || "").match(/<topic>/g) || []).lengt
 check('uygulama modülleri: markTopicLinks "./topics.js"ten import ediliyor', appImportedNames("./topics.js").includes("markTopicLinks"));
 check(
   "topics-modal.js: konu açıklaması markTopicLinks'ten geçiyor (markArabicSpans ile birlikte, tek bir .topic-description içinde)",
-  /<div class="topic-description">\$\{markTopicLinks\(markArabicSpans\(t\.description\)\)\}<\/div>/.test(appSource)
+  /<div class="topic-description">\$\{markTopicLinks\(markArabicSpans\(topic\.description\)\)\}<\/div>/.test(appSource)
 );
 const TOPICS_BLOCK = /\/\/ <topics-modal>([\s\S]*?)\/\/ <\/topics-modal>/.exec(appSource);
 check("topics-modal.js: <topics-modal> ... </topics-modal> bloğu bulundu", !!TOPICS_BLOCK);
@@ -124,14 +126,14 @@ if (TOPICS_BLOCK && MODAL_START > 0 && MODAL_END > MODAL_START && ESCAPE_SRC) {
     const api = new Function(
       "els", "state", "document", "createModalFocus", "requestAnimationFrame", "setTimeout",
       "closeAllAyahGrids", "closeSurahInfoDetail", "switchJuzTab", "switchEzberTab", "closeEzberPicker",
-      "parseAyahsField", "parseRelatedTopicsField", "topicCategoryLabels", "markArabicSpans", "markTopicLinks", "getTopicsIndex",
+      "parseAyahsField", "parseRelatedTopicsField", "topicCategoryKeys", "topicCategoryLabel", "markArabicSpans", "markTopicLinks", "getTopicsIndex", "t",
       "getCachedMealData", "ayahArabicText", "renderMealHTML", "getMealText", "goToAyah",
       `${ESCAPE_SRC[0]}\n${appSource.slice(MODAL_START, MODAL_END)}\n${TOPICS_BLOCK[1]}\n` +
         "return { openModal, closeModal, closeAllModals, modalFocus, openTopicsModal, pushTopicsModalTopic, popTopicsModalTopic, setupTopicsModal };"
     )(
       els, state, D, createModalFocus, () => {}, () => {},
       () => {}, () => {}, () => {}, () => {}, () => {},
-      light ? () => [] : parseAyahsField, parseRelatedTopicsField, topicCategoryLabels, markArabicSpans, markTopicLinks, getTopicsIndex,
+      light ? () => [] : parseAyahsField, parseRelatedTopicsField, topicCategoryKeys, topicCategoryLabel, markArabicSpans, markTopicLinks, getTopicsIndex, t,
       () => null, () => "", () => "", () => null, (s, a) => gotoCalls.push(`${s}:${a}`)
     );
     api.setupTopicsModal();

@@ -231,7 +231,21 @@ function expectedCards(a) {
   check("VERI_KAYNAKLARI.md: bölüm 4, karşılığı olmayan üç konumu anıyor (KNOWN_UNGLOSSED ile belge ayrışmasın)", KNOWN_UNGLOSSED.every((key) => body.includes(key)), KNOWN_UNGLOSSED.filter((key) => !body.includes(key)).join(","));
 
   const sec1 = /^## 1\. QUL ne söylüyor\s*$([\s\S]*?)(?=^## \d+\. )/m.exec(sources);
-  check("VERI_KAYNAKLARI.md: bölüm 1, translation/92'nin lisans sayfasını istisna olarak kaydediyor (\"biri dışında hepsi aynı cümleyi veriyor\" + QUL'un kendi cümlesi)", !!sec1 && sec1[1].includes("translation/92") && flat(sec1[1]).includes(QUL_SENTENCE) && flat(sec1[1]).includes("biri dışında hepsi aynı cümleyi veriyor"));
+  // QUL lisans sayfalarının cümlesini değiştirdi: 2026-11-14'te dokuz sayfa "We don't have copyright information ...", 2026-12-06'da on sayfanın
+  // (translation/92 dahil) hepsi "We have not confirmed the licence ...". Belge iki okumayı da tarihiyle yazar ve translation/92'yi artık
+  // istisna saymaz; ikisinden biri sessizce silinirse ya da eski "biri dışında hepsi" iddiası geri gelirse test kırılır.
+  check(
+    "VERI_KAYNAKLARI.md: bölüm 1, QUL'un lisans cümlesinin iki tarihli okumasını (2026-11-14: \"We don't have copyright information ...\", 2026-12-06: \"We have not confirmed the licence ...\") ve translation/92'nin on sayfa arasında olduğunu yazıyor; istisna iddiası yok",
+    !!sec1 &&
+      sec1[1].includes("translation/92") &&
+      flat(sec1[1]).includes(QUL_SENTENCE) &&
+      flat(sec1[1]).includes("We don't have copyright information for this resource.") &&
+      sec1[1].includes("2026-11-14") &&
+      sec1[1].includes("2026-12-06") &&
+      flat(sec1[1]).includes("on sayfa") &&
+      !flat(sec1[1]).includes("biri dışında")
+  );
+  check("VERI_KAYNAKLARI.md: bölüm 4, translation/92'nin lisans cümlesini 'öteki kaynaklardan farklı' diye anmıyor (artık hepsi aynı cümleyi veriyor)", !flat(body).includes("öteki kaynaklardan farklı"));
 
   const row = /^\| `data\/word-meal-en\.json` \|([^|\n]*)\|([^|\n]*)\|([^|\n]*)\|\s*$/m.exec(sources);
   check("VERI_KAYNAKLARI.md: özet tabloda data/word-meal-en.json satırı var (4 hücre)", !!row);

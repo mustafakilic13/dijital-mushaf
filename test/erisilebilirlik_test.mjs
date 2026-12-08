@@ -579,8 +579,8 @@ const ARABIC_LETTER_RE = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]
   }
 
   // (d) Veriden gelen / yardımcıyla üretilen parçalar. markArabicSpans'in kendi birim testi ve veri taraması
-  // test/topics_test.mjs'te; burada yalnızca topics-modal.js'e BAĞLI olduğuna (ham ${t.description} enjeksiyonu kalmadığına) bakılıyor.
-  check("uygulama modülleri: konu açıklaması markArabicSpans() ile basılıyor, ham ${t.description} enjeksiyonu kalmadı", /markArabicSpans\(t\.description\)/.test(appSource) && !/\$\{t\.description\}/.test(appSource));
+  // test/topics_test.mjs'te; burada yalnızca topics-modal.js'e BAĞLI olduğuna (ham ${topic.description} enjeksiyonu kalmadığına) bakılıyor.
+  check("uygulama modülleri: konu açıklaması markArabicSpans() ile basılıyor, ham ${topic.description} enjeksiyonu kalmadı", /markArabicSpans\(topic\.description\)/.test(appSource) && !/\$\{topic\.description\}/.test(appSource));
   const cardsHTML = renderWordMealCardsHTML([{ arabic: "كِتَٰبٌ", translation: "kitap" }]);
   check('renderWordMealCardsHTML: Arapça kelime lang="ar" taşıyor, Türkçe karşılığı (.wbw-tr) taşımıyor', /<span class="wbw-ar" lang="ar">كِتَٰبٌ<\/span>/.test(cardsHTML) && /<span class="wbw-tr">kitap<\/span>/.test(cardsHTML));
 }

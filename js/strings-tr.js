@@ -73,6 +73,7 @@ export const STRINGS_TR = {
   // Ortak
   "common.close": "Kapat",
   "common.back": "Geri dön",
+  "common.gotoverse": "Mushaf'ta Ayete Git",
 
   // Seçim pencereleri
   "pick.surah": "Sure Seç",
@@ -123,4 +124,18 @@ export const STRINGS_TR = {
   // Ayet paneli: kelime meali
   "wordmeal.label": "Kelime Meali",
   "wordmeal.empty": "Bu ayet için kelime meali bulunamadı.",
+
+  // Konu Fihristi: ayet paneli satırı ve konu penceresi
+  "topics.label": "Konular",
+  "topics.title": "Konu",
+  "topics.missing": "Konu bulunamadı.",
+  "topics.ontology": "Ontoloji",
+  "topics.thematic": "Tematik",
+  "topics.general": "Genel",
+  "topics.description": "Açıklama",
+  "topics.parent": "Ana Konu",
+  "topics.related": "İlişkili Konular",
+  "topics.children": "Alt Konular",
+  "topics.verses": "Ayetler",
+  "topics.noverses": "Bu konuya bağlı ayet bulunamadı.",
 };

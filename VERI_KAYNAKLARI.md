@@ -1,6 +1,7 @@
 # Veri, ses ve yazı tipi kaynakları
 
-Son denetim: 2026-11-14 (bölüm 4'teki İngilizce kelime meali: Aralık 2026). Bu belge bir hukuki görüş DEĞİLDİR; projenin
+Son denetim: 2026-11-14 (bölüm 1'deki QUL lisans sayfalarının metni, bölüm 4'teki İngilizce kelime meali ve bölüm 6'daki
+İngilizce konular: 2026-12-06). Bu belge bir hukuki görüş DEĞİLDİR; projenin
 kullandığı verilerin nereden geldiğini ve kullanım koşullarının ne kadarının
 doğrulanabildiğini kaydeder. Kod ve yazı tipi lisansları için
 `THIRD_PARTY_NOTICES.md`'ye, projenin kendi lisansı için `LICENSE`'a bakın.
@@ -37,6 +38,7 @@ kaynak metinlerin hakları, o metinlerin sahiplerindedir.
 | `data/word-meal-en.json` | İngilizce kelime kelime meal | QUL translation id 92 "English Word by Word Translation" (yazar, yayıncı ve kaynak belirtilmemiş); `tools/build_word_meal_en.py` ile temizlendi | Kısmen doğrulandı (QUL'un lisans sayfası okundu: "lisans henüz doğrulanmadı, yayıncının koşullarına bakın"; metin Quranic Arabic Corpus'un kelime çevirisiyle karşılaştırılan üç yerde (Fâtiha, 2:255, 10:2) neredeyse aynı, bu yüzden Corpus'un GPL v3 + atıf şartı bu veri için de geçerli sayıldı; asıl kaynak ve izin doğrulanamadı, bkz. bölüm 4) |
 | `data/tafsir-saadi.json` | Türkçe Sa'dî tefsiri | QUL tafsir id 484 "Tafsir As-Saadi - Turkish"; çevirinin asıl kaynağı QuranEnc.com (proje sahibi bildirdi) | Kısmen doğrulandı (QuranEnc.com şartları okundu: yeniden yayım şartlı serbest; atıf ve sürüm numarası uygulamada gösteriliyor; QUL kopyasının QuranEnc metniyle ve gösterilen sürümle aynılığı ile çevirmen adı doğrulanamadı, bkz. bölüm 5) |
 | `data/topics-tr.json` | 2512 konu (ontoloji, tematik, genel) | QUL ayah-topics id 45; Türkçesi bu projede üretildi | Kısmen doğrulandı (ontoloji: GPL v3 + atıf şartı); tematik ve genel: Doğrulanamadı |
+| `data/topics-en.json` | aynı 2512 konu, İngilizce | QUL ayah-topics id 45'in İngilizce özgün metni (çeviri değil); `tools/build_topics_en.py` yalnızca ad boşluklarını temizledi | Kısmen doğrulandı (ontoloji: GPL v3 + atıf şartı; QUL'un lisans sayfası okundu: "lisans henüz doğrulanmadı"); tematik ve genel: Doğrulanamadı (tematik adlar Clear Quran'ın sözcükleri olabilir) |
 | `data/surah-info-tr.json` | 114 sure bilgisi | QUL surah-info id 3 (İngilizce); Türkçesi bu projede üretildi | Doğrulanamadı |
 | `data/recitation-abdulsamad-mujawwad.json`, `data/recitation-husary-mujawwad.json` | ayet ses adresleri ve kelime zamanlamaları | QUL "Recitations and segments data" exportları | Doğrulanamadı |
 | `data/surah-headers/` (114 dosya) | sure başlığı kutularının SVG yolları | `QCF_SurahHeader_COLOR` yazı tipinden bu projede üretildi | Doğrulanamadı |
@@ -60,16 +62,24 @@ indirildi. QUL bir dağıtım yeridir; kaynakların sahibi değildir:
   kısıtlaması ya da atıf şartı olabilir" eklenir. Kaynakların herkese açık bir
   GitHub deposunda yayımlanması, ses dosyalarının barındırılması ya da CDN'in
   kullanımı soruları yanıtlanmamış, GitHub issue'ya yönlendirilmiştir.
-- Kaynak sayfaları: bu projenin kullandığı QUL kaynaklarının lisans sayfalarının
-  (`/resources/<tür>/<id>/licence`) biri dışında hepsi aynı cümleyi veriyor:
-  "We don't have copyright information for this resource." Okunan sayfalar:
-  translation/233 (Elmalılı), translation/99 (kelime meali), tafsir/484 (Sa'dî,
-  Türkçe), ayah-topics/45 (konular), quran-script/48 (Arapça metin), font/247
-  (DigitalKhatt V2), font/237 (V4 Surah Name Color), recitation/114
-  (Abdülbâsıt), surah-info/3 (sure bilgisi, İngilizce). İstisna translation/92
-  (İngilizce kelime meali): "We have not confirmed the licence of this resource
-  yet. Check the terms with its publisher before you use it in a product."
-  (bkz. bölüm 4).
+- Kaynak sayfaları: bu projenin kullandığı QUL kaynaklarının lisans sayfaları
+  (`/resources/<tür>/<id>/licence`) iki tarihte okundu ve QUL aradaki sürede
+  sayfaların cümlesini değiştirmiş:
+  - 2026-11-14, dokuz sayfa: hepsi aynı cümleyi veriyordu: "We don't have
+    copyright information for this resource." Okunan sayfalar: translation/233
+    (Elmalılı), translation/99 (kelime meali), tafsir/484 (Sa'dî, Türkçe),
+    ayah-topics/45 (konular), quran-script/48 (Arapça metin), font/247
+    (DigitalKhatt V2), font/237 (V4 Surah Name Color), recitation/114
+    (Abdülbâsıt), surah-info/3 (sure bilgisi, İngilizce).
+  - 2026-12-06, on sayfa (bu dokuzu ve translation/92, İngilizce kelime
+    meali): hepsi aynı yeni cümleyi veriyor: "We have not confirmed the licence
+    of this resource yet. Check the terms with its publisher before you use it
+    in a product." Lisans alanı "Not yet confirmed".
+  İki okumada da QUL bir kaynak için lisans ya da telif bilgisi vermiyor;
+  değişen yalnızca cümle ("telif bilgimiz yok" yerine "lisansı henüz
+  doğrulamadık, yayıncının koşullarına bakın"). Bu belgenin öteki bölümlerinde
+  alıntılanan "We don't have copyright information for this resource."
+  2026-11-14 okumasıdır.
 
 Dolayısıyla "QUL'dan indirildi" bir lisans değildir; her kaynağın gerçek hak
 sahibi ve koşulları ayrıca belirlenmelidir. Aşağıdaki bölümler bunun
@@ -120,12 +130,13 @@ denetimde ne kadar yapılabildiğini kaydeder.
 
 - QUL translation id 92, "English Word by Word Translation"
   (https://qul.tarteel.ai/resources/translation/92; sayfadaki güncelleme tarihi
-  4 Aralık 2025; sayfa Aralık 2026'da okundu). Sayfa yazar, yayıncı ya da
-  kaynak vermiyor. Lisans sayfası öteki kaynaklardan farklı bir şey söylüyor:
-  "We have not confirmed the licence of this resource yet. Check the terms with
-  its publisher before you use it in a product." Yani QUL kaynağın lisansını
-  kendisinin doğrulamadığını ve kullanmadan önce yayıncının koşullarına
-  bakılmasını söylüyor; yayıncı belirtilmemiş.
+  4 Aralık 2025; sayfa Aralık 2026'da okundu, son olarak 2026-12-06'da). Sayfa
+  yazar, yayıncı ya da kaynak vermiyor. Lisans sayfası: "We have not confirmed
+  the licence of this resource yet. Check the terms with its publisher before
+  you use it in a product." (QUL bu cümleyi artık bütün kaynakları için
+  veriyor, bölüm 1.) Yani QUL kaynağın lisansını kendisinin doğrulamadığını ve
+  kullanmadan önce yayıncının koşullarına bakılmasını söylüyor; yayıncı
+  belirtilmemiş.
 - Olası asıl kaynak: Quranic Arabic Corpus (bölüm 6). Metin, Corpus'un kelime
   kelime İngilizce çevirisiyle büyük ölçüde örtüşüyor: Fâtiha'nın tamamı (29
   kelime), 2:255 (50 kelime) ve 10:2 (26 kelime), corpus.quran.com'un "word by
@@ -217,10 +228,14 @@ denetimde ne kadar yapılabildiğini kaydeder.
 ## 6. Konu Fihristi
 
 `data/topics-tr.json` (2512 konu), QUL ayah-topics id 45 kaynağının Türkçe
-çevirisidir. QUL sayfası konuları üç gruba ayırır ve kaynaklarını şöyle yazar:
-"Ontology topics are sourced from Quran corpus project." "Thematic topics are
-sourced from Clear Quran translation." Genel konuların kaynağı belirtilmemiş.
-Lisans sayfası: "We don't have copyright information for this resource."
+çevirisidir; `data/topics-en.json` aynı kaynağın İngilizce özgün metnidir
+(aşağıda "İngilizce dosya"). QUL sayfası konuları üç gruba ayırır ve
+kaynaklarını şöyle yazar: "Ontology topics are sourced from Quran corpus
+project." "Thematic topics are sourced from Clear Quran translation." Genel
+konuların kaynağı belirtilmemiş. Lisans sayfası (2026-12-06): "We have not
+confirmed the licence of this resource yet. Check the terms with its publisher
+before you use it in a product." (bölüm 1; 2026-11-14'te sayfa "We don't have
+copyright information for this resource." diyordu).
 
 | Grup | Konu sayısı | Kaynak (QUL'a göre) | Durum |
 |---|---|---|---|
@@ -250,6 +265,59 @@ Lisans sayfası: "We don't have copyright information for this resource."
   üretildi (İngilizce kaynak metinlerin çevirisi). Çeviri emeği projeye aittir;
   çevrilen metinlerin hakları ayrıdır. İngilizce açıklamaların yazarı
   belirtilmemiş.
+
+**İngilizce dosya (`data/topics-en.json`)**
+
+- Kaynak: QUL ayah-topics id 45, "Topics"
+  (https://qul.tarteel.ai/resources/ayah-topics/45; "Ayah topics, ayah by
+  ayah. SQLite files."; güncelleme tarihi 26 Mayıs 2025; SQLite, 142,1 KB;
+  MD5 `ca782ce127b5e3d35d8096a67fd7fdc4`; indirmek için ücretsiz hesap
+  gerekir; sayfa 2026-12-06'da okundu). Lisans alanı: "Not yet confirmed".
+  Dosya, `data/topics-tr.json`'un çevrildiği kaynağın kendisidir: aynı 2512
+  konu; kimlikler, ana konular, bayraklar, ayetler, ilişkili konular ve Arapça
+  adlar iki dosyada aynıdır (`test/topics_en_test.mjs` denetliyor); yalnızca ad
+  ve açıklama metinleri (ve arayüzün kullanmadığı `wiki_link`) farklıdır.
+- QUL sayfasının belgelediği alanlar (topic_id, topic_name, arabic_name,
+  verse_key, is_ontology, is_thematic, parent_topic_id, description) indirilen
+  veritabanının gerçek sütunlarıyla (topic_id, name, arabic_name, parent_id,
+  thematic_parent_id, ontology_parent_id, description, wiki_link, thematic,
+  ontology, ayahs, related_topics; tek tablo `topics`) uyuşmuyor; uygulama ve
+  üretici betik gerçek sütunları kullanıyor.
+- Üretim: `tools/build_topics_en.py` `topics.db`'yi okur ve Türkçe dosyayla
+  aynı biçimde yazar. Metne dokunmaz; tek değişiklik `name` alanındaki
+  boşluklardır: 68 adda QUL düzenleyicisinin bıraktığı satır sonları ve
+  sekmeler, iki adda ("Joseph ", "Anti-terrorism law ") sondaki boşluk
+  temizlenir (70 ad; her boşluk dizisi tek boşluk olur). Başka her alan,
+  `wiki_link` dahil (2238 boş, 274 şemasız bağlantı), QUL'un değeridir. Betik
+  çıktıyı denetler: başvurular çözülüyor, ayetler geçerli, ana konu zincirleri
+  döngüsüz, açıklamalarda yalnızca dört güvenli etiket var (ayrıntı betiğin
+  başında).
+- Dosya özetleri (değişirse bu bölümün gözden geçirilmesi için burada sabitlenir
+  ve `test/topics_en_test.mjs` ile denetlenir): `topics.db.zip`'in SHA-256'sı
+  `836ad98b66736b576c2316e2c0a7a11b7a2f48f6b07ff0cdcf3fb15d574d2e11`;
+  `topics.db`'nin SHA-256'sı
+  `1190772e8735965a8035b3f886c2f44cab04a204352f16edce59b7a5acf760ad`;
+  `data/topics-en.json`'ın SHA-256'sı `c039d9272874bd8f9a8bdc4a2a5398f4c5a9d13a4a14d878478ae4d4985e1f26`.
+- Haklar: Bu dosya bir çeviri değil, QUL'un metninin kendisidir ve
+  değiştirilmeden dağıtılıyor. Ontoloji konuları Corpus'a dayandığı için
+  Corpus'un koşulları (GNU GPL v3, atıf) geçerli sayıldı. Tematik konuların
+  kaynağı QUL'a göre Clear Quran çevirisidir: İngilizce tematik adlar ve
+  açıklamalar Clear Quran'ın kendi sözcükleri olabilir ve yeniden kullanıma
+  izin veren bir lisans bulunamadı (açık iş 3 ve 12). Genel konuların kaynağı
+  belirtilmemiş. Türkçe çeviri bu projenin emeğidir (yukarıdaki not).
+- Sınırlar: İngilizce metin bir insan tarafından gözden geçirilmedi ve QUL'un
+  kendi yazım hatalarını taşıyor; hiçbiri bilerek düzeltilmedi (düzeltme
+  gerekirse betiğe açık bir düzeltme tablosu eklenmeli). Örnekler: "Issac"
+  (2307), "Muhammd" (2350), boşluksuz parantezler ("Prophets(25 mentioned by
+  name)", 2284) ve 2314: ad "Job the Baptist (ﷺ)" ("Job" ile "the Baptist"
+  sekmeyle ayrılmış), oysa konu Eyyub'dur (Türkçe dosyada "Eyyub
+  (aleyhisselam)"). 19 adda ﷺ işareti (U+FDFA) var; 2379'un adı ("Ⱬul-Qarnain")
+  Latin Genişletilmiş-C harfi U+2C6B ile başlıyor (QUL'un yazımı); ikisinin de
+  görünümü cihazın yazı tipine bağlı. Üç ad iki konuda yinelenir (Joseph: 826 ve 2264; punishment
+  for: 752 ve 910; righteous will be rewarded: 495 ve 1141); ayet paneli ve
+  arama bunları ada göre tekilleştirir. Durum: Kısmen doğrulandı (QUL'un lisans
+  sayfası ve Corpus'un koşulları okundu); tematik ve genel konuların asıl
+  kaynağı ve izni doğrulanamadı.
 
 ## 7. Sure Bilgisi
 
@@ -370,6 +438,13 @@ Lisans sayfası: "We don't have copyright information for this resource."
     göstermek (Konu Fihristi ile birlikte, madde 9); izin yoksa ya da
     belirlenemezse İngilizce kelime mealini değiştirmek ya da kaldırmak;
     karşılıkların doğruluğunu örnekleyerek bir insanın denetlemesi.
+12. `data/topics-en.json`: tematik konuların (Clear Quran) ve genel konuların
+    İngilizce metninin hak sahibini ve izin durumunu belirlemek (madde 3 ile
+    birlikte); ontoloji açıklamalarının Corpus'tan geldiğini doğrulamak; izin
+    yoksa ya da belirlenemezse İngilizce konu dosyasını değiştirmek ya da
+    kaldırmak; QUL'un yazım hatalarını (bölüm 6) bir insanın gözden geçirmesi
+    ve düzeltmelerin `tools/build_topics_en.py`'de açık bir düzeltme tablosu
+    olarak yazılması.
 
 ## 12. Hak sahibiyseniz
 

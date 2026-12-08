@@ -8,7 +8,7 @@
 import { announce } from "./announce.js";
 import { syncAyahNav } from "./ayah-nav.js";
 import { escapeHtml } from "./html.js";
-import { t } from "./i18n.js";
+import { getLang, t } from "./i18n.js";
 import { ayahBounds, ayahWordRange } from "./lookup.js";
 import { getCachedMealData, getMealText, isMealDataReady, loadMealData, renderMealHTML } from "./meal.js";
 import { layoutPageContainer, mountClosedPage } from "./page-layout.js";
@@ -131,7 +131,8 @@ function wordMealRefLabel(ayah) {
 
 // Konu Fihristi tags for one ayah, as the panel's very first section (see
 // ayahPanelBodyHTML) -- "" (no section at all) when the ayah has none, or
-// when data/topics-tr.json hasn't finished loading yet (openWordMeal
+// when the topics file of the interface language (data/topics-tr.json or
+// data/topics-en.json) hasn't finished loading yet (openWordMeal
 // re-renders the whole body once it has, same as it already does for
 // kelime meali/meal).
 //
@@ -152,18 +153,20 @@ function ayahTopicsRowHTML(surah, ayah) {
 
   const byName = new Map();
   for (const id of ids) {
-    const t = index.byId.get(id);
-    if (!t) continue;
-    const existing = byName.get(t.name);
-    if (!existing || t.topic_id < existing.topic_id) byName.set(t.name, t);
+    const topic = index.byId.get(id);
+    if (!topic) continue;
+    const existing = byName.get(topic.name);
+    if (!existing || topic.topic_id < existing.topic_id) byName.set(topic.name, topic);
   }
-  const tags = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name, "tr"));
+  // Sıralama arayüz dilinin kurallarıyla (Türkçede "ç", "ş" ... kendi yerinde).
+  const lang = getLang();
+  const tags = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name, lang));
   if (!tags.length) return "";
 
   const chipsHTML = tags.map(topicChipHTML).join("");
   return `
     <div class="wm-section">
-      <div class="wm-section-label">Konular</div>
+      <div class="wm-section-label">${escapeHtml(t("topics.label"))}</div>
       <div class="topic-chip-row">${chipsHTML}</div>
     </div>`;
 }

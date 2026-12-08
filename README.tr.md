@@ -275,11 +275,12 @@ DEĞİL; her biri kendi sahibinin koşullarına tabidir:
   tefsiri, Konu Fihristi, Sure Bilgisi, ses adresleri ve zamanlamaları, eûzü
   klipleri, sure başlığı yazı tipi. Kaynakları ve lisans durumları dosya dosya
   `VERI_KAYNAKLARI.md`'de. Bu verilerin çoğunun indirildiği QUL, kullandığımız
-  hiçbir kaynak için lisans bilgisi vermiyor ("We don't have copyright
-  information for this resource."; İngilizce kelime meali için lisansı henüz
-  doğrulamadığını söylüyor); bu yüzden kaynakların büyük bölümünün hak
-  sahibi ve izin durumu doğrulanamayan olarak kayıtlı. Bu bir hukuki görüş
-  değildir.
+  hiçbir kaynak için lisans bilgisi vermiyor (lisans sayfaları "We have not
+  confirmed the licence of this resource yet. Check the terms with its
+  publisher before you use it in a product." diyor; Kasım 2026'da, ilk
+  okuduğumuzda, "We don't have copyright information for this resource."
+  diyordu); bu yüzden kaynakların büyük bölümünün hak sahibi ve izin durumu
+  doğrulanamayan olarak kayıtlı. Bu bir hukuki görüş değildir.
 
 **Atıf.** Konu Fihristi'ndeki ontoloji konuları Quranic Arabic Corpus'a (Kais
 Dukes, Leeds Üniversitesi; GNU GPL v3) dayanıyor: https://corpus.quran.com
@@ -288,7 +289,10 @@ Dukes, Leeds Üniversitesi; GNU GPL v3) dayanıyor: https://corpus.quran.com
 karşılaştırdığımız üç yerde (Fâtiha, 2:255, 10:2) Corpus'un kelime çevirisiyle
 hemen hemen aynı; bu yüzden Corpus'a dayandığını varsayıyoruz; QUL bu kaynağın
 lisansını kendisinin henüz doğrulamadığını söylüyor (`VERI_KAYNAKLARI.md`,
-bölüm 4). Verilerin çoğu QUL'dan (https://qul.tarteel.ai), Arapça yazı tipi ve
+bölüm 4). İngilizce konu dosyası (`data/topics-en.json`) bizim çevirimiz değil,
+QUL'un kendi İngilizce metnidir; tematik adları ve açıklamaları Clear Quran
+çevirisinin sözcükleri olabilir ve yeniden kullanıma izin veren bir lisans
+bulamadık (`VERI_KAYNAKLARI.md`, bölüm 6). Verilerin çoğu QUL'dan (https://qul.tarteel.ai), Arapça yazı tipi ve
 dizgi tekniği DigitalKhatt'tan (https://github.com/DigitalKhatt/digitalkhatt-js)
 alındı. Sa'dî tefsirinin Türkçe çevirisinin kaynağı QuranEnc.com'dur
 (https://quranenc.com/tr/home); çeviriler yayıncıya ve kaynağa atıf, sürüm

@@ -309,11 +309,12 @@ each is subject to its owner's terms:
   addresses and timings, a'udhu clips, the surah header font. Their sources and
   license status, file by file, are in `VERI_KAYNAKLARI.md` (in Turkish). QUL,
   from which most of this data was downloaded, gives no license information
-  for any of the sources we use ("We don't have copyright information for this
-  resource."; for the English word-by-word translation, that it has not
-  confirmed the license yet); so the rights holder and permission status of
-  most of the sources could not be verified and are recorded as such. This is
-  not legal advice.
+  for any of the sources we use (its license pages say "We have not confirmed
+  the licence of this resource yet. Check the terms with its publisher before
+  you use it in a product."; when we first read them, in November 2026, they
+  said "We don't have copyright information for this resource."); so the
+  rights holder and permission status of most of the sources could not be
+  verified and are recorded as such. This is not legal advice.
 
 **Attribution.** The ontology topics in the Topic Index are based on the
 Quranic Arabic Corpus (Kais Dukes, University of Leeds; GNU GPL v3):
@@ -323,7 +324,10 @@ and this address linked). The English word-by-word translation
 Corpus's word-by-word translation in the three places we compared
 (Al-Fatiha, 2:255, 10:2), so we treat it as based on the Corpus; QUL itself
 says it has not confirmed that resource's license (`VERI_KAYNAKLARI.md`,
-section 4). Most of the data comes from QUL (https://qul.tarteel.ai), and the
+section 4). The English topic file (`data/topics-en.json`) is QUL's own English
+text, not our translation; its thematic names and descriptions may be wording
+of the Clear Quran translation, and we found no license that allows reusing it
+(`VERI_KAYNAKLARI.md`, section 6). Most of the data comes from QUL (https://qul.tarteel.ai), and the
 Arabic font and typesetting technique from DigitalKhatt
 (https://github.com/DigitalKhatt/digitalkhatt-js). The source of the Turkish
 translation of the Sa'dî tafsir is QuranEnc.com

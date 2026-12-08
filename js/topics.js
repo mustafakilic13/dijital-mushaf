@@ -1,21 +1,27 @@
 // topics.js
 //
 // "Konu Fihristi" (Kur'an Fihristi / Topics and Concepts in the Quran):
-// loader + pure data-shaping for data/topics-tr.json, same
-// fetch-once-and-cache shape as surahinfo.js's loadSurahInfoData (repeat
-// calls resolve instantly from the cache; only the first caller per
-// session actually pays for the fetch).
+// loader + pure data-shaping for the topic files, one per interface
+// language (see lang-data.js): data/topics-tr.json (Turkish) and
+// data/topics-en.json (English). The loader hands out the file of the
+// language the interface is in, same fetch-once-and-cache shape as
+// surahinfo.js's loadSurahInfoData (repeat calls resolve instantly from
+// the cache; only the first caller per session per language actually
+// pays for the fetch). Both files have the shape described next.
 //
 // Source: QUL (qul.tarteel.ai/resources/ayah-topics) -- 2512 topics,
-// ayah-by-ayah matched, translated to Turkish (İslami terimlere uygun --
-// terim sıklığı Saadi tefsiriyle karşılaştırılarak -- HTML etiketleri
-// korunarak). The ayah-topic mapping itself and every numeric/relational
-// field (parent_id, thematic_parent_id, ontology_parent_id,
-// related_topics, thematic, ontology) are untouched from QUL's own
-// export -- only display text (name, arabic_name, description) was
+// ayah-by-ayah matched. data/topics-en.json is QUL's own English export
+// (tools/build_topics_en.py); data/topics-tr.json is the same export
+// translated to Turkish (İslami terimlere uygun -- terim sıklığı Saadi
+// tefsiriyle karşılaştırılarak -- HTML etiketleri korunarak). The
+// ayah-topic mapping itself and every numeric/relational field
+// (parent_id, thematic_parent_id, ontology_parent_id, related_topics,
+// thematic, ontology) are untouched from QUL's own export in BOTH files,
+// so the two have the same ids, hierarchy and ayahs (test/topics_en_test.mjs
+// checks it) -- only display text (name, arabic_name, description) was
 // translated. See GELISTIRICI.md's "Konu Fihristi" section.
 //
-// data/topics-tr.json is a flat array of 2512 records:
+// Each file is a flat array of 2512 records:
 //   topic_id                 unique id, referenced by the fields below
 //   name, arabic_name        display text (arabic_name can be null)
 //   description               HTML, can be null -- may contain nested
@@ -26,8 +32,10 @@
 //                              no other tags, no event-handler
 //                              attributes, no dangling data-id refs --
 //                              safe to set as innerHTML unescaped, same
-//                              "trusted own-translated content" treatment
+//                              "trusted own-shipped content" treatment
 //                              the app modules already give surah-info/tafsir.
+//                              (tools/build_topics_en.py refuses an English
+//                              description that has anything else.)
 //   parent_id                 generic (non-thematic, non-ontology)
 //   thematic_parent_id        \ another record's topic_id, or null.
 //   ontology_parent_id        / NOT mutually exclusive with each other or
@@ -38,11 +46,14 @@
 //                              one "Ana Konu" at once; topics-modal.js shows every
 //                              non-null one instead of picking just one.
 //   thematic, ontology         0/1 flags, ALSO not mutually exclusive (17
-//                              records have both set) -- topicCategoryLabels
-//                              below turns these into the "Ontoloji" /
-//                              "Tematik" / "Genel" badges QUL itself shows
-//                              as a single Type column ("Genel" is simply
-//                              both flags 0, not a third flag of its own).
+//                              records have both set) -- topicCategoryKeys
+//                              below turns these into the "ontology" /
+//                              "thematic" / "general" categories (the
+//                              "Ontoloji" / "Tematik" / "Genel" badges, in
+//                              English "Ontology" / "Thematic" / "General")
+//                              QUL itself shows as a single Type column
+//                              ("general" is simply both flags 0, not a
+//                              third flag of its own).
 //   ayahs                      "4:43, 5:6" -- comma-separated "surah:ayah",
 //                              parsed by parseAyahsField. 182 of the 2512
 //                              topics have no ayahs at all ("").
@@ -56,7 +67,9 @@
 //                              on one of those through the exact same
 //                              "open this other topic" path as a related/
 //                              parent/child chip).
-//   wiki_link                  not currently surfaced in the UI.
+//   wiki_link                  not currently surfaced in the UI. (In the
+//                              English file it is QUL's own value: null,
+//                              or a link without its scheme.)
 //
 // Every parent_id/thematic_parent_id/ontology_parent_id/related_topics
 // reference, and every <topic data-id> reference inside a description,
@@ -64,39 +77,26 @@
 // parent -- verified once here (test/topics_test.mjs) against the live
 // data rather than defensively re-checked by every caller.
 
-const DATA_FILE = "data/topics-tr.json";
+import { t } from "./i18n.js";
+import { createLangData } from "./lang-data.js";
 
-let cache = null;
-let promise = null;
-let cachedIndex = null; // built lazily from `cache`, see getTopicsIndex
+const topics = createLangData({ tr: "data/topics-tr.json", en: "data/topics-en.json" });
+const indexes = new WeakMap(); // a loaded file's array -> its index, built on first use, see getTopicsIndex
 
-export function isTopicsDataReady() {
-  return cache !== null;
+// `lang` defaults to the interface language; none of the callers passes one.
+export function isTopicsDataReady(lang) {
+  return topics.isReady(lang);
 }
 
-export function getCachedTopicsData() {
-  return cache;
+// The parsed file of the language, or null while it has not finished loading.
+export function getCachedTopicsData(lang) {
+  return topics.get(lang);
 }
 
-export function loadTopicsData() {
-  if (cache) return Promise.resolve(cache);
-  if (!promise) {
-    promise = fetch(DATA_FILE)
-      .then((res) => {
-        if (!res.ok) throw new Error(`Failed to load ${DATA_FILE}: ${res.status}`);
-        return res.json();
-      })
-      .then((data) => {
-        cache = data;
-        promise = null;
-        return data;
-      })
-      .catch((err) => {
-        promise = null;
-        throw err;
-      });
-  }
-  return promise;
+// Fetches (once per language) and caches the language's file for the rest of
+// the session; a failed fetch is not remembered.
+export function loadTopicsData(lang) {
+  return topics.load(lang);
 }
 
 // "4:43, 5:6" -> [{surah:4, ayah:43}, {surah:5, ayah:6}]. Malformed pieces
@@ -127,14 +127,32 @@ export function parseRelatedTopicsField(str) {
     .filter((n) => n !== null);
 }
 
+// record -> ["ontology", "thematic"] (both, when both flags are set),
+// ["ontology"], ["thematic"], or ["general"] (both flags 0). The keys do not
+// depend on the interface language (topics-modal.js builds its badge class
+// names from them); topicCategoryLabel gives the text.
+export function topicCategoryKeys(record) {
+  const keys = [];
+  if (record.ontology) keys.push("ontology");
+  if (record.thematic) keys.push("thematic");
+  if (!keys.length) keys.push("general");
+  return keys;
+}
+
+// "ontology" | "thematic" | "general" -> its text in the interface language
+// ("Ontoloji" / "Tematik" / "Genel", "Ontology" / "Thematic" / "General").
+// Literal t() calls, so test/i18n_test.mjs can see which keys are in use.
+export function topicCategoryLabel(key) {
+  if (key === "ontology") return t("topics.ontology");
+  if (key === "thematic") return t("topics.thematic");
+  return t("topics.general");
+}
+
 // record -> ["Ontoloji", "Tematik"] (both, when both flags are set),
-// ["Ontoloji"], ["Tematik"], or ["Genel"] (both flags 0).
+// ["Ontoloji"], ["Tematik"], or ["Genel"] (both flags 0) -- in English
+// "Ontology", "Thematic", "General".
 export function topicCategoryLabels(record) {
-  const labels = [];
-  if (record.ontology) labels.push("Ontoloji");
-  if (record.thematic) labels.push("Tematik");
-  if (!labels.length) labels.push("Genel");
-  return labels;
+  return topicCategoryKeys(record).map(topicCategoryLabel);
 }
 
 // Açıklamalardaki satır içi Arapça parçalar (<span class="ar">…</span>, 246 adet)
@@ -195,12 +213,17 @@ export function buildTopicsIndex(data) {
   return { byId, byAyah, childrenOf };
 }
 
-// The indexed form of whatever's currently cached, built once on first
-// use and reused after that (2512 records / ~31k ayah refs -- cheap
-// either way, but no reason to redo it on every ayah panel open). Returns
-// null if loadTopicsData() hasn't resolved yet.
-export function getTopicsIndex() {
-  if (!cache) return null;
-  if (!cachedIndex) cachedIndex = buildTopicsIndex(cache);
-  return cachedIndex;
+// The indexed form of whatever's currently cached for the language, built
+// once per file on first use and reused after that (2512 records / ~31k ayah
+// refs -- cheap either way, but no reason to redo it on every ayah panel
+// open). Returns null if loadTopicsData() hasn't resolved yet.
+export function getTopicsIndex(lang) {
+  const data = topics.get(lang);
+  if (!data) return null;
+  let index = indexes.get(data);
+  if (!index) {
+    index = buildTopicsIndex(data);
+    indexes.set(data, index);
+  }
+  return index;
 }

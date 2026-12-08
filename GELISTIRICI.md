@@ -209,10 +209,10 @@ TalkBack) denenmedi; bu doğrulama araçları depoda yok -- depoda kalan koruma 
 
 Uygulama Türkçe doğdu; dışarıdan gelecek katkıcılar ve test edenler de kullanabilsin diye ikinci bir arayüz dili (İngilizce) ekleniyor. Bu
 bölüm altyapıyı anlatır: `index.html`'deki sabit metinler -- başlıklar, düğme adları, `aria-label`'lar, yer tutucular, belge başlığı -- ve dile
-göre ayrı veri dosyalarının yüklenmesi (`js/lang-data.js`; ilk kullanıcısı kelime meali). Öteki veriler (meal, konular, Sure Bilgisi, tefsir) ve
+göre ayrı veri dosyalarının yüklenmesi (`js/lang-data.js`; kullanıcıları kelime meali ve Konu Fihristi). Öteki veriler (meal, Sure Bilgisi, tefsir) ve
 modüllerin çalışma anında yazdığı metinler sonraki yamaların işi (sınır "Şu an ne var, ne yok"ta, iş listesi "Yapılacaklar"da). Kısa İngilizce özeti
 [ARCHITECTURE.md](ARCHITECTURE.md)'de ("Interface language"); kod `js/i18n.js`, `js/strings-tr.js`, `js/strings-en.js`, `js/lang-data.js`; koruma
-`test/i18n_test.mjs`, `test/lang_data_test.mjs`, `test/word_meal_en_test.mjs`.
+`test/i18n_test.mjs`, `test/lang_data_test.mjs`, `test/word_meal_en_test.mjs`, `test/topics_en_test.mjs`.
 
 **Tasarım: Türkçe metin yerinde kalır.** `index.html` Türkçe metni olduğu gibi taşır; çevrilecek öğeye bir işaret konur: `data-i18n="anahtar"`
 (öğenin metni) ya da `data-i18n-aria-label`, `data-i18n-title`, `data-i18n-placeholder`, `data-i18n-content` (o öznitelik). `applyStaticTexts`
@@ -227,19 +227,25 @@ AYNI anahtarlar AYNI sırada durur (satır satır karşılaştırılabilsin); an
 `yaz.letter.alef`); metinde `{ad}` imi olabilir (`t()` doldurur); değer boş olmaz, başında ve sonunda boşluk taşımaz. Türkçe tablo
 `index.html`'deki Türkçe metinle aynıdır (biri düzeltilip öteki unutulursa test söyler). İngilizce tabloda Türkçe harf bulunmaz ve İngilizce
 Türkçenin kopyası olmaz (iki dilde de aynı yazılan "Hizb", "Rub" gibi birkaç terim testte bilinen istisna olarak listeli). Anahtarlar şimdilik
-`index.html`'deki 87 sabit metni ve ayet panelindeki iki kelime meali metnini (`wordmeal.label`, `wordmeal.empty`) kapsıyor (toplam 89).
+`index.html`'deki 87 sabit metni, ayet panelindeki iki kelime meali metnini (`wordmeal.label`, `wordmeal.empty`) ve Konu Fihristi'nin on üç metnini
+(`topics.label`, `topics.title`, `topics.missing`, `topics.ontology`, `topics.thematic`, `topics.general`, `topics.description`, `topics.parent`,
+`topics.related`, `topics.children`, `topics.verses`, `topics.noverses` ve ortak `common.gotoverse`) kapsıyor (toplam 102).
 
 **Çalışma anında yazılan metin: `t()`.** Ekrana Türkçe bir dizgi yazan modül onu `t("anahtar", { ad: değer })` ile yazar. Anahtar sırayla etkin
 dilin tablosunda, Türkçe tabloda, en sonunda anahtarın kendisi olarak çözülür: eksik bir İngilizce metin Türkçe görünür, eksik anahtar ekranda
 anahtar olarak görünür (ikisini de test yayına çıkmadan yakalar). Dil değişince `document` üzerinde `mushaf:langchange` olayı (`detail.lang`)
-gönderilir; ekranda duran bir görünüm kendini yeniden çizmek için bunu dinler. Şimdilik iki modül `t()` kullanıyor: `js/wordmeal.js` (boş kart iletisi,
-`wordmeal.empty`) ve `js/ayah-panel.js` (panelin "Kelime Meali" bölüm etiketi, `wordmeal.label`); öteki modüllerin geçişi ayrı yamalarda, kümeler
-hâlinde yapılacak.
+gönderilir; ekranda duran bir görünüm kendini yeniden çizmek için bunu dinler. Şimdilik dört modül `t()` kullanıyor: `js/wordmeal.js` (boş kart iletisi,
+`wordmeal.empty`), `js/ayah-panel.js` (panelin "Kelime Meali" bölüm etiketi `wordmeal.label` ve konu etiketi satırının adı `topics.label`),
+`js/topics-modal.js` (Konu Fihristi penceresinin başlığı, bölüm başlıkları, boş durum iletileri ve "Mushaf'ta Ayete Git" düğmesi: `topics.*`,
+`common.gotoverse`) ve `js/topics.js` (rozet adları `topics.ontology` / `topics.thematic` / `topics.general`, `topicCategoryLabel`); `getLang()`'i ayrıca
+`js/ayah-panel.js` (konu etiketlerinin sıralaması: `localeCompare(…, dil)`) ve `js/arama.js` (aramanın popüler konu çipleri: `popularTopics`)
+doğrudan okuyor. Öteki modüllerin geçişi ayrı yamalarda, kümeler hâlinde yapılacak.
 
 **Dile göre veri: `js/lang-data.js`.** Bazı içerik arayüz diline göre AYRI bir JSON dosyasında durur (şimdilik kelime meali: `data/word-meal.json`
-Türkçe, `data/word-meal-en.json` İngilizce). İçeriğin sahibi modül bir yükleyici kurar, `createLangData({ tr: "data/x.json", en: "data/x-en.json" })`,
-ve `loadXData()`, `getCachedXData()`, `isXDataReady()` adlı ince sarmalayıcılar dışa aktarır; uygulamanın geri kalanı bunları ARGÜMANSIZ çağırır ve
-arayüz dilinin dosyasını alır (`js/wordmeal.js` böyle yazıldı; çağıran kodlar -- ayet paneli, arama, Ezber -- değişmedi). Yükleyicinin sözleşmesi:
+Türkçe, `data/word-meal-en.json` İngilizce; Konu Fihristi: `data/topics-tr.json` Türkçe, `data/topics-en.json` İngilizce). İçeriğin sahibi modül bir
+yükleyici kurar, `createLangData({ tr: "data/x.json", en: "data/x-en.json" })`, ve `loadXData()`, `getCachedXData()`, `isXDataReady()` adlı ince
+sarmalayıcılar dışa aktarır; uygulamanın geri kalanı bunları ARGÜMANSIZ çağırır ve arayüz dilinin dosyasını alır (`js/wordmeal.js` ve `js/topics.js`
+böyle yazıldı; çağıran kodlar -- ayet paneli, arama, Ezber, konu penceresi -- değişmedi). Yükleyicinin sözleşmesi:
 
 - `load(lang)`, `get(lang)`, `isReady(lang)`, `fileFor(lang)`: `lang` verilmezse `getLang()` (arayüz dili) kullanılır; açık bir dil argümanı arayüz
   dilini geçersiz kılar;
@@ -251,10 +257,15 @@ arayüz dilinin dosyasını alır (`js/wordmeal.js` böyle yazıldı; çağıran
 - veri dosyaları `sw.js` `PRECACHE_URLS`'te DEĞİL (yalnız `js/lang-data.js` modülü var): her dosya ilk kullanımda indirilir ve servis worker `data/`
   dosyalarını ilk kullanımdan sonra önbellekte tutar (bkz. "PWA ve çevrimdışı önbellekleme").
 
+Dosyadan türetilen yapılar da dosya başına kurulur ve dile göre karışmaz: `js/topics.js`'te `getTopicsIndex(lang)` (`buildTopicsIndex`: kimlikten kayda,
+ayetten konulara, ana konudan alt konulara) dizini, yüklenen dosyanın dizisine bağlı bir `WeakMap`'te tutar; her dilin dizini bir kez kurulur, bir
+dilin dizini öbür dile asla verilmez (tek `let cachedIndex` olsaydı ilk açılan dilin dizini öbür dilin kayıtlarına bakardı). Arama modalındaki konu
+dizini (`buildTopicsSearchIndex`, `js/arama.js`'te `lazy`) ise ilk aramadaki dilin dosyasından bir kez kurulur ("Bilinen sınırlar" 4).
+
 Yeni bir içeriği iki dile açmak için: ikinci dosyayı `data/` altına koyun, sahibi modüldeki tek önbellek değişkenini (`cachedData`, `dataPromise`)
 `createLangData` yükleyicisine ve üç sarmalayıcıya çevirin, `VERI_KAYNAKLARI.md`'ye satırı ve `ARCHITECTURE.md`'nin veri tablosuna satırı ekleyin,
 dosyayı `sw.js`'te `PRECACHE_URLS`'e koymayın ama `test/sw_test.mjs`'teki "PRECACHE_URLS ikincil/büyük verileri İÇERMİYOR" denetiminin `secondary` listesine yazın, `test/lang_data_test.mjs`'e kablo kontrolü ve
-`word_meal_en_test.mjs` gibi bir veri testi ekleyin.
+`word_meal_en_test.mjs` / `topics_en_test.mjs` gibi bir veri testi ekleyin.
 
 **Dil seçimi.** `initLanguage()`, `main()`'in ilk işi (`js/app.js`): veri yüklenmeden önce çalışır ve hiçbir koşulda fırlatmaz (dil, Kur'an'ın
 açılmasını durduramaz; erişilemeyen ya da bozuk `localStorage` normal sayılır). Öncelik sırası:
@@ -275,11 +286,14 @@ Tab durağı ekledi ve Ezber seçici ile liste gezinti testlerinin Tab sayımlar
 penceresi) hem tasarım hem erişilebilirlik kararı olduğundan ayrı bir yamaya bırakıldı. Şimdilik İngilizceyi denemek için adrese `?lang=en`
 ekleyin.
 
-**Metni modüllerin yazdığı öğeler (`JS_MANAGED`).** Sekiz öğenin metnini JavaScript yazar; bunlar işaretsiz, Türkçe kalır: `#ezber-btn` ("Ezber" /
+**Metni modüllerin yazdığı öğeler (`JS_MANAGED`).** Sekiz öğenin metnini JavaScript yazar; bunlar işaretsizdir: `#ezber-btn` ("Ezber" /
 "Bitir"), `#play-btn-action` ("Oynat" / "Duraklat"), `#surah-info-modal-title`, `#topics-modal-title` ve dört Ezber seçici düğme metni
 (`#ezber-{dinle,oku,yaz}-surah-btn-text`, `#ezber-dinle-reciter-btn-text`). İşaretlenseler dil değişince modülün yazdığı duruma değil tablodaki
-metne dönerlerdi. Liste `test/i18n_test.mjs`'te `JS_MANAGED` adıyla durur; her satır, öğeyi yazan kodun satırını tanıyan bir desen de taşır (kod taşınırsa ya da
-silinirse test söyler). Bir modül `t()`'ye geçince öğe listeden çıkarılır, işaretlenir ve tablolara anahtarı eklenir.
+metne dönerlerdi. Yedisi Türkçe kalır; `#topics-modal-title` dili izler: `js/topics-modal.js` onu açık konunun adıyla (İngilizce arayüzde İngilizce
+ad) ya da konu seçili değilse `t("topics.title")` ile ("Konu" / "Topic") yazar, ama metni her açılışta değiştiği için işaretlenemez ve listede
+kalır. Liste `test/i18n_test.mjs`'te `JS_MANAGED` adıyla durur; her satır, öğeyi yazan kodun satırını tanıyan bir desen de taşır (kod taşınırsa ya da
+silinirse test söyler). Bir modül `t()`'ye geçince öğe listeden çıkarılır, işaretlenir ve tablolara anahtarı eklenir; metni her seferinde değişen
+öğe (konu penceresinin başlığı gibi) `t()` kullansa da listede kalır.
 
 **Yaz klavyesi harf adları.** 29 harf düğmesinin erişilebilir adı harf + okunuş (örn. "ا elif"); okunuş `yaz.letter.*` anahtarlarında: Türkçede
 Türkçe okunuşlar ("elif", "be", "te"), İngilizcede Unicode harf adları ("alef", "beh", "teh"). Bir ad değişirse 29 ad iki dilde de birbirinden ayrı
@@ -297,21 +311,33 @@ iki dil varsayıyor (`SUPPORTED_LANGS` ve tablo karşılaştırmaları), yeni di
 
 **Şu an ne var, ne yok.** Var: altyapı; `index.html`'in tüm sabit metinleri iki dilde (75 metin ve 34 öznitelik işareti, 87 anahtar); ayet panelinde
 kelime meali etiketi ve boş iletisi (2 anahtar); dile göre veri yükleyicisi (`js/lang-data.js`) ve İngilizce kelime meali (`data/word-meal-en.json`):
-`?lang=en` ile ayet panelinde Arapça kelimelerin altında İngilizce karşılıklar görünür, kelime meali araması İngilizce karşılıklarda arar; Türkçe
-arayüzün değişmemesi. Yok: dil düğmesi; modüllerin yazdığı öteki metinler (Ezber ve Oynat düğmeleri, modal başlıkları, seçici metinleri, ekran
-okuyucu anonsları, hata iletileri, ayet panelinin öteki etiketleri ve "Yükleniyor…" iletisi, arama penceresi) -- İngilizcede Türkçe görünürler; öteki
-veriler (meal, konular, Sure Bilgisi, tefsir) Türkçe; tarayıcı dilinden otomatik seçim; İngilizce metinlerin bir insan tarafından gözden geçirilmesi.
+`?lang=en` ile ayet panelinde Arapça kelimelerin altında İngilizce karşılıklar görünür, kelime meali araması İngilizce karşılıklarda arar; İngilizce
+Konu Fihristi (`data/topics-en.json`, 13 anahtar): `?lang=en` ile ayet panelinin konu etiketleri ve satır adı, konu penceresi (başlık, rozetler,
+açıklama, ana / ilişkili / alt konular, "Go to Verse in the Mushaf" düğmesi, boş durum iletileri), aramanın konu sonuçları ve aramanın ilk ekranındaki
+popüler konu çipleri İngilizcedir; Türkçe arayüzün değişmemesi. Yok: dil düğmesi; modüllerin yazdığı öteki metinler (Ezber ve Oynat düğmeleri, öteki
+modal başlıkları, seçici metinleri, ekran okuyucu anonsları, hata iletileri, ayet panelinin öteki etiketleri ve "Yükleniyor…" iletisi, arama
+penceresinin kendi metinleri) -- İngilizcede Türkçe görünürler; öteki veriler (meal, Sure Bilgisi, tefsir) Türkçe; sure adları (konu penceresinin ayet
+listesindeki "Fâtiha 1" gibi) Türkçe; tarayıcı dilinden otomatik seçim; İngilizce metinlerin bir insan tarafından gözden geçirilmesi.
 
 **Bilinen sınırlar.** (1) HTML Türkçe geldiği için `?lang=en` ile açılışta, modül çalışana kadar çok kısa bir Türkçe görünüm ("Mushaf
 yükleniyor…") olabilir (`<script type="module">` ertelenir ve uygulama modülleri indirilmeden dil seçilemez); yavaş bağlantıda göze çarpar,
 ölçülmedi. (2) Gerçek Chromium'da denendi (aşağıda, "Testler ve CI"): servis worker kurulduktan sonra çevrimdışıyken `/?lang=en` açılıyor ve
 İngilizce; Firefox ve Safari denenmedi. (3) `test/i18n_test.mjs` mantığı ve tutarlılığı sınar; İngilizce metnin kalitesini (anlam, ton, terim
 seçimi) ve gerçek ekran okuyucudaki okunuşunu sınayamaz: İngilizce metni bir insan okumalı. (4) Dil yalnız açılışta seçildiği için (dil düğmesi yok)
-dile bağlı iki yer çalışma anındaki bir dil değişimini işlemez: açık ayet paneli kendini yeniden çizmez (kartlar eski dilde kalır) ve arama penceresi
-kelime meali dizinini ilk kullanımdaki dille bir kez kurar (`js/arama.js`, `lazy`); çalışma anında dili değiştirecek bir öğe henüz yok (`setLang`'i yalnız
-açılışta `initLanguage` ve testler çağırıyor). Dil düğmesini ekleyen yama `mushaf:langchange` olayını bu iki yer için de dinlemeli. (5) İngilizce kartların etiketi ("Word by Word") İngilizce, ama panelin öteki
-etiketleri ("Meal", "Tefsir", "Konular"), "Yükleniyor…" iletisi ve arama penceresi Türkçe: İngilizce kullanıcı karışık bir ekran görür; öteki metin
-kümelerinin yamalarında kapanacak. (6) İngilizce kelime meali verisinin kaynağı ve izni doğrulanamadı (`VERI_KAYNAKLARI.md`, bölüm 4).
+dile bağlı üç yer çalışma anındaki bir dil değişimini işlemez: açık ayet paneli kendini yeniden çizmez (kartlar ve konu etiketleri eski dilde kalır), açık
+konu penceresi kendini yeniden çizmez (başlık ve metinler eski dilde kalır; içinde bir çipe tıklamak, yeni dilin konu dosyası yüklenmemişse
+"Konu bulunamadı." gösterir) ve arama penceresi kelime meali ile konu dizinlerini ilk kullanımdaki dille
+bir kez kurar (`js/arama.js`, `lazy`); çalışma anında dili değiştirecek bir öğe henüz yok (`setLang`'i yalnız açılışta `initLanguage` ve testler
+çağırıyor). Dil düğmesini ekleyen yama `mushaf:langchange` olayını bu üç yer için de dinlemeli. (5) İngilizce kartların etiketi ("Word by Word") ve
+konu etiketleri ("Topics") İngilizce, ama panelin öteki etiketleri ("Meal", "Tefsir"), "Yükleniyor…" iletisi ve arama penceresinin kendi metinleri
+Türkçe: İngilizce kullanıcı karışık bir ekran görür; öteki metin kümelerinin yamalarında kapanacak. (6) İngilizce kelime meali verisinin kaynağı ve
+izni doğrulanamadı (`VERI_KAYNAKLARI.md`, bölüm 4). (7) İngilizce konu penceresi de karışık: her konunun altındaki ayet listesinde ayetlerin meali
+(Elmalılı) ve sure adları ("Fâtiha 1") Türkçe, çünkü meal ve sure adları henüz dile göre değil; konu etiketleri ve konu adları İngilizce. (8) İngilizce
+konu metni QUL'un kendi İngilizce ihracatı: bir insan tarafından gözden geçirilmedi, adlardaki fazla boşluk dışında değiştirilmedi ve QUL'un yazım
+hataları bilerek bırakıldı ("Issac", "Muhammd"; konu 2314 "Job the Baptist (ﷺ)" adını taşıyor, Türkçe dosyada Eyyub); kaynağı ve izni doğrulanamadı,
+tematik konuların İngilizce adları Clear Quran'a ait olabilir (`VERI_KAYNAKLARI.md`, bölüm 6; açık işler, madde 3 ve 12). (9) Bazı adlardaki özel
+karakterlerin görünmesi cihazın yazı tipine bağlı: 19 adda U+FDFA ("ﷺ", örneğin 2070 "Muḥammad (ﷺ)") ve konu 2379'un adında ("Ⱬul-Qarnain") Latin
+Genişletilmiş-C harfi U+2C6B var; yazı tipinde yoksa kutu çıkabilir (gerçek cihazlarda denenmedi).
 
 ## Gezinme
 
@@ -618,17 +644,30 @@ butonu POP ediyor, `renderTopicsModalView` de her seferinde yığının
 tepesindeki konuyu baştan basıyor -- kaç adım gidilirse gidilsin geri her
 zaman tam bir adım geri götürüyor.
 
-İçerik `data/topics-tr.json`'dan geliyor -- QUL'un
+İçerik arayüz diline göre iki dosyadan birinden geliyor: Türkçede
+`data/topics-tr.json`, İngilizcede `data/topics-en.json`. İkisi de QUL'un
 (qul.tarteel.ai/resources/ayah-topics) 2512 konuluk, ayet ayet
-eşleştirilmiş "Topics and Concepts" exportunun İslami terimlere uygun
-(terim sıklığı Saadi tefsiriyle karşılaştırılarak) Türkçe çevirisi, bu
-projede hazırlandı; ayet-konu eşlemesinin kendisi ve her sayısal/ilişkisel
-alan (`parent_id`, `thematic_parent_id`, `ontology_parent_id`,
-`related_topics`, `thematic`, `ontology`) QUL'un kendi exportundan
-değiştirilmeden geldi, yalnızca görünen metin (`name`, `arabic_name`,
-`description`) çevrildi. Kelime meali/meal gibi, ayet paneli ilk
-açıldığında bir kez çekilip önbelleğe alınıyor (~950KB, `js/topics.js`,
-`loadTopicsData`).
+eşleştirilmiş "Topics and Concepts" exportundan: Türkçe dosya, exportun
+İslami terimlere uygun (terim sıklığı Saadi tefsiriyle karşılaştırılarak)
+Türkçe çevirisi, bu projede hazırlandı; İngilizce dosya (`topics-en.json`)
+exportun KENDİ İngilizce metni, çevrilmedi ve düzeltilmedi (tek değişiklik:
+68 adın içindeki satır sonu ve sekme kalıntıları ile iki adın sonundaki
+boşluk, her boşluk dizisi tek boşluğa çevrildi; üretici
+`tools/build_topics_en.py`, bkz. "Veriyi güncellemek"). Ayet-konu eşlemesinin
+kendisi ve her sayısal/ilişkisel alan (`parent_id`, `thematic_parent_id`,
+`ontology_parent_id`, `related_topics`, `thematic`, `ontology`) iki dosyada da
+QUL'un kendi exportundan değiştirilmeden geldi, yalnızca görünen metin
+(`name`, `arabic_name`, `description`) farklı; bu yüzden iki dosyada kimlikler,
+sıra, ana/ilişkili konular, bayraklar ve ayetler birebir aynı
+(`test/topics_en_test.mjs` bunu kayıt kayıt sınar). Kelime meali/meal gibi,
+ayet paneli ilk açıldığında arayüz dilinin dosyası bir kez çekilip
+önbelleğe alınıyor (~950KB Türkçe, ~966KB İngilizce; `js/topics.js`,
+`loadTopicsData`, `js/lang-data.js`'in `createLangData` yükleyicisi: bkz.
+"Arayüz dili"). Konu dizini (`getTopicsIndex`) her dil için ayrı kurulur.
+Rozet adları ("Ontoloji" / "Tematik" / "Genel", İngilizcede "Ontology" /
+"Thematic" / "General") ve pencerenin başlıkları `t()` ile yazılır; rozetin
+CSS sınıfı dilden bağımsız anahtardan gelir (`topicCategoryKeys`:
+`topic-badge--ontology` vb.), yani dil değişince stil değişmez.
 
 Her konu üç ayrı ana-konu alanı birden taşıyabiliyor
 (`parent_id`/`thematic_parent_id`/`ontology_parent_id` -- 16 kayıtta
@@ -652,10 +691,16 @@ bağlantılar").
 
 Aynı ayete aynı isimde birden fazla konu bağlı olabiliyor -- QUL'un
 taksonomisinde, mesela "Abdest" hem Genel hem Tematik ayrı birer kayıt,
-ikisi de 5:6'ya bağlı (etiketli ayetlerin yaklaşık dörtte birinde
+ikisi de 5:6'ya bağlı (Türkçe dosyada 182 konu başka bir konuyla aynı adı
+taşıyor; etiketli 5804 ayetin 1470'inde, yaklaşık dörtte birinde
 görülüyor); ayet panelindeki etiket satırı bunları isme göre
 tekilleştirip en düşük `topic_id`'yi gösteriyor -- kaybolan diğer kayıt
 yine de kendi ana/ilişkili/alt konu bağlantılarından bir tık ötede.
+İngilizce dosyada aynı iki kayıt farklı adlarla geliyor (5:6'da "Ablution"
+ve "ablution (wuḍû')"): yalnız 3 ad paylaşılıyor ("Joseph", "punishment
+for", "righteous will be rewarded") ve tekilleştirme 5 ayeti etkiliyor,
+yani İngilizce panelde aynı ayetin etiket satırı 1470 ayette Türkçeden
+daha uzun (en çok 49 etiket, Türkçede 45); Türkçe yerleşim değişmedi.
 
 Ayetlerin Arapça metni `data/mushaf.json`'un kendi (zaten düz Unicode --
 glif/şekillendirme katmanı DEĞİL, bkz. `js/wordmeal.js`'in header notu)
@@ -676,12 +721,15 @@ isme-göre-tekilleştirme mantığının (`ayahTopicsRowHTML`) aynalanmış bir
 kopyası, tüm etiketli ayetlere karşı doğrulanıyor. Aynı dosya
 `markTopicLinks`'i de sınıyor (verideki her `<topic>` etiketinin iki bilinen
 biçimden biri olması dahil); klavye davranışı `test/topic_links_test.mjs`'te.
+İngilizce dosyanın ve dile göre yüklemenin sınanması `test/topics_en_test.mjs`'te
+(bkz. "Testler ve CI"); Türkçe dosyanın taraması yukarıdaki gibi `topics_test.mjs`'te
+kalıyor.
 
 (Eski not, hâlâ açık: kuranmeali.com'dan izin gelirse, onların -- Süleyman
 Ateş Meali tabanlı -- fihristini QUL'unkine ek/ayrı bir seçenek olarak
 değerlendirmek; şimdilik tek kaynak QUL olduğu için `js/topics.js`
 tefsir/Sure Bilgisi'ndeki gibi bir `sources` sözlüğü değil, doğrudan
-`data/topics-tr.json`'a bakıyor.)
+dile göre iki dosyaya (`data/topics-tr.json`, `data/topics-en.json`) bakıyor.)
 
 ## Arama
 
@@ -3865,6 +3913,7 @@ data/meal.json                Meal (Türkçe, Elmalılı M. Hamdi Yazır sadele�
 data/tafsir-saadi.json         Tefsîr-i Sa'dî (QUL export, ayet-grubu yönlendirmeli, ~8.7MB)
 data/surah-info-tr.json        Sure Bilgisi (Türkçe, QUL surah-info exportundan çevrildi, 114 sure, ~950KB)
 data/topics-tr.json            Konu Fihristi (Türkçe, QUL ayah-topics exportundan çevrildi, 2512 konu, ~950KB)
+data/topics-en.json            Konu Fihristi (İngilizce, QUL ayah-topics exportunun kendi İngilizce metni, tools/build_topics_en.py ile üretildi, aynı 2512 konu, ~966KB)
 data/surah-headers/         Her sure için hazır SVG path verisi (114 dosya)
 fonts/                    DigitalKhattV2.woff2 (tarayıcıda gerçekten yüklenen tek font)
 audio/                    euzuhusari.mp3, euzuabdulsamad.mp3: Fâtiha'dan önce çalınan eûzü klipleri (ayet sesleri uzaktan geliyor, bkz. "Sesli okuma"); servis worker kurulumda önceden indirir, çevrimdışı da çalar (bkz. "PWA ve çevrimdışı önbellekleme")
@@ -3877,6 +3926,7 @@ tools/build_hizb_rub_manzil.py   data/hizb.json, rub.json, manzil.json'u QUL'un 
 tools/build_recitation.py        data/recitation-*.json'u QUL'un ayah-recitation-*.json exportlarından üretir
 tools/patch_word_meal.py      word-meal.json'daki bilinen QUL hatalarını düzeltir
 tools/build_word_meal_en.py    QUL'un İngilizce kelime meali exportundan (translation 92) data/word-meal-en.json'u üretir; mushaf.json'a karşı doğrular, kayma taraması yapar
+tools/build_topics_en.py       QUL'un ayah-topics exportundan (topics.db) data/topics-en.json'u üretir; yalnız ad boşluklarını düzeltir; ana/ilişkili konu, ayet ve açıklama etiketi bütünlüğünü denetler
 tools/raw-data/           Ham build girdileri (bkz. Veriyi güncellemek): quran-metadata-{hizb,rub,manzil}.json,
                           ayah-recitation-*.json (iki okuyucu) + QCF_SurahHeader_COLOR-Regular.woff2
                           (sadece build_data.py'nin sure başlığı SVG'lerini üretmek için okuduğu
@@ -3931,6 +3981,7 @@ test/modul_siniri_test.mjs        Modül sınırı: import grafiği, çevrimsel 
 test/i18n_test.mjs                Arayüz dili: iki tablo aynı anahtar / sıra / {ad} imleri, index.html'deki her işaret tabloda ve Türkçe tabloyla aynı, işaretsiz Türkçe metin kalmadı (yalnız JS yönetimli sekiz öğe), dil seçimi önceliği, Türkçe uygulamak DOM'u değiştirmiyor, tr -> en -> tr gidiş-dönüş, setLang / initLanguage / dil düğmesi, bağlantılar (Node + jsdom)
 test/lang_data_test.mjs           Dile göre veri yükleme: createLangData sahte ağla (tek indirme, dil başına önbellek, yedek dil, başarısız indirme), wordmeal.js gerçek iki dosyayla, kablolar (Node)
 test/word_meal_en_test.mjs        İngilizce kelime meali verisi: biçim, js/wordmeal.js sözleşmesi (6236 ayet, mushaf.json'a karşı), kartlar, örnekler, betik ve belge tutarlılığı (Node)
+test/topics_en_test.mjs           İngilizce Konu Fihristi: Türkçe dosyayla aynı yapı (id, sıra, ana/ilişkili konu, ayet), açıklama etiketleri, dile göre yükleme ve dizin, rozetler, modal ve ayet paneli, popüler konu çipleri, betik ve belge tutarlılığı (Node + jsdom)
 ```
 
 ## Çalıştırma
@@ -4682,6 +4733,116 @@ Firefox ile Safari'deki davranışı sınamaz. Kayma için yalnız üretici beti
 sezgisel taraması var (sınırları betiğin başında ve "Kelime meali verisi"
 bölümünde yazılı: kıt kelimelerdeki kaymayı görmez).
 
+**İngilizce Konu Fihristi de sınanıyor.** `test/topics_en_test.mjs` (109
+kontrol, ≈ 0,7 sn) İngilizce konu dosyasının bugün `js/topics.js` ve konu
+penceresinin sözleşmesine uyduğunu, üretici betiği çalıştırmadan (QUL dosyası
+depoda yok) doğrular. Gerekçe: İngilizce dosya Türkçe dosyayla AYNI yapıda olmak
+zorunda (uygulama ikisini aynı kodla okuyor) ve açıklamalar `innerHTML` olarak
+yazılıyor; dosya elle değiştirilirse ya da başka bir ihracattan yeniden
+üretilirse bozulan her şey burada kırılır. On grup: (1) biçim: dosya
+`JSON.stringify(veri, null, 1)` ile bayt bayt aynı, 2512 kayıt, her kayıtta tam
+olarak on iki anahtar; (2) yapı Türkçe dosyayla aynı: kimlikler ve sıra, ana ve
+ilişkili konular, bayraklar, ayetler, Arapça adlar; ad ve açıklama gerçekten
+İngilizce (Türkçenin kopyası değil, Türkçe harf yok); (3) bütünlük: her başvuru
+çözülüyor, ana konu zinciri döngüye girmiyor, açıklamalardaki etiketler yalnız
+dört bilinen etiket ve sıralı kapanıyor; (4) adlar: kenar boşluğu, satır sonu,
+sekme, `<`, `>`, `&` yok; ada göre yinelenen adlar TAM OLARAK bilinen üç ad;
+ASCII dışı karakterler TAM OLARAK bilinen on iki karakter (ﷺ U+FDFA ve Ⱬ U+2C6B
+dahil); QUL'un yazım hataları bilerek düzeltilmedi; (5) örnekler (Allah, Kıyamet
+Günü, Kalp, Arınma ve alt konuları, altı arama çipi); (6) kategori etiketleri ve
+metin tabloları: Türkçe değerler konu penceresinin eski sabit metinleriyle
+birebir aynı, İngilizce değerler de sabit (bir İngilizce ifadeyi iyileştiren
+yama testteki tabloyu da günceller); (7) dile göre yükleme, sahte `fetch` ile:
+her dosya bir kez iniyor, diller karışmıyor, açık dil argümanı arayüz dilini
+eziyor (arayüz İngilizceyken `loadTopicsData("tr")` Türkçe dosyayı indiriyor),
+dizin dosya başına bir kez kuruluyor, başarısız indirme takılı kalmıyor; (8)
+konu penceresi: gerçek `<topics-modal>` bloğu jsdom'da, iki dilde başlık, rozet,
+düğme ve boş durum iletileri, Türkçe çıktı eskisiyle aynı; (9) kaynak
+bağlantıları: `topics-modal.js`'te sabit Türkçe metin kalmadı, ayet paneli
+etiketi ve sıralaması dile göre, aramanın ilk ekran çipleri `popularTopics()`
+ile kuruluyor ve iki dilde aynı altı konuya gidiyor, İngilizce dizinde arama
+çalışıyor; (10) betik ve belgeler: betiğin kaynak özeti ve sütunları,
+`VERI_KAYNAKLARI.md` bölüm 6'nın özetleri, QUL'un lisans cümlesinin iki tarihli
+okuması, Clear Quran uyarısı ve İngilizce dosyanın "Haklar" cümleleri, sayılar,
+yazım hataları, özel karakterler, özet tablodaki "Kısmen doğrulandı", açık iş
+12, iki README ve bu dosya: belgeler "doğrulandı" demeye başlarsa ya da
+dürüstlük cümlelerini silerse test kırılır. Var olan testlerde değişenler:
+`i18n_test` (konu penceresi başlığı artık `t("topics.title")`),
+`topic_links_test` (modal bloğu `t`, `topicCategoryKeys` ve `topicCategoryLabel`
+ile çalışıyor), `erisilebilirlik_test` (değişken adı), `sw_test`
+(`data/topics-en.json` önceden indirilmeyen ikincil listede),
+`word_meal_en_test` (QUL lisans cümlesini değiştirdi: bölüm 1 iki tarihli
+okumayı yazıyor).
+
+145 mutasyonun (betik depoda yok; her biri ilgili testlerle koşturuldu; taban
+olan on beş test önce temiz geçti) 137 bozucu olanının hepsi yakalandı:
+`js/topics.js`'te yanlış ya da Türkçe dosya, dil argümanını yutan dört
+sarmalayıcı (`isTopicsDataReady`, `getCachedTopicsData`, `loadTopicsData`,
+`getTopicsIndex`), dizinin dosya başına değil tek değişkende ya da her çağrıda
+yeniden kurulması, geri gelen modül düzeyinde `let`, doğrudan `fetch`, kategori
+etiketinin Türkçe sabit yazılması; konu penceresinde Türkçe sabit bölüm etiketi,
+rozet ya da düğme metni, rozet sınıfının etikete bağlanması, açıklamanın ham
+basılması; ayet panelinde sabit `tr` sıralama ya da Türkçe etiket; aramada
+Türkçe çip listesi ve bir İngilizce çipin başka konuya gitmesi; iki metin
+tablosunda silinen, kopyalanan ya da değişen değer; veride silinen kayıt, kaymış
+kimlik, kopuk ana konu ya da döngü, kopuk ayet, açıklamada izinsiz etiket,
+Türkçe metin, bozulan biçim, geri gelen satır sonu ya da sekme; betikte özet ve
+sütunların ayrışması; belgelerde özet tabloda yanlış durum, silinen QUL cümlesi,
+Clear Quran uyarısı ya da "bilerek düzeltilmedi" notu, eski özetler, yanlış
+kimlikler ve sayılar, iki README'de ve `ARCHITECTURE.md`'de kalkan anma. 8
+zararsız değişiklik testi bozmadı (üç yorum; veride bir adın ve bir açıklamanın
+başka geçerli bir İngilizceyle değişmesi, yani İngilizce metnin doğruluğu
+sınanmaz; rozet etiketinden `escapeHtml`'in kalkması, çünkü etiketler tablodan
+gelen düz metin ve bugün davranış aynı; bölüm 6'da tarih; belgeye paragraf).
+Mutasyon çalışması testlerde üç boşluk gösterdi ve kapatıldı: açık dil
+argümanını yutan `loadTopicsData`'yı hiçbir kontrol görmüyordu (ilk yükleme hep
+arayüz diliyle yapılıyordu; şimdi arayüz İngilizceyken `loadTopicsData("tr")` ve
+taze bir modül örneğinde Türkçe varsayılan yol ayrı ayrı sınanıyor); aramanın
+ilk ekran çiplerinin `popularTopics()` yerine Türkçe sabit listeden kurulması
+gözden kaçıyordu (kaynak denetimi eklendi); `VERI_KAYNAKLARI.md` bölüm 6'nın
+İngilizce dosya alt bölümünden "yeniden kullanıma izin veren bir lisans
+bulunamadı" cümlesinin silinmesi gözden kaçıyordu, çünkü aynı ifade bölümün
+Türkçe kısmında da geçiyor (alt bölümün kendi hak cümleleri ayrıca sabitlendi).
+
+Gerçek tarayıcıda da denendi (Playwright ile Chromium; değişmemiş orijinal site
+`b2c336a` ve yamalı çalışma kopyası iki yerel sunucuda; betik depoda yok; 60
+denetim, hepsi geçti). Türkçe varsayılan açılışta ayet paneli (Konular satırı
+dahil) orijinal siteyle aynı HTML'i ve konu çipleri açıkken bayt bayt aynı ekran
+görüntüsünü veriyor (390 ve 1280 px); çipten konu penceresini açmak, pencere
+içinde bir çipe geçmek ve geri dönmek orijinalle aynı HTML'i veriyor; 2512
+konunun hepsinde konu penceresi (başlık, rozetler, bölümler, çip ve ayet
+sayıları, açıklama, gövde HTML'inin özeti) orijinalle aynı (0 fark); konsol
+temiz. `?lang=en` ile panelde bölüm etiketi "Topics", 1:2'nin beş çipi İngilizce
+dosyayla birebir ve aynı sırada ("Allah (153)", "Allah names (64)", "Judgement
+day (119)", "only god worthy of worship (4)", "Praise (65)"); konu penceresinin
+başlığı, bölüm etiketleri ("Description", "Parent Topic", "Child Topics",
+"Verses (153)"), rozetleri ("Ontology", "Thematic"), açıklaması ve "Go to Verse
+in the Mushaf" düğmesi İngilizce, pencere içinde gezinme ve geri çalışıyor; 2512
+konunun hepsinde başlık ve açıklama dosyadakiyle aynı, bölüm, çip ve ayet
+sayıları ve rozet sınıfları Türkçe pencereyle aynı, etiket, rozet ve düğmelerde
+Türkçe harf yok, 390 px'te yatay taşma yok. 2509 ayrı İngilizce ve 2330 ayrı
+Türkçe konu adı çip olarak 390 ve 320 px genişlikte sığıyor (taşan çip ve yatay
+kayma yok; en yüksek çip 390 px'te 3, 320 px'te 4 satır). Aramada Türkçe
+varsayılanda altı popüler konu çipi ve "Sabır" çipinin açtığı konu penceresi
+orijinalle aynı; `?lang=en` ile çipler Patience, Prayer, Dua, Repentance, Zakat,
+Paradise ve her biri doğru konuyu açıyor, "patience" aramasının ilk konu sonucu
+"Patience" (87 ayet, "General"). Servis worker `data/topics-en.json`'ı kurulumda
+önbelleğe almıyor, ilk İngilizce panelden sonra önbelleğe giriyor (Türkçe dosya
+girmiyor) ve çevrimdışıyken `/?lang=en` İngilizce konu çipleriyle açılıyor. Aynı
+çalışma "Bilinen sınırlar"ın dördüncü maddesini de doğruladı: çalışma anında en
+-> tr geçilince açık konu penceresi kendini yeniden çizmiyor ve içinde bir çipe
+tıklamak, Türkçe dosya yüklenmediği için "Konu bulunamadı." gösteriyor (dil
+düğmesi olmadığı için bugün yalnız test koşullarında görülür). Bu Chromium'da ﷺ
+(U+FDFA) "Unifont" yedek yazı tipiyle, Ⱬ (U+2C6B) "Liberation Sans" ile
+çiziliyor; gerçek cihazlarda denenmedi.
+
+Sınır: testler yapıyı, sözleşmeyi ve tutarlılığı sınar; İngilizce konu adlarının
+ve açıklamalarının doğruluğunu ve kalitesini (QUL'un yazım hataları dahil),
+tematik ve genel konuların hak durumunu, Firefox ve Safari'deki davranışı ve ﷺ
+ile Ⱬ'nın gerçek cihazlardaki görünümünü sınamaz. Konu penceresinin ayet listesi
+de hâlâ Türkçe meali ve Türkçe sure adlarını gösteriyor (meal ve sure adları
+sonraki yamalarda).
+
 ## Sayfa boyutlandırma mantığı
 
 Okuyucu, PDF görüntüleyicilerin "Page Width" moduyla aynı mantıkla çalışıyor
@@ -4730,6 +4891,23 @@ python3 tools/build_word_meal_en.py /yol/english-wbw-translation.json [çıktı.
 sürüm yayımlamış olabilir) ve denetimlerden biri tutmazsa 1 koduyla çıkar; kayma taramasının sonucunu ve sınırlarını yazar. Depodaki dosya, betiğin
 QUL'un dosyasından ürettiği çıktıyla bayt bayt aynı. Yeni bir export kullanılırsa: `VERI_KAYNAKLARI.md` bölüm 4'teki iki SHA-256'yı, QUL sayfasındaki
 lisans cümlesini ve Corpus karşılaştırmasını yeniden gözden geçirin (`test/word_meal_en_test.mjs` özetlerin tutmadığını söyler).
+
+**İngilizce Konu Fihristi** (`data/topics-en.json`) de `build_data.py` ile üretilmez: QUL'un "Topics and Concepts" exportunun SQLite dosyasından
+(`topics.db`, `topics.db.zip` içinde; QUL kaynağı ayah-topics/45; ham dosya depoda yok, QUL'dan indirilir) ayrı bir betikle üretilir:
+
+```bash
+python3 -I tools/build_topics_en.py /yol/topics.db [çıktı.json]
+```
+
+(Varsayılan çıktı `data/topics-en.json`.) Betik veritabanını salt okunur açar ve QUL'un metnine DOKUNMAZ: tek değişiklik adlardaki boşluktur (satır
+sonu ve sekme dizileri tek boşluğa çevrilir, uçlardaki boşluk atılır; 70 ad); yazım hataları düzeltilmez. Kimliklerin benzersizliğini ve sırasını,
+ana / ilişkili konu başvurularını (var olan konu, kendisi değil, döngü yok), `ayahs` parçalarının gerçek ayetler olduğunu ve açıklamalarda yalnız
+`<b>`, `<span class="ar">`, `<topic data-id>` ve `<topic>` etiketlerinin (sıralı kapanmış, kopuk `data-id` yok) bulunduğunu denetler (açıklamalar
+`innerHTML` olarak yazıldığı için); biri tutmazsa 1 koduyla çıkar. QUL dosyasının SHA-256'sı betikteki özetten farklıysa uyarır (QUL yeni bir sürüm
+yayımlamış olabilir). Depodaki dosya, betiğin QUL'un dosyasından ürettiği çıktıyla bayt bayt aynı. İki dil dosyası AYNI yapıda olmak zorunda: yeni bir
+export kimlikleri, sırayı, ana konuları ya da ayetleri değiştirirse `test/topics_en_test.mjs` Türkçe dosyayla farkı söyler, o zaman Türkçe dosyanın da yeni
+exporta göre yeniden çevrilmesi gerekir. Yeni bir export kullanılırsa `VERI_KAYNAKLARI.md` bölüm 6'daki özetleri (zip ve db SHA-256, MD5, çıktı
+SHA-256), yazım hatası ve yinelenen ad listelerini ve QUL sayfasındaki lisans cümlesini yeniden gözden geçirin.
 
 **Hizb / rub' / menzil sınırları** için tam boru hattını çalıştırmak gerekmiyor:
 QUL'un "Quran metadata" exportlarından `quran-metadata-hizb.json`,
@@ -4809,21 +4987,32 @@ doğrulanamadı. Öncelik sırası (ayrıntı `VERI_KAYNAKLARI.md`, "Açık işl
     ve izin durumunu belirlemek, Corpus'tan türetildiğini doğrulamak; türetilmişse
     Corpus'a doğrudan atıf (madde 9 ile birlikte); izin yoksa dosyayı değiştirmek
     ya da kaldırmak; karşılıkların bir insan tarafından örneklenmesi.
+12. İngilizce Konu Fihristi (`data/topics-en.json`): tematik konuların (Clear
+    Quran) ve genel konuların İngilizce metninin hak sahibini ve izin
+    durumunu belirlemek (madde 3 ile birlikte); ontoloji açıklamalarının
+    Corpus'tan geldiğini doğrulamak; izin yoksa ya da belirlenemezse dosyayı
+    değiştirmek ya da kaldırmak; QUL'un yazım hatalarını (`VERI_KAYNAKLARI.md`,
+    bölüm 6) bir insanın gözden geçirmesi ve düzeltmelerin
+    `tools/build_topics_en.py`'de açık bir düzeltme tablosu olarak yazılması.
 
 ### Arayüz dili ve İngilizce içerik: açık işler
 
-Altyapı, `index.html`'in sabit metinleri ve kelime meali (etiket ve veri) tamam (bkz. "Arayüz dili"); İngilizceyi tamamlamak için sıra (her adım ayrı yama):
+Altyapı, `index.html`'in sabit metinleri, kelime meali (etiket ve veri) ve Konu Fihristi (metinler ve veri) tamam (bkz. "Arayüz dili"); İngilizceyi tamamlamak için sıra (her adım ayrı yama):
 
-1. Modüllerin çalışma anında yazdığı metinleri `t()`'ye geçirmek, kümeler hâlinde (Ezber ve Oynat, modal başlıkları ve seçici düğmeleri,
-   ekran okuyucu anonsları, hata iletileri); geçen her öğe `JS_MANAGED` listesinden çıkar. Kaynağı düzenli ifadeyle okuyan testlerin
-   (Ezber seçici, liste gezintisi...) dizgi beklentileri aynı yamada güncellenir.
+1. Modüllerin çalışma anında yazdığı metinleri `t()`'ye geçirmek, kümeler hâlinde (Konu Fihristi penceresi ve ayet panelinin konu satırı TAMAM; sırada:
+   Ezber ve Oynat, öteki modal başlıkları ve seçici düğmeleri, ayet panelinin öteki etiketleri, arama penceresi, ekran okuyucu anonsları,
+   hata iletileri); geçen her öğe `JS_MANAGED` listesinden çıkar (metni her açılışta değişen öğeler, `#topics-modal-title` gibi, `t()` kullansa da
+   listede kalır). Kaynağı düzenli ifadeyle okuyan testlerin (Ezber seçici, liste gezintisi...) dizgi beklentileri aynı yamada güncellenir.
 2. Dil düğmesi: yeri (üst çubuk, altbilgi ya da ayarlar penceresi) ve klavye / ekran okuyucu davranışı kararlaştırılacak; Tab sırası
    testleri yeni durağa göre güncellenir. Düğmeyle birlikte çalışma anında dil değişimi de işlenmeli: açık ayet paneli ve arama dizini
    (bkz. "Arayüz dili", "Bilinen sınırlar" 4).
-3. İngilizce veri: kelime meali TAMAM (`data/word-meal-en.json`; kaynak ve izin durumu `VERI_KAYNAKLARI.md`'de "Kısmen doğrulandı"). Sırada: meal
-   (Saheeh International; QuranEnc.com `english_saheeh`, QuranEnc'in kullanım koşullarıyla: metne dokunulmaz, yayıncı ve QuranEnc anılır, sürüm
-   gösterilir), konular ve Sure Bilgisi (QUL'un İngilizce metinleri; kaynak ve izin durumu `VERI_KAYNAKLARI.md`'de "Doğrulanamadı" olarak
-   kaydedilir); hepsi aynı `createLangData` yükleyicisini kullanır. Tefsir (Sa'dî) şimdilik yalnız Türkçe; tefsir Kur'an'ı anlamanın birinci aracı
+3. İngilizce veri: kelime meali TAMAM (`data/word-meal-en.json`; kaynak ve izin durumu `VERI_KAYNAKLARI.md`'de "Kısmen doğrulandı"); Konu Fihristi
+   TAMAM (`data/topics-en.json`, QUL'un kendi İngilizce metni; `VERI_KAYNAKLARI.md`'de "Kısmen doğrulandı", yazım hataları ve haklar açık iş 12).
+   Sırada: meal (Saheeh International; QuranEnc.com `english_saheeh`, QuranEnc'in kullanım koşullarıyla: metne dokunulmaz, yayıncı ve QuranEnc
+   anılır, sürüm gösterilir) ve Sure Bilgisi (QUL'un İngilizce metni; kaynak ve izin durumu `VERI_KAYNAKLARI.md`'de "Doğrulanamadı" olarak
+   kaydedilir); hepsi aynı `createLangData` yükleyicisini kullanır. Meal İngilizceye geçince konu penceresinin ayet listesindeki meal de İngilizce
+   olur; sure adları için ayrıca dile göre bir ad erişimcisi gerekir (`data/surahs.json`'da İngilizce transliterasyon, `nameSimple`, var).
+   Tefsir (Sa'dî) şimdilik yalnız Türkçe; tefsir Kur'an'ı anlamanın birinci aracı
    olduğundan bu İngilizce kullanıcı için yeterli sayılmaz: İngilizce bir tefsir kaynağı seçilip eklenmeden `AUTO_DETECT` açılmaz (madde 5).
 4. İngilizce arama: sure adları ve meal İngilizce aranabilsin; kelime meali araması arayüz dilindeki dosyayı zaten arıyor (bkz. "Kelime meali verisi"),
    ama İngilizce çekimler (-s, -ed, -ing, "y" / "ies") için kök bulma yok.

@@ -7,6 +7,7 @@
 
 import { ayahArabicText } from "./ayah-panel.js";
 import { escapeHtml } from "./html.js";
+import { t } from "./i18n.js";
 import { getCachedMealData, getMealText, renderMealHTML } from "./meal.js";
 import { closeModal, modalFocus, openModal } from "./modals.js";
 import { goToAyah } from "./page.js";
@@ -17,7 +18,8 @@ import {
   markTopicLinks,
   parseAyahsField,
   parseRelatedTopicsField,
-  topicCategoryLabels,
+  topicCategoryKeys,
+  topicCategoryLabel,
 } from "./topics.js";
 
 // ---------------------------------------------------------------------
@@ -26,8 +28,10 @@ import {
 // Konu çipine veya açıklama metni içindeki <topic data-id> bağlantısına
 // dokununca açılır/gezinir. Veri js/topics.js üzerinden, diğerleriyle aynı
 // tembel-yükle-ve-önbelleğe-al düzeninde geliyor (bkz. openWordMeal'daki
-// Promise.allSettled -- ilk ayet paneli açıldığında data/topics-tr.json
-// (~950KB) indirilir, sonraki açılışlarda önbellekten anında gelir).
+// Promise.allSettled -- ilk ayet paneli açıldığında arayüz dilinin dosyası,
+// data/topics-tr.json ya da data/topics-en.json (~950KB), indirilir, sonraki
+// açılışlarda önbellekten anında gelir). Modalın başlıkları ve etiketleri
+// t() ile arayüz dilinde yazılıyor; konu adları ve açıklamaları dosyadan.
 //
 // Modal tek bir görünüm TÜRÜ etrafında kurulu -- "bir konunun ayrıntısı"
 // -- Sure Bilgisi modalındaki #surah-info-body/#surah-info-detail gibi
@@ -43,9 +47,9 @@ import {
 // sayısı (182 konuda 0). Ana Konu/İlişkili Konu/Alt Konu çiplerinde
 // (topicChipsHTML) VE ayet panelindeki "Konular" etiketlerinde
 // (ayahTopicsRowHTML) aynı biçim kullanılıyor, tek bir yerden.
-function topicChipHTML(t) {
-  const count = parseAyahsField(t.ayahs).length;
-  return `<button type="button" class="topic-chip" data-id="${t.topic_id}">${escapeHtml(t.name)} (${count})</button>`;
+function topicChipHTML(topic) {
+  const count = parseAyahsField(topic.ayahs).length;
+  return `<button type="button" class="topic-chip" data-id="${topic.topic_id}">${escapeHtml(topic.name)} (${count})</button>`;
 }
 
 function topicChipsHTML(ids, index) {
@@ -64,7 +68,7 @@ function topicAyahRefLabel(surah, ayah) {
 // Bir konuya bağlı ayetlerin tamamı, alt alta -- her biri kendi Arapça
 // metni (ayahArabicText, sayfa bağımsız) + kendi meali (meal.js,
 // surah-info-detail'deki .info-detail-ayah düzeniyle birebir aynı) + kendi
-// "Mushaf'ta Ayete Git" butonuyla.
+// "Mushaf'ta Ayete Git" (common.gotoverse) butonuyla.
 function topicAyahListHTML(ayahList) {
   const mealData = getCachedMealData();
   return ayahList
@@ -77,7 +81,7 @@ function topicAyahListHTML(ayahList) {
           ${arabicHTML}
           ${renderMealHTML(getMealText(mealData, surah, ayah))}
           <div class="info-detail-ayah-actions">
-            <button type="button" class="info-detail-goto-btn" data-goto-surah="${surah}" data-goto-ayah="${ayah}">Mushaf'ta Ayete Git</button>
+            <button type="button" class="info-detail-goto-btn" data-goto-surah="${surah}" data-goto-ayah="${ayah}">${escapeHtml(t("common.gotoverse"))}</button>
           </div>
         </div>`;
     })
@@ -98,43 +102,43 @@ function topicAyahListHTML(ayahList) {
 // renderTopicsModalView), burada tekrar edilmiyor.
 function topicDetailBodyHTML(topicId) {
   const index = getTopicsIndex();
-  const t = index && index.byId.get(topicId);
-  if (!t) return `<p class="word-meal-loading">Konu bulunamadı.</p>`;
+  const topic = index && index.byId.get(topicId);
+  if (!topic) return `<p class="word-meal-loading">${escapeHtml(t("topics.missing"))}</p>`;
 
-  const arabicNameHTML = t.arabic_name ? `<div class="info-name-arabic" lang="ar">${escapeHtml(t.arabic_name)}</div>` : "";
+  const arabicNameHTML = topic.arabic_name ? `<div class="info-name-arabic" lang="ar">${escapeHtml(topic.arabic_name)}</div>` : "";
 
-  const badgeClassFor = { Ontoloji: "ontology", Tematik: "thematic", Genel: "general" };
-  const badgesHTML = `<div class="topic-badges">${topicCategoryLabels(t)
-    .map((label) => `<span class="topic-badge topic-badge--${badgeClassFor[label]}">${label}</span>`)
+  // Rozetin sınıfı dilden bağımsız anahtardan (ontology / thematic / general), metni arayüz dilinden geliyor.
+  const badgesHTML = `<div class="topic-badges">${topicCategoryKeys(topic)
+    .map((key) => `<span class="topic-badge topic-badge--${key}">${escapeHtml(topicCategoryLabel(key))}</span>`)
     .join("")}</div>`;
 
-  const descriptionHTML = t.description
-    ? `<div class="wm-section"><div class="wm-section-label">Açıklama</div><div class="topic-description">${markTopicLinks(markArabicSpans(t.description))}</div></div>`
+  const descriptionHTML = topic.description
+    ? `<div class="wm-section"><div class="wm-section-label">${escapeHtml(t("topics.description"))}</div><div class="topic-description">${markTopicLinks(markArabicSpans(topic.description))}</div></div>`
     : "";
 
   // Aynı id iki farklı ana-konu alanında birden görünmüyor (bkz.
   // test/topics_test.mjs), ama yine de Set ile tekilleştirmek ucuz ve
   // güvenli bir ek güvence.
-  const parentIds = [...new Set([t.thematic_parent_id, t.ontology_parent_id, t.parent_id].filter((id) => id != null))];
+  const parentIds = [...new Set([topic.thematic_parent_id, topic.ontology_parent_id, topic.parent_id].filter((id) => id != null))];
   const parentHTML = parentIds.length
-    ? `<div class="wm-section"><div class="wm-section-label">Ana Konu</div><div class="topic-chip-row">${topicChipsHTML(parentIds, index)}</div></div>`
+    ? `<div class="wm-section"><div class="wm-section-label">${escapeHtml(t("topics.parent"))}</div><div class="topic-chip-row">${topicChipsHTML(parentIds, index)}</div></div>`
     : "";
 
-  const relatedIds = parseRelatedTopicsField(t.related_topics);
+  const relatedIds = parseRelatedTopicsField(topic.related_topics);
   const relatedHTML = relatedIds.length
-    ? `<div class="wm-section"><div class="wm-section-label">İlişkili Konular</div><div class="topic-chip-row">${topicChipsHTML(relatedIds, index)}</div></div>`
+    ? `<div class="wm-section"><div class="wm-section-label">${escapeHtml(t("topics.related"))}</div><div class="topic-chip-row">${topicChipsHTML(relatedIds, index)}</div></div>`
     : "";
 
   const childIds = index.childrenOf.get(topicId) || [];
   const childHTML = childIds.length
-    ? `<div class="wm-section"><div class="wm-section-label">Alt Konular</div><div class="topic-chip-row">${topicChipsHTML(childIds, index)}</div></div>`
+    ? `<div class="wm-section"><div class="wm-section-label">${escapeHtml(t("topics.children"))}</div><div class="topic-chip-row">${topicChipsHTML(childIds, index)}</div></div>`
     : "";
 
-  const ayahList = parseAyahsField(t.ayahs).sort((a, b) => a.surah - b.surah || a.ayah - b.ayah);
+  const ayahList = parseAyahsField(topic.ayahs).sort((a, b) => a.surah - b.surah || a.ayah - b.ayah);
   const ayahsHTML = `
     <div class="wm-section">
-      <div class="wm-section-label">Ayetler${ayahList.length ? ` (${ayahList.length})` : ""}</div>
-      ${ayahList.length ? topicAyahListHTML(ayahList) : `<p class="word-meal-empty">Bu konuya bağlı ayet bulunamadı.</p>`}
+      <div class="wm-section-label">${escapeHtml(t("topics.verses"))}${ayahList.length ? ` (${ayahList.length})` : ""}</div>
+      ${ayahList.length ? topicAyahListHTML(ayahList) : `<p class="word-meal-empty">${escapeHtml(t("topics.noverses"))}</p>`}
     </div>`;
 
   return `${arabicNameHTML}${badgesHTML}${descriptionHTML}${parentHTML}${relatedHTML}${childHTML}${ayahsHTML}`;
@@ -148,15 +152,15 @@ function renderTopicsModalView() {
   const stack = state.topicsModal.stack;
   const topicId = stack[stack.length - 1];
   const index = getTopicsIndex();
-  const t = index && index.byId.get(topicId);
-  els.topicsModalTitle.textContent = t ? t.name : "Konu";
+  const topic = index && index.byId.get(topicId);
+  els.topicsModalTitle.textContent = topic ? topic.name : t("topics.title");
   els.topicsModalBack.hidden = stack.length <= 1;
   els.topicsModalBody.innerHTML = topicDetailBodyHTML(topicId);
   els.topicsModalBody.scrollTop = 0;
 }
 
 // Ayet panelindeki bir konu etiketinden -- her zaman KÖKTEN (yığın
-// sıfırlanır) açılır. topics-tr.json bu noktada zaten yüklü olmak zorunda
+// sıfırlanır) açılır. Konu verisi (topics-tr.json / topics-en.json) bu noktada zaten yüklü olmak zorunda
 // -- etiketin kendisi ancak veri yüklendikten sonra render ediliyor (bkz.
 // ayahTopicsRowHTML), o yüzden burada ayrıca bir yükleniyor durumu yok.
 function openTopicsModal(topicId) {
