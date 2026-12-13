@@ -254,7 +254,7 @@ for (const { file, need } of USER_DOCS) {
     "github.com": "altbilgideki kaynak kod / VERI_KAYNAKLARI.md bağlantıları ve DigitalKhatt kaynağına yorum",
     "digitalkhatt.org": "dizgi tekniğinin kaynağı (yorum)",
     "www.w3.org": "SVG ad alanı tanımlayıcıları (ağ isteği değil)",
-    "quranenc.com": "Sa'dî tefsiri atıf bağlantısı (kullanıcı tıklarsa açılır)",
+    "quranenc.com": "Sa'dî tefsiri ve İngilizce meal atıf bağlantıları (kullanıcı tıklarsa açılır)",
   };
   const files = ["index.html", "sw.js", "manifest.json", ...listDir("js", /\.js$/), ...listDir("css", /\.css$/)].filter(exists);
   const hosts = new Map();

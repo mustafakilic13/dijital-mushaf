@@ -88,6 +88,9 @@ const state = {
   // full re-render on each push/pop is enough; no second DOM panel needed.
   topicsModal: {
     stack: [],
+    // The meal file of the interface language failed to load for the topic window that is open (see openTopicsModal):
+    // its verses are shown without a translation instead of waiting for a file that is not coming.
+    mealFailed: false,
   },
 
   // Ezber -> Oku/Yaz's shared "study session" state -- null while neither

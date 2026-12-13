@@ -29,8 +29,8 @@ tests or send a change, see [CONTRIBUTING.md](CONTRIBUTING.md).
   no server of our own.
 - **The interface is Turkish, with an English one in progress.** Turkish texts
   stay where they are written; English texts come from a table, so far for the
-  page shell, the word-by-word translation and the topic index (see "Interface
-  language").
+  page shell, the word-by-word translation, the topic index and the translation
+  (see "Interface language").
 
 ## Repository map
 
@@ -210,9 +210,13 @@ order.
   `createLangData({ tr: "...", en: "..." })` gives `load`, `get` and `isReady`,
   which use the interface language when none is passed, keep one cache entry
   per file and fall back to the Turkish file for a language without its own.
-  So far the word-by-word translation and the topic index have an English
-  file; the translation, the tafsir and the surah information are Turkish
-  only.
+  So far the word-by-word translation, the topic index and the translation
+  have an English file; the tafsir and the surah information are Turkish only.
+- The English translation (`data/meal-en.json`) has footnotes, and its source
+  (QuranEnc) asks that the publisher, the source and the version are named
+  where the text is shown. `js/meal.js` therefore draws the footnotes below
+  the text and a credit line under it, and search still reads the Turkish file
+  (see section 3 of [VERI_KAYNAKLARI.md](VERI_KAYNAKLARI.md)).
 - To add a language, copy `js/strings-en.js`, translate the values and
   register the table in `js/i18n.js`.
 
@@ -254,7 +258,8 @@ is needed by the module named.
 | `data/surah-pages.json` | The start page of every surah | start-up | `tools/build_data.py` |
 | `data/juz.json`, `data/hizb.json`, `data/rub.json`, `data/manzil.json` | Where every navigation unit starts | start-up | `tools/build_data.py` |
 | `data/ruku.json` | Ruku boundaries (they colour the verse numbers) | start-up | QUL resource, no script |
-| `data/meal.json` | The translation | `js/meal.js` | QUL resource |
+| `data/meal.json` | The translation, Turkish | `js/meal.js` | QUL resource |
+| `data/meal-en.json` | The translation, English, with footnotes | `js/meal.js` | QuranEnc download, built by `tools/build_meal_en.py` |
 | `data/word-meal.json` | The word-by-word translation, Turkish | `js/wordmeal.js` | QUL resource, fixed by `tools/patch_word_meal.py` |
 | `data/word-meal-en.json` | The word-by-word translation, English | `js/wordmeal.js` | QUL resource, cleaned by `tools/build_word_meal_en.py` |
 | `data/tafsir-saadi.json` | The tafsir of as-Sa'di | `js/tafsir.js` | QUL resource |
@@ -341,8 +346,8 @@ kinds:
 - **Whole-data scans:** `test/full_corpus_test.mjs` renders all 604 pages in
   Node and checks the layout, and several other tests walk through every entry
   of a data file, for example `test/word_meal_en_test.mjs` (the English
-  word-by-word translation) and `test/topics_en_test.mjs` (the English topic
-  index).
+  word-by-word translation), `test/topics_en_test.mjs` (the English topic
+  index) and `test/meal_en_test.mjs` (the English translation).
 - **Structure:** `test/modul_siniri_test.mjs` enforces the dependency rules
   above.
 - **Documentation:** `test/readme_test.mjs`, `test/belge_baglantilari_test.mjs`,

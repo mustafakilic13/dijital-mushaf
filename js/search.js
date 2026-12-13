@@ -444,14 +444,19 @@ export function tafsirEntries(data) {
   return out;
 }
 
-// data/meal.json ({ "s:a": {t} }) -> buildTextIndex girdisi.
+// data/meal.json ya da data/meal-en.json ({ "s:a": {t} }) -> buildTextIndex girdisi. Arama şimdilik yalnızca Türkçe dosyayı
+// veriyor (js/app.js); işlev İngilizce dosyaya da hazır: o dosya iki şey ekliyor, dipnotlu ayetin metninde "[2]" gibi dipnot
+// işaretleri (indekse yalnızca sözcükler girer, işaretler atılır) ve dosyanın başında ayet olmayan bir "_info" anahtarı
+// (atlanır). Türkçe dosyada ikisi de yok: çıktısı değişmedi.
 export function mealEntries(mealData) {
   const out = [];
   for (const key in mealData) {
-    const t = mealData[key] && mealData[key].t;
+    if (!/^\d+:\d+$/.test(key)) continue;
+    const entry = mealData[key];
+    const t = entry && entry.t;
     if (!t) continue;
     const [s, a] = key.split(":");
-    out.push({ surah: parseInt(s, 10), ayah: parseInt(a, 10), text: t.trim() });
+    out.push({ surah: parseInt(s, 10), ayah: parseInt(a, 10), text: (entry.f ? t.replace(/\[\d+\]/g, "") : t).trim() });
   }
   return out;
 }

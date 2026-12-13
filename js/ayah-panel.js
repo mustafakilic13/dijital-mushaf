@@ -10,7 +10,7 @@ import { syncAyahNav } from "./ayah-nav.js";
 import { escapeHtml } from "./html.js";
 import { getLang, t } from "./i18n.js";
 import { ayahBounds, ayahWordRange } from "./lookup.js";
-import { getCachedMealData, getMealText, isMealDataReady, loadMealData, renderMealHTML } from "./meal.js";
+import { getCachedMealData, getMealNotes, getMealText, isMealDataReady, loadMealData, renderMealHTML } from "./meal.js";
 import { layoutPageContainer, mountClosedPage } from "./page-layout.js";
 import { showPage } from "./page.js";
 import { els, state } from "./state.js";
@@ -181,7 +181,9 @@ function ayahTopicsRowHTML(surah, ayah) {
 function ayahPanelBodyHTML(ayah) {
   const rawWords = ayahRawWords(ayah.surah, ayah.ayah);
   const cards = buildWordMealCards(rawWords, getCachedWordMealData(), ayah.surah, ayah.ayah);
-  const mealText = getMealText(getCachedMealData(), ayah.surah, ayah.ayah);
+  const mealData = getCachedMealData();
+  const mealText = getMealText(mealData, ayah.surah, ayah.ayah);
+  const mealNotes = getMealNotes(mealData, ayah.surah, ayah.ayah);
 
   // Tefsir başlangıçta kapalı: düğmeler baştan aria-expanded="false" ile geliyor (ekran okuyucu düğmeyi
   // "daraltılmış" diye okusun); sonraki durum updateTafsirTabsUI'de.
@@ -195,8 +197,8 @@ function ayahPanelBodyHTML(ayah) {
       ${renderWordMealCardsHTML(cards)}
     </div>
     <div class="wm-section">
-      <div class="wm-section-label">Meal</div>
-      ${renderMealHTML(mealText)}
+      <div class="wm-section-label">${escapeHtml(t("meal.label"))}</div>
+      ${renderMealHTML(mealText, mealNotes)}
     </div>
     <div class="wm-section">
       <div class="wm-section-label">Tefsir</div>

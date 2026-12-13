@@ -5,10 +5,10 @@
 // işlev gövdelerinde (çağrı anında) kullanılıyor; modül değerlendirilirken, üst düzeyde, başka bir uygulama modülünden ad okumayın
 // (test/modul_siniri_test.mjs bunu denetler; bkz. GELISTIRICI.md "Modül haritası").
 
-import { ayahArabicText } from "./ayah-panel.js";
+import { ayahArabicText, WORD_MEAL_LOADING_HTML } from "./ayah-panel.js";
 import { escapeHtml } from "./html.js";
 import { t } from "./i18n.js";
-import { getCachedMealData, getMealText, renderMealHTML } from "./meal.js";
+import { getCachedMealData, getMealNotes, getMealText, isMealDataReady, loadMealData, renderMealHTML } from "./meal.js";
 import { closeModal, modalFocus, openModal } from "./modals.js";
 import { goToAyah } from "./page.js";
 import { els, state } from "./state.js";
@@ -79,13 +79,18 @@ function topicAyahListHTML(ayahList) {
         <div class="info-detail-ayah">
           <div class="info-detail-ayah-ref">${escapeHtml(topicAyahRefLabel(surah, ayah))}</div>
           ${arabicHTML}
-          ${renderMealHTML(getMealText(mealData, surah, ayah))}
+          ${renderMealHTML(getMealText(mealData, surah, ayah), getMealNotes(mealData, surah, ayah))}
           <div class="info-detail-ayah-actions">
             <button type="button" class="info-detail-goto-btn" data-goto-surah="${surah}" data-goto-ayah="${ayah}">${escapeHtml(t("common.gotoverse"))}</button>
           </div>
         </div>`;
     })
     .join("");
+}
+
+// Bir konuya bağlı ayetler, sure ve ayet sırasıyla (kaynak alandaki sıra her konuda sure/ayet sırası değil).
+function sortedAyahList(topic) {
+  return parseAyahsField(topic.ayahs).sort((a, b) => a.surah - b.surah || a.ayah - b.ayah);
 }
 
 // Bir konunun tam ayrıntı görünümü: Arapça adı, Ontoloji/Tematik/Genel
@@ -134,11 +139,21 @@ function topicDetailBodyHTML(topicId) {
     ? `<div class="wm-section"><div class="wm-section-label">${escapeHtml(t("topics.children"))}</div><div class="topic-chip-row">${topicChipsHTML(childIds, index)}</div></div>`
     : "";
 
-  const ayahList = parseAyahsField(topic.ayahs).sort((a, b) => a.surah - b.surah || a.ayah - b.ayah);
+  const ayahList = sortedAyahList(topic);
+  // Meal dosyası yüklüyse ayetler hemen basılır (ayet panelinden gelen her yol böyle: panel üç veriyi bekleyip açılıyor).
+  // Değilse (arama yalnızca Türkçe mealı ısıtıyor; İngilizce arayüzde İngilizce dosya o an yok) yerine bir yükleniyor
+  // satırı konur ve dosya gelince openTopicsModal'ın başlattığı fillTopicVerses onu ayetlerle değiştirir. Yükleme
+  // başarısız olduysa (mealFailed) ayetler mealsız, "meal bulunamadı" satırlarıyla basılır: bekleyen bir şey kalmaz.
+  const versesPending = !isMealDataReady() && !state.topicsModal.mealFailed;
+  const versesHTML = !ayahList.length
+    ? `<p class="word-meal-empty">${escapeHtml(t("topics.noverses"))}</p>`
+    : versesPending
+      ? `<div data-verses-pending>${WORD_MEAL_LOADING_HTML}</div>`
+      : topicAyahListHTML(ayahList);
   const ayahsHTML = `
     <div class="wm-section">
       <div class="wm-section-label">${escapeHtml(t("topics.verses"))}${ayahList.length ? ` (${ayahList.length})` : ""}</div>
-      ${ayahList.length ? topicAyahListHTML(ayahList) : `<p class="word-meal-empty">${escapeHtml(t("topics.noverses"))}</p>`}
+      ${versesHTML}
     </div>`;
 
   return `${arabicNameHTML}${badgesHTML}${descriptionHTML}${parentHTML}${relatedHTML}${childHTML}${ayahsHTML}`;
@@ -159,14 +174,40 @@ function renderTopicsModalView() {
   els.topicsModalBody.scrollTop = 0;
 }
 
-// Ayet panelindeki bir konu etiketinden -- her zaman KÖKTEN (yığın
+// Bekleyen ayet satırını (topicDetailBodyHTML'in koyduğu [data-verses-pending]) yığının TEPESİNDEKİ konunun ayetleriyle
+// değiştirir. Gövdeyi baştan basmaz: kullanıcı bu arada kaydırdıysa ya da bir şeye odaklandıysa yeri bozulmasın. Modal
+// bu arada kapandıysa (yığın boş) ya da bekleyen satır kalmadıysa (başka bir konuya gidildi ve o zaten mealla basıldı)
+// hiçbir şey yapmaz; başka bir konuya gidildiyse ve onun da ayet satırı bekliyorsa onunkini doldurur.
+function fillTopicVerses() {
+  const pending = els.topicsModalBody.querySelector("[data-verses-pending]");
+  if (!pending) return;
+  const stack = state.topicsModal.stack;
+  const index = getTopicsIndex();
+  const topic = stack.length && index && index.byId.get(stack[stack.length - 1]);
+  if (!topic) return;
+  pending.insertAdjacentHTML("afterend", topicAyahListHTML(sortedAyahList(topic)));
+  pending.remove();
+}
+
+// Ayet panelindeki bir konu etiketinden ya da aramadan (konu sonucu / konu çipi) -- her zaman KÖKTEN (yığın
 // sıfırlanır) açılır. Konu verisi (topics-tr.json / topics-en.json) bu noktada zaten yüklü olmak zorunda
 // -- etiketin kendisi ancak veri yüklendikten sonra render ediliyor (bkz.
-// ayahTopicsRowHTML), o yüzden burada ayrıca bir yükleniyor durumu yok.
+// ayahTopicsRowHTML), arama da konuları kendi açılışında yüklüyor; o yüzden konu verisi için ayrıca bir yükleniyor durumu yok.
+// Meal için var: ayet paneli meali bekleyip açılıyor ama arama yalnızca Türkçe mealı yüklüyor, İngilizce arayüzde
+// aramadan açılan konunun ayetleri İngilizce dosya gelene kadar bekler (aksi halde hepsi "meal bulunamadı" görünürdü).
+// Yükleme başarısız olursa (mealFailed) ayetler mealsız basılır; bir sonraki açılış yeniden dener.
 function openTopicsModal(topicId) {
   state.topicsModal.stack = [topicId];
+  state.topicsModal.mealFailed = false;
   renderTopicsModalView();
   openModal(els.topicsModal);
+  if (!isMealDataReady()) {
+    loadMealData().then(fillTopicVerses, (err) => {
+      console.error(err);
+      state.topicsModal.mealFailed = true;
+      fillTopicVerses();
+    });
+  }
 }
 
 function pushTopicsModalTopic(topicId) {

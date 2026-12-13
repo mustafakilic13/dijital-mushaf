@@ -125,6 +125,11 @@ export const STRINGS_TR = {
   "wordmeal.label": "Kelime Meali",
   "wordmeal.empty": "Bu ayet için kelime meali bulunamadı.",
 
+  // Ayet paneli: meal (ve altındaki dipnotlar; Türkçe mealde dipnot yok, İngilizcede var)
+  "meal.label": "Meal",
+  "meal.empty": "Bu ayet için meal bulunamadı.",
+  "meal.notes": "Dipnotlar",
+
   // Konu Fihristi: ayet paneli satırı ve konu penceresi
   "topics.label": "Konular",
   "topics.title": "Konu",

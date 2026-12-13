@@ -70,7 +70,9 @@ async function main() {
       openModal: (onOpen) => openModal(els.aramaModal, { onOpen }),
       closeModal: () => closeModal(els.aramaModal),
       nav: { goToAyah, goToSurah, goToJuz: goToJuzNum, goToPage, openTopic: openTopicsModal },
-      loadMealData,
+      // Arama meal metnini şimdilik yalnızca Türkçe dosyadan arıyor: İngilizce metnin (QuranEnc) atıf satırı arama sonuçlarında
+      // henüz yok ve İngilizce arama (diyakritik katlama, arayüz metinleri) ayrı bir yama; bkz. VERI_KAYNAKLARI.md bölüm 3.
+      loadMealData: () => loadMealData("tr"),
       loadWordMealData,
       loadTopicsData,
       ayahRawWords: ayahRawWordsAnywhere,

@@ -123,6 +123,11 @@ export const STRINGS_EN = {
   "wordmeal.label": "Word by Word",
   "wordmeal.empty": "No word-by-word translation was found for this verse.",
 
+  // Verse panel: translation (and the footnotes under it; the Turkish translation has none, the English one does)
+  "meal.label": "Translation",
+  "meal.empty": "No translation was found for this verse.",
+  "meal.notes": "Footnotes",
+
   // Topic Index: verse panel row and topic window
   "topics.label": "Topics",
   "topics.title": "Topic",

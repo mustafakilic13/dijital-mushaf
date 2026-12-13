@@ -339,7 +339,18 @@ section in search results, it displays the line "Türkçe çeviri: QuranEnc.com
 (Kur'an-ı Kerim Ansiklopedisi), sürüm V1.0.0." (Turkish for "Turkish
 translation: QuranEnc.com (Encyclopedia of the Noble Qur'an), version
 V1.0.0."; the version is the one shown in QuranEnc's list, but that the copy is
-that version was not verified). In addition, next to the "Kaynak Kod — GitHub"
+that version was not verified). The English translation (`data/meal-en.json`)
+is QuranEnc.com's "English Translation - Noor International Center" (the
+Saheeh International translation;
+https://quranenc.com/en/browse/english_saheeh), version 1.1.2, republished
+without any change under the same conditions (`VERI_KAYNAKLARI.md`,
+section 3). Wherever it is shown (the verse panel and the verse lists of the
+Topic Index and Surah Info windows) the app puts this line under it:
+"Saheeh International (Noor International Center), via QuranEnc.com,
+version 1.1.2"; search results still show the Turkish translation.
+QuranEnc's list shows a newer version (V1.1.3) that we could not check, and
+QuranEnc does not name a translator (open item 13 in `VERI_KAYNAKLARI.md`).
+In addition, next to the "Kaynak Kod — GitHub"
 link under the Ezber window there is a "Kaynaklar ve lisanslar" link that goes
 to `VERI_KAYNAKLARI.md` on GitHub; the Topic Index window and the English
 word-by-word cards do not yet credit the Corpus directly

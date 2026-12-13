@@ -301,7 +301,17 @@ numarası ve değişiklik yapmama şartlarıyla yeniden yayımlanabiliyor (ayrı
 tefsir metninin altında ve arama sonuçlarında "Tefsir (Sa'dî)" bölümünün
 başında "Türkçe çeviri: QuranEnc.com (Kur'an-ı Kerim Ansiklopedisi), sürüm
 V1.0.0." satırı çıkıyor (sürüm, QuranEnc'in
-listesinde görünen sürümdür, kopyanın o sürüm olduğu doğrulanmadı). Ayrıca
+listesinde görünen sürümdür, kopyanın o sürüm olduğu doğrulanmadı). İngilizce
+meal (`data/meal-en.json`) de QuranEnc.com'dan: "English Translation - Noor
+International Center" (Saheeh International;
+https://quranenc.com/en/browse/english_saheeh), sürüm 1.1.2; aynı şartlarla ve
+hiç değiştirilmeden yeniden yayımlanıyor (`VERI_KAYNAKLARI.md`, bölüm 3).
+Gösterildiği yerlerde (ayet paneli, Konu Fihristi ve Sure Bilgisi
+pencerelerinin ayet listeleri) altında "Saheeh International (Noor
+International Center), via QuranEnc.com, version 1.1.2" satırı çıkıyor; arama
+sonuçları şimdilik Türkçe meali gösteriyor. QuranEnc'in listesi daha yeni bir
+sürüm (V1.1.3) yazıyor ve bunu kontrol edemedik; QuranEnc çevirmen adı
+vermiyor (`VERI_KAYNAKLARI.md`, açık iş 13). Ayrıca
 Ezber penceresinin altındaki "Kaynak Kod — GitHub" bağlantısının yanında,
 GitHub'daki `VERI_KAYNAKLARI.md`'ye giden bir "Kaynaklar ve lisanslar"
 bağlantısı var; Konu Fihristi penceresinde ve İngilizce kelime meali

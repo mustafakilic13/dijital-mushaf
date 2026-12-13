@@ -150,7 +150,7 @@ Bu bölümün kısa bir İngilizce özeti [ARCHITECTURE.md](ARCHITECTURE.md)'de:
 Kendi başına duran kütüphane modülleri (`js/justify.js`, `render.js`, `wordmeal.js`, `meal.js`, `tafsir.js`, `surahinfo.js`,
 `topics.js`, `search.js`, `arama.js`, `modal-odak.js`, `sekme-gezintisi.js`, `liste-gezintisi.js`, `izgara-gezintisi.js`,
 `ayet-gezgini.js`, `i18n.js`, `strings-tr.js`, `strings-en.js`, `lang-data.js`) uygulama durumuna (`state` / `els`) bağlanmaz; ortak
-bağımlılıkları `js/html.js` ve dil katmanıdır (`i18n.js` yalnızca iki metin tablosuna, `lang-data.js` yalnızca `i18n.js`'e, `wordmeal.js` ayrıca
+bağımlılıkları `js/html.js` ve dil katmanıdır (`i18n.js` yalnızca iki metin tablosuna, `lang-data.js` yalnızca `i18n.js`'e, `wordmeal.js` ve `meal.js` ayrıca
 `i18n.js` ve `lang-data.js`'e bağlanır). Bir işlevin yerini bulmak için: `grep -n "function ad(" js/*.js`.
 
 **Çevrimsel içe aktarma ve tek kural.** Uygulama modülleri birbirini kısmen karşılıklı kullanıyor (ör. `page.js` <-> `ayah-panel.js`
@@ -209,10 +209,10 @@ TalkBack) denenmedi; bu doğrulama araçları depoda yok -- depoda kalan koruma 
 
 Uygulama Türkçe doğdu; dışarıdan gelecek katkıcılar ve test edenler de kullanabilsin diye ikinci bir arayüz dili (İngilizce) ekleniyor. Bu
 bölüm altyapıyı anlatır: `index.html`'deki sabit metinler -- başlıklar, düğme adları, `aria-label`'lar, yer tutucular, belge başlığı -- ve dile
-göre ayrı veri dosyalarının yüklenmesi (`js/lang-data.js`; kullanıcıları kelime meali ve Konu Fihristi). Öteki veriler (meal, Sure Bilgisi, tefsir) ve
+göre ayrı veri dosyalarının yüklenmesi (`js/lang-data.js`; kullanıcıları kelime meali, Konu Fihristi ve meal). Öteki veriler (Sure Bilgisi, tefsir) ve
 modüllerin çalışma anında yazdığı metinler sonraki yamaların işi (sınır "Şu an ne var, ne yok"ta, iş listesi "Yapılacaklar"da). Kısa İngilizce özeti
 [ARCHITECTURE.md](ARCHITECTURE.md)'de ("Interface language"); kod `js/i18n.js`, `js/strings-tr.js`, `js/strings-en.js`, `js/lang-data.js`; koruma
-`test/i18n_test.mjs`, `test/lang_data_test.mjs`, `test/word_meal_en_test.mjs`, `test/topics_en_test.mjs`.
+`test/i18n_test.mjs`, `test/lang_data_test.mjs`, `test/word_meal_en_test.mjs`, `test/topics_en_test.mjs`, `test/meal_en_test.mjs`.
 
 **Tasarım: Türkçe metin yerinde kalır.** `index.html` Türkçe metni olduğu gibi taşır; çevrilecek öğeye bir işaret konur: `data-i18n="anahtar"`
 (öğenin metni) ya da `data-i18n-aria-label`, `data-i18n-title`, `data-i18n-placeholder`, `data-i18n-content` (o öznitelik). `applyStaticTexts`
@@ -227,25 +227,29 @@ AYNI anahtarlar AYNI sırada durur (satır satır karşılaştırılabilsin); an
 `yaz.letter.alef`); metinde `{ad}` imi olabilir (`t()` doldurur); değer boş olmaz, başında ve sonunda boşluk taşımaz. Türkçe tablo
 `index.html`'deki Türkçe metinle aynıdır (biri düzeltilip öteki unutulursa test söyler). İngilizce tabloda Türkçe harf bulunmaz ve İngilizce
 Türkçenin kopyası olmaz (iki dilde de aynı yazılan "Hizb", "Rub" gibi birkaç terim testte bilinen istisna olarak listeli). Anahtarlar şimdilik
-`index.html`'deki 87 sabit metni, ayet panelindeki iki kelime meali metnini (`wordmeal.label`, `wordmeal.empty`) ve Konu Fihristi'nin on üç metnini
+`index.html`'deki 87 sabit metni, ayet panelindeki iki kelime meali metnini (`wordmeal.label`, `wordmeal.empty`), Konu Fihristi'nin on üç metnini
 (`topics.label`, `topics.title`, `topics.missing`, `topics.ontology`, `topics.thematic`, `topics.general`, `topics.description`, `topics.parent`,
-`topics.related`, `topics.children`, `topics.verses`, `topics.noverses` ve ortak `common.gotoverse`) kapsıyor (toplam 102).
+`topics.related`, `topics.children`, `topics.verses`, `topics.noverses` ve ortak `common.gotoverse`) ve meal'in üç metnini (`meal.label`,
+`meal.empty`, `meal.notes`) kapsıyor (toplam 105).
 
 **Çalışma anında yazılan metin: `t()`.** Ekrana Türkçe bir dizgi yazan modül onu `t("anahtar", { ad: değer })` ile yazar. Anahtar sırayla etkin
 dilin tablosunda, Türkçe tabloda, en sonunda anahtarın kendisi olarak çözülür: eksik bir İngilizce metin Türkçe görünür, eksik anahtar ekranda
 anahtar olarak görünür (ikisini de test yayına çıkmadan yakalar). Dil değişince `document` üzerinde `mushaf:langchange` olayı (`detail.lang`)
-gönderilir; ekranda duran bir görünüm kendini yeniden çizmek için bunu dinler. Şimdilik dört modül `t()` kullanıyor: `js/wordmeal.js` (boş kart iletisi,
-`wordmeal.empty`), `js/ayah-panel.js` (panelin "Kelime Meali" bölüm etiketi `wordmeal.label` ve konu etiketi satırının adı `topics.label`),
+gönderilir; ekranda duran bir görünüm kendini yeniden çizmek için bunu dinler. Şimdilik beş modül `t()` kullanıyor: `js/wordmeal.js` (boş kart iletisi,
+`wordmeal.empty`), `js/meal.js` (boş meal iletisi `meal.empty` ve dipnot listesinin adı `meal.notes`), `js/ayah-panel.js` (panelin "Kelime Meali"
+bölüm etiketi `wordmeal.label`, "Meal" bölüm etiketi `meal.label` ve konu etiketi satırının adı `topics.label`),
 `js/topics-modal.js` (Konu Fihristi penceresinin başlığı, bölüm başlıkları, boş durum iletileri ve "Mushaf'ta Ayete Git" düğmesi: `topics.*`,
 `common.gotoverse`) ve `js/topics.js` (rozet adları `topics.ontology` / `topics.thematic` / `topics.general`, `topicCategoryLabel`); `getLang()`'i ayrıca
 `js/ayah-panel.js` (konu etiketlerinin sıralaması: `localeCompare(…, dil)`) ve `js/arama.js` (aramanın popüler konu çipleri: `popularTopics`)
 doğrudan okuyor. Öteki modüllerin geçişi ayrı yamalarda, kümeler hâlinde yapılacak.
 
 **Dile göre veri: `js/lang-data.js`.** Bazı içerik arayüz diline göre AYRI bir JSON dosyasında durur (şimdilik kelime meali: `data/word-meal.json`
-Türkçe, `data/word-meal-en.json` İngilizce; Konu Fihristi: `data/topics-tr.json` Türkçe, `data/topics-en.json` İngilizce). İçeriğin sahibi modül bir
+Türkçe, `data/word-meal-en.json` İngilizce; Konu Fihristi: `data/topics-tr.json` Türkçe, `data/topics-en.json` İngilizce; meal: `data/meal.json`
+Türkçe, `data/meal-en.json` İngilizce). İçeriğin sahibi modül bir
 yükleyici kurar, `createLangData({ tr: "data/x.json", en: "data/x-en.json" })`, ve `loadXData()`, `getCachedXData()`, `isXDataReady()` adlı ince
-sarmalayıcılar dışa aktarır; uygulamanın geri kalanı bunları ARGÜMANSIZ çağırır ve arayüz dilinin dosyasını alır (`js/wordmeal.js` ve `js/topics.js`
-böyle yazıldı; çağıran kodlar -- ayet paneli, arama, Ezber, konu penceresi -- değişmedi). Yükleyicinin sözleşmesi:
+sarmalayıcılar dışa aktarır; uygulamanın geri kalanı bunları ARGÜMANSIZ çağırır ve arayüz dilinin dosyasını alır (`js/wordmeal.js`, `js/topics.js` ve `js/meal.js`
+böyle yazıldı; çağıran kodlar -- ayet paneli, arama, Ezber, konu penceresi -- değişmedi; tek bilinçli istisna aramanın meali: `js/app.js`
+`loadMealData("tr")` verir, bkz. "Meal verisi"). Yükleyicinin sözleşmesi:
 
 - `load(lang)`, `get(lang)`, `isReady(lang)`, `fileFor(lang)`: `lang` verilmezse `getLang()` (arayüz dili) kullanılır; açık bir dil argümanı arayüz
   dilini geçersiz kılar;
@@ -265,7 +269,7 @@ dizini (`buildTopicsSearchIndex`, `js/arama.js`'te `lazy`) ise ilk aramadaki dil
 Yeni bir içeriği iki dile açmak için: ikinci dosyayı `data/` altına koyun, sahibi modüldeki tek önbellek değişkenini (`cachedData`, `dataPromise`)
 `createLangData` yükleyicisine ve üç sarmalayıcıya çevirin, `VERI_KAYNAKLARI.md`'ye satırı ve `ARCHITECTURE.md`'nin veri tablosuna satırı ekleyin,
 dosyayı `sw.js`'te `PRECACHE_URLS`'e koymayın ama `test/sw_test.mjs`'teki "PRECACHE_URLS ikincil/büyük verileri İÇERMİYOR" denetiminin `secondary` listesine yazın, `test/lang_data_test.mjs`'e kablo kontrolü ve
-`word_meal_en_test.mjs` / `topics_en_test.mjs` gibi bir veri testi ekleyin.
+`word_meal_en_test.mjs` / `topics_en_test.mjs` / `meal_en_test.mjs` gibi bir veri testi ekleyin.
 
 **Dil seçimi.** `initLanguage()`, `main()`'in ilk işi (`js/app.js`): veri yüklenmeden önce çalışır ve hiçbir koşulda fırlatmaz (dil, Kur'an'ın
 açılmasını durduramaz; erişilemeyen ya da bozuk `localStorage` normal sayılır). Öncelik sırası:
@@ -314,9 +318,12 @@ kelime meali etiketi ve boş iletisi (2 anahtar); dile göre veri yükleyicisi (
 `?lang=en` ile ayet panelinde Arapça kelimelerin altında İngilizce karşılıklar görünür, kelime meali araması İngilizce karşılıklarda arar; İngilizce
 Konu Fihristi (`data/topics-en.json`, 13 anahtar): `?lang=en` ile ayet panelinin konu etiketleri ve satır adı, konu penceresi (başlık, rozetler,
 açıklama, ana / ilişkili / alt konular, "Go to Verse in the Mushaf" düğmesi, boş durum iletileri), aramanın konu sonuçları ve aramanın ilk ekranındaki
-popüler konu çipleri İngilizcedir; Türkçe arayüzün değişmemesi. Yok: dil düğmesi; modüllerin yazdığı öteki metinler (Ezber ve Oynat düğmeleri, öteki
+popüler konu çipleri İngilizcedir; Türkçe arayüzün değişmemesi. İngilizce meal (`data/meal-en.json`, 3 anahtar): `?lang=en` ile ayet panelinin
+"Translation" bölümü ile konu ve Sure Bilgisi pencerelerinin ayet listelerindeki meal İngilizcedir; dipnotlar ayetin altında numaralı bir listedir ve her
+İngilizce metnin altında QuranEnc atfı ("Saheeh International (Noor International Center), via QuranEnc.com, version 1.1.2") durur. Yok: dil düğmesi; modüllerin yazdığı öteki metinler (Ezber ve Oynat düğmeleri, öteki
 modal başlıkları, seçici metinleri, ekran okuyucu anonsları, hata iletileri, ayet panelinin öteki etiketleri ve "Yükleniyor…" iletisi, arama
-penceresinin kendi metinleri) -- İngilizcede Türkçe görünürler; öteki veriler (meal, Sure Bilgisi, tefsir) Türkçe; sure adları (konu penceresinin ayet
+penceresinin kendi metinleri) -- İngilizcede Türkçe görünürler; öteki veriler (Sure Bilgisi, tefsir) Türkçe; arama mealde yalnız Türkçe dosyada arar ve
+Türkçe meal gösterir; sure adları (konu penceresinin ayet
 listesindeki "Fâtiha 1" gibi) Türkçe; tarayıcı dilinden otomatik seçim; İngilizce metinlerin bir insan tarafından gözden geçirilmesi.
 
 **Bilinen sınırlar.** (1) HTML Türkçe geldiği için `?lang=en` ile açılışta, modül çalışana kadar çok kısa bir Türkçe görünüm ("Mushaf
@@ -329,15 +336,19 @@ konu penceresi kendini yeniden çizmez (başlık ve metinler eski dilde kalır; 
 "Konu bulunamadı." gösterir) ve arama penceresi kelime meali ile konu dizinlerini ilk kullanımdaki dille
 bir kez kurar (`js/arama.js`, `lazy`); çalışma anında dili değiştirecek bir öğe henüz yok (`setLang`'i yalnız açılışta `initLanguage` ve testler
 çağırıyor). Dil düğmesini ekleyen yama `mushaf:langchange` olayını bu üç yer için de dinlemeli. (5) İngilizce kartların etiketi ("Word by Word") ve
-konu etiketleri ("Topics") İngilizce, ama panelin öteki etiketleri ("Meal", "Tefsir"), "Yükleniyor…" iletisi ve arama penceresinin kendi metinleri
+konu etiketleri ("Topics") İngilizce, ama panelin öteki etiketi ("Tefsir"), "Yükleniyor…" iletisi ve arama penceresinin kendi metinleri
 Türkçe: İngilizce kullanıcı karışık bir ekran görür; öteki metin kümelerinin yamalarında kapanacak. (6) İngilizce kelime meali verisinin kaynağı ve
-izni doğrulanamadı (`VERI_KAYNAKLARI.md`, bölüm 4). (7) İngilizce konu penceresi de karışık: her konunun altındaki ayet listesinde ayetlerin meali
-(Elmalılı) ve sure adları ("Fâtiha 1") Türkçe, çünkü meal ve sure adları henüz dile göre değil; konu etiketleri ve konu adları İngilizce. (8) İngilizce
+izni doğrulanamadı (`VERI_KAYNAKLARI.md`, bölüm 4). (7) İngilizce konu penceresi de karışık: her konunun altındaki ayet listesinde sure adları
+("Fâtiha 1") Türkçe, çünkü sure adları henüz dile göre değil (ayetlerin meali İngilizcedir); konu etiketleri ve konu adları İngilizce. (8) İngilizce
 konu metni QUL'un kendi İngilizce ihracatı: bir insan tarafından gözden geçirilmedi, adlardaki fazla boşluk dışında değiştirilmedi ve QUL'un yazım
 hataları bilerek bırakıldı ("Issac", "Muhammd"; konu 2314 "Job the Baptist (ﷺ)" adını taşıyor, Türkçe dosyada Eyyub); kaynağı ve izni doğrulanamadı,
 tematik konuların İngilizce adları Clear Quran'a ait olabilir (`VERI_KAYNAKLARI.md`, bölüm 6; açık işler, madde 3 ve 12). (9) Bazı adlardaki özel
 karakterlerin görünmesi cihazın yazı tipine bağlı: 19 adda U+FDFA ("ﷺ", örneğin 2070 "Muḥammad (ﷺ)") ve konu 2379'un adında ("Ⱬul-Qarnain") Latin
-Genişletilmiş-C harfi U+2C6B var; yazı tipinde yoksa kutu çıkabilir (gerçek cihazlarda denenmedi).
+Genişletilmiş-C harfi U+2C6B var; yazı tipinde yoksa kutu çıkabilir (gerçek cihazlarda denenmedi). (10) İngilizce meal (`data/meal-en.json`): QuranEnc'in
+sürüm çelişkisi (indirilen dosya 1.1.2, QuranEnc'in listesi V1.1.3 yazıyor), çevirmen adının doğrulanamaması ve bulunan farklar (3:32 "you", 4:12 ve
+7:143 dipnotları) açık (`VERI_KAYNAKLARI.md`, bölüm 3 ve açık iş 13); metinde 145 yerde U+FDFA ("ﷺ") var, görünümü cihazın yazı tipine bağlı; arama
+İngilizce mealde aramıyor ("Yapılacaklar", madde 4); dipnot numaraları kitap boyunca sürdüğü için (2'den 2017'ye) liste `<ol>` ve `value`
+özniteliğiyle numaralanır, ekran okuyucunun listeyi nasıl okuduğu gerçek bir okuyucuyla denenmedi.
 
 ## Gezinme
 
@@ -566,7 +577,38 @@ ilk kullanımda çekiliyor (~1MB, `js/meal.js`, `loadMealData`) ve panel
 ilk açıldığında ikisi paralel yükleniyor (`js/ayah-panel.js`, `openWordMeal`) --
 biri başarısız olursa diğerinin görünümünü etkilemiyor. Meal metninin
 sağ altında kaynak olarak "Elmalılı Muhammed Hamdi Yazır" gösteriliyor
-(`js/meal.js`, `renderMealHTML`).
+(`js/meal.js`, `renderMealHTML`). Arayüz dili İngilizceyken `js/meal.js` bunun yerine `data/meal-en.json`'ı yükler (aşağıda); yükleyici
+`createLangData`'dır ve `loadMealData(lang)` / `getCachedMealData(lang)` / `isMealDataReady(lang)` dil verilmezse arayüz dilinin dosyasını alır.
+
+**İngilizce meal** (`data/meal-en.json`, ~1,1MB; QuranEnc.com çeviri kimliği `english_saheeh`, Saheeh International, sürüm 1.1.2) Türkçe dosyayla aynı
+biçimde durur, iki eklemeyle: `{"_info": "...", "1:1": {"t": "In the name of Allāh,[2] ... Merciful.[3]", "f": {"2": "...", "3": "..."}}, "1:2": {"t": "..."}}`.
+
+- `_info`: QuranEnc'in bilgi bloğu, karakter karakter (QuranEnc'in şartı: çeviri bilgisi belgede korunacak). Uygulama yalnız "sure:ayet" anahtarlarını
+  okur; ayet olmayan bu anahtarı bilmeyen kod `Object.keys` ile gezerken ayet sanmasın: `js/search.js` `mealEntries` onu atlar.
+- `t`: metin, dipnot işaretleriyle ("[2]"); `f`: yalnız dipnotlu ayette var, anahtarları o ayetteki işaretlerin numaraları. Numaralar sure ya da ayet
+  başına yeniden başlamaz, kitap boyunca sürer (2'den 2017'ye; numara dipnotun kimliğidir). Metindeki "[All]", "[due]" gibi köşeli parantezli
+  sözcükler çevirmenin eklemesidir, dipnot değildir: yalnız `f`'de karşılığı olan "[n]" işaretleri dipnot sayılır.
+- Okuma: `getMealText(veri, sure, ayet)` (Türkçeyle aynı; metin işaretleriyle gelir), `getMealNotes(veri, sure, ayet)` (`[{ n, text }]`; dipnotsuz
+  ayette boş dizi) ve `mealCredit(lang)` (İngilizce için `ENGLISH_CREDIT`'in kopyası, Türkçe için `null`).
+- Çizim: `renderMealHTML(text, notes, lang)`. İşaretler `<sup class="wm-fn-ref">` olur, dipnotlar metnin altında `<ol class="wm-meal-notes">` içinde
+  `<li value="n">` olarak durur, en altta atıf satırı çıkar (`<p class="wm-meal-source">`: "Saheeh International (Noor International Center), via
+  QuranEnc.com, version 1.1.2"; "QuranEnc.com" kaynağa yeni sekmede açılan bir bağlantıdır). Türkçe çıktı değişmedi: aynı `<p class="wm-meal-text">` ve
+  aynı kaynak satırı. Üç yerde kullanılıyor: ayet paneli (`ayahPanelBodyHTML`), Konu Fihristi ayet listesi (`topicAyahListHTML`) ve Sure Bilgisi ayet
+  listesi (`surahInfoDetailAyahHTML`).
+- Arama: `js/app.js`, `setupArama`'ya `loadMealData: () => loadMealData("tr")` verir; yani arama şimdilik Türkçe mealde arar ve Türkçe meal gösterir.
+  İngilizce metni sonuçlarda QuranEnc atfı olmadan göstermemek için bu bilinçli bir sınır ("Yapılacaklar", madde 4). `mealEntries` İngilizce dosyaya
+  şimdiden hazır (`_info`'yu atlar, dipnot işaretlerini dizinden çıkarır).
+- Konu penceresi ve yükleme: ayet panelinden açılan konu penceresinde meal hazırdır (panel üç veriyi bekleyip açılır). Aramadan (konu sonucu, popüler
+  konu çipi) açılınca ise arama yalnız Türkçe mealı yüklediği için İngilizce arayüzde İngilizce dosya henüz yoktur; gerçek tarayıcıda bulunan hata
+  buydu: "Patience" konusunun 87 ayetinin hepsi "No translation was found for this verse." gösteriyordu. Şimdi `openTopicsModal`, dosya hazır değilse
+  (`isMealDataReady()`) ayet listesinin yerine tek bir "yükleniyor" satırı (`[data-verses-pending]`) koyar, `loadMealData()` ile dosyayı ister ve gelince
+  `fillTopicVerses` o satırı yığının TEPESİNDEKİ konunun ayetleriyle değiştirir (gövdeyi baştan basmaz: odak ve kaydırma yerinde kalır; pencere bu arada
+  kapandıysa hiçbir şey yapmaz, başka konuya gidildiyse o konunun satırını doldurur). İndirme başarısız olursa (`state.topicsModal.mealFailed`) ayetler
+  mealsız, "No translation was found for this verse." satırlarıyla gelir, hata konsola yazılır ve pencere her açılışta indirmeyi yeniden dener. Meal
+  hazırken (Türkçe arayüzde olağan yol) çıktı eskisiyle bayt bayt aynıdır. Aynı boşluk Türkçede de ilke olarak vardı (aramanın ısınma yüklemesi bitmeden
+  bir konu çipine basılırsa meal boş görünürdü; yerel sunucuda yakalanamayacak kadar kısa, ölçülmedi) ve aynı düzeltmeyle kapandı.
+- Kaynak ve şartlar: `VERI_KAYNAKLARI.md`, bölüm 3 (QuranEnc'in yedi şartı, sürüm çelişkisi, karşılaştırmada bulunan farklar). Üretim:
+  `tools/build_meal_en.py`, bkz. "Veriyi güncellemek". Sınama: `test/meal_en_test.mjs`.
 
 **Tefsir** tek bir kaynak butonu olarak gösteriliyor ("Tefsîr-i Sa'dî"):
 butona basmak ortak alanı açar; tekrar basmak kapatır (bkz. `js/ayah-panel.js`,
@@ -643,6 +685,7 @@ ayrıntısı) gidiyor. Bunun yerine `state.topicsModal.stack` bir
 butonu POP ediyor, `renderTopicsModalView` de her seferinde yığının
 tepesindeki konuyu baştan basıyor -- kaç adım gidilirse gidilsin geri her
 zaman tam bir adım geri götürüyor.
+Ayet listesi meal dosyası hazırsa hemen, değilse dosya gelince basılır (bkz. "Meal verisi", "Konu penceresi ve yükleme").
 
 İçerik arayüz diline göre iki dosyadan birinden geliyor: Türkçede
 `data/topics-tr.json`, İngilizcede `data/topics-en.json`. İkisi de QUL'un
@@ -753,7 +796,7 @@ ayrılır:
   en çok ayeti olan kayıt gösterilir (ayet panelindeki etiketler en küçük
   id'yi seçiyor; aramada kullanıcı en kapsamlı kaydı bekler: "Tevbe" 5
   değil 74 ayet). Satıra tıklayınca konu modalı açılır.
-- **Ayetler** -- meal (Elmalılı) içinde tam metin. Tüm terimler (VE);
+- **Ayetler** -- meal (Elmalılı) içinde tam metin (arayüz İngilizceyken de Türkçe meal aranır, bkz. "Meal verisi"). Tüm terimler (VE);
   hiçbir ayette hepsi yoksa en az birini içerenler ve bir not gösterilir.
   Eşleşen kısım `<mark>` ile vurgulanır, uzun metin eşleşme çevresinden
   kırpılır.
@@ -3863,7 +3906,7 @@ css/style.css          Görünüm (kağıt/zümrüt paleti, bkz. aşağı)
 js/justify.js          Kaşide/gerdirme algoritması (DigitalKhatt'tan uyarlandı)
 js/render.js            HarfBuzz şekillendirme + SVG glyph çizimi + ayet vurgusu
 js/wordmeal.js          Kelime meali: veri yükleme + kelime/çeviri gruplama mantığı
-js/meal.js               Meal: veri yükleme + render (kaynak: Elmalılı M. Hamdi Yazır)
+js/meal.js               Meal: dile göre veri yükleme + render (Türkçe: Elmalılı M. Hamdi Yazır; İngilizce: Saheeh International, QuranEnc; dipnot ve atıf)
 js/tafsir.js              Tefsir: kaynak kaydı + veri yükleme + ayet-grubu çözümleme
 js/surahinfo.js           Sure Bilgisi: veri yükleme + <h2> sınırlarından akordeon bölümleri
 js/topics.js              Konu Fihristi: veri yükleme + ayrıştırma/indeksleme (ayet, ana/alt/ilişkili konu)
@@ -3910,6 +3953,7 @@ data/recitation-husary-mujawwad.json, recitation-abdulsamad-mujawwad.json   Sesl
 data/word-meal.json          Kelime meali (Türkçe, QUL word-by-word export, ~1.6MB)
 data/word-meal-en.json       Kelime meali (İngilizce, QUL translation 92'den tools/build_word_meal_en.py ile temizlendi, ~1.8MB)
 data/meal.json                Meal (Türkçe, Elmalılı M. Hamdi Yazır sadeleştirilmiş, ~1MB)
+data/meal-en.json             Meal (İngilizce, QuranEnc english_saheeh sürüm 1.1.2, dipnotlu; tools/build_meal_en.py ile üretildi, ~1,1MB)
 data/tafsir-saadi.json         Tefsîr-i Sa'dî (QUL export, ayet-grubu yönlendirmeli, ~8.7MB)
 data/surah-info-tr.json        Sure Bilgisi (Türkçe, QUL surah-info exportundan çevrildi, 114 sure, ~950KB)
 data/topics-tr.json            Konu Fihristi (Türkçe, QUL ayah-topics exportundan çevrildi, 2512 konu, ~950KB)
@@ -3926,6 +3970,7 @@ tools/build_hizb_rub_manzil.py   data/hizb.json, rub.json, manzil.json'u QUL'un 
 tools/build_recitation.py        data/recitation-*.json'u QUL'un ayah-recitation-*.json exportlarından üretir
 tools/patch_word_meal.py      word-meal.json'daki bilinen QUL hatalarını düzeltir
 tools/build_word_meal_en.py    QUL'un İngilizce kelime meali exportundan (translation 92) data/word-meal-en.json'u üretir; mushaf.json'a karşı doğrular, kayma taraması yapar
+tools/build_meal_en.py         QuranEnc'in english_saheeh CSV'sinden data/meal-en.json'u üretir; metne dokunmaz; dipnot-işaret bütünlüğünü, kayıpsız bölmeyi ve ayet sırasını denetler; isteğe bağlı SQLite karşılaştırması
 tools/build_topics_en.py       QUL'un ayah-topics exportundan (topics.db) data/topics-en.json'u üretir; yalnız ad boşluklarını düzeltir; ana/ilişkili konu, ayet ve açıklama etiketi bütünlüğünü denetler
 tools/raw-data/           Ham build girdileri (bkz. Veriyi güncellemek): quran-metadata-{hizb,rub,manzil}.json,
                           ayah-recitation-*.json (iki okuyucu) + QCF_SurahHeader_COLOR-Regular.woff2
@@ -3981,6 +4026,7 @@ test/modul_siniri_test.mjs        Modül sınırı: import grafiği, çevrimsel 
 test/i18n_test.mjs                Arayüz dili: iki tablo aynı anahtar / sıra / {ad} imleri, index.html'deki her işaret tabloda ve Türkçe tabloyla aynı, işaretsiz Türkçe metin kalmadı (yalnız JS yönetimli sekiz öğe), dil seçimi önceliği, Türkçe uygulamak DOM'u değiştirmiyor, tr -> en -> tr gidiş-dönüş, setLang / initLanguage / dil düğmesi, bağlantılar (Node + jsdom)
 test/lang_data_test.mjs           Dile göre veri yükleme: createLangData sahte ağla (tek indirme, dil başına önbellek, yedek dil, başarısız indirme), wordmeal.js gerçek iki dosyayla, kablolar (Node)
 test/word_meal_en_test.mjs        İngilizce kelime meali verisi: biçim, js/wordmeal.js sözleşmesi (6236 ayet, mushaf.json'a karşı), kartlar, örnekler, betik ve belge tutarlılığı (Node)
+test/meal_en_test.mjs             İngilizce meal: biçim (6236 ayet, dipnot-işaret tutarlılığı), js/meal.js sözleşmesi (dipnot, atıf, Türkçe çıktı değişmedi), ayet paneli ve modallar, arama, betik ve belge tutarlılığı (Node)
 test/topics_en_test.mjs           İngilizce Konu Fihristi: Türkçe dosyayla aynı yapı (id, sıra, ana/ilişkili konu, ayet), açıklama etiketleri, dile göre yükleme ve dizin, rozetler, modal ve ayet paneli, popüler konu çipleri, betik ve belge tutarlılığı (Node + jsdom)
 ```
 
@@ -4840,8 +4886,145 @@ Sınır: testler yapıyı, sözleşmeyi ve tutarlılığı sınar; İngilizce ko
 ve açıklamalarının doğruluğunu ve kalitesini (QUL'un yazım hataları dahil),
 tematik ve genel konuların hak durumunu, Firefox ve Safari'deki davranışı ve ﷺ
 ile Ⱬ'nın gerçek cihazlardaki görünümünü sınamaz. Konu penceresinin ayet listesi
-de hâlâ Türkçe meali ve Türkçe sure adlarını gösteriyor (meal ve sure adları
-sonraki yamalarda).
+bu yamada hâlâ Türkçe meali ve Türkçe sure adlarını gösteriyordu (meal sonra
+Yama 36'da İngilizce oldu; sure adları sonraki yamalarda).
+
+**İngilizce meal de sınanıyor.** `test/meal_en_test.mjs` (115 kontrol, ≈ 1 sn)
+İngilizce meal dosyasının (`data/meal-en.json`), `js/meal.js`'in dile göre
+yüklemesinin ve dipnot / atıf çiziminin bugün sözleşmeye uyduğunu, üretici
+betiği çalıştırmadan (QuranEnc'in CSV'si depoda yok) doğrular. Gerekçe:
+İngilizce metin QuranEnc'in şartlarıyla duruyor (metne dokunulmaz, dipnotlar
+metnin altında, yayıncı, kaynak ve sürüm her metnin altında) ve aynı çizim
+işlevi üç yerde kullanılıyor (ayet paneli, Konu Fihristi, Sure Bilgisi); dosya
+başka bir CSV'den yeniden üretilirse ya da biri atıf satırını, dipnotları ya da
+sürümü bozarsa burada kırılır. Yedi grup ve bir ara grup: (1) biçim: dosya
+`JSON.stringify(veri)` ile bayt bayt aynı, ilk anahtar `_info` (QuranEnc'in
+bilgi bloğu, karakter karakter), sonra `data/ayahs.json` sırasıyla 6236 ayet,
+her kayıtta yalnız `t` (ve varsa `f`); (2) bütünlük: metindeki her "[n]"
+işaretinin dipnotu, her dipnotun işareti var (1904 dipnot, 1613 dipnotlu ayet,
+numaralar 2'den 2017'ye artıyor), kenar boşluğu yok, ASCII dışı karakterler TAM
+OLARAK bilinen on altı karakter (ﷺ U+FDFA ve çeviri işaretleri dahil), tek
+denetim karakteri 4:12 dipnotundaki satır sonu, bilinen örnekler (1:1, 1:2,
+3:32, 112:1) QuranEnc'in yazdığı gibi (3:32'de "you": QUL'un "they"i değil;
+bilerek değiştirilmedi); (3) özetler: veri dosyasının ve kaynak CSV'nin
+SHA-256'sı testte, betikte ve `VERI_KAYNAKLARI.md`'de aynı, sürüm ve tarih
+betikte, atıfta ve bilgi bloğunda aynı; (4) çizim: 1:1 baytı baytına beklenen
+HTML; her ayette işaret, dipnot ve atıf sayıları (6236 ayette toplam 1904 üst
+simge ve 1904 dipnot); bilinmeyen "[7]" ve "[All]" yerinde; kaçış (metin ve
+dipnot); boş metin iletisi iki dilde; `getMealNotes`, `getMealText` ve
+`mealCredit` sözleşmesi; Türkçe çıktı değişmedi (6236 ayetin hepsi eski biçimle
+aynı, dipnotsuz ve bağlantısız); (5) dile göre yükleme, sahte `fetch` ile: her
+dosya bir kez iniyor, diller karışmıyor, açık dil argümanı arayüz dilini eziyor;
+(6) kablolar: `js/meal.js`'in `createLangData` bağı ve atıf bilgisinin tek yerde
+(dondurulmuş) durması, ayet paneli, konu penceresi ve Sure Bilgisi'nin
+dipnotları okuyup çizmesi ve meal dosyasını sabit bir dille istememesi, aramanın
+şimdilik Türkçe meal dosyasını istemesi (`js/app.js`) ve `mealEntries`'in
+İngilizce dosyaya hazır olması, metin tabloları, CSS kuralları (altı çizili atıf
+bağlantısı, odak halkası); (6b) konu penceresi, meal dosyası henüz
+yüklenmemişken (aramadan açılış: arama yalnız Türkçe mealı yüklüyor): gerçek
+`<topics-modal>` bloğu, gerçek konu verisi ve gerçek meal çizimi, dosyanın ne
+zaman geleceğine testin karar verdiği denetimli bir sahte `fetch` ile: dosya
+gelene kadar ayet listesinin yerinde tek bir "yükleniyor" satırı ("No
+translation was found…" yok, başlık baştan doğru), dosya gelince ayetler (gövde
+baştan kurulmadan: odak ve kaydırma yerinde), indirme hatası (HTTP ve ağ) ve
+yeniden deneme, yükleme sürerken konu değiştirme ve pencerenin kapanması,
+ayetlerin sure ve ayet sırasıyla gelmesi (ayetli 2330 konunun 248'inde veri
+sırasız), ayeti olmayan konu, Türkçede aynı yol; (7) betik ve belgeler: betiğin
+sabitleri, `VERI_KAYNAKLARI.md` (özet tablodaki "Kısmen doğrulandı", bölüm 3,
+bölüm 10, 13. açık iş, bölüm 13), iki README, bu dosya ve `ARCHITECTURE.md`:
+belgeler "doğrulandı" demeye başlarsa ya da dürüstlük cümlelerini (sürüm
+çelişkisi, çevirmen adı, bildirilmeyen farklar) silerse test kırılır. Var olan
+testlerde değişenler: `topic_links_test` ve `topics_en_test` (konu penceresi
+bloğu artık `isMealDataReady`, `loadMealData` ve `WORD_MEAL_LOADING_HTML` ile
+çalışıyor), `sure_bilgisi_odak_test` ve `tefsir_sekme_aria_test` (`getMealNotes`
+verildi), `sw_test` (`data/meal-en.json` önceden indirilmeyen ikincil listede),
+`belge_baglantilari_test` (`quranenc.com` artık Sa'dî tefsiri ve İngilizce meal
+atıf bağlantılarını anıyor).
+
+236 mutasyonun (betik depoda yok; her biri ilgili testlerle koşturuldu; taban
+olan on beş test önce temiz geçti) 220 bozucu olanının hepsi yakalandı (218'ini
+ilk `meal_en` yakaladı; biri `sw`: `sw.js`'in İngilizce dosyayı kurulumda
+indirmesi; biri `readme_en`: yalnız İngilizce README'ye eklenen yeni sayı).
+Dağılım (16 zararsız olan dahil): 48 veride (silinen ya da yer değiştiren ayet;
+eksik, sonda, değişmiş ya da satır sonu bozulmuş `_info`; fazladan anahtar;
+yetim ya da işaretsiz dipnot, artmayan ya da kaymış numara; kenar boşluğu,
+sekme; yeni ASCII dışı karakter; silinen ya da değişen ﷺ; 3:32 "you" yerine
+"they"; bozuk `f`; Türkçe dosyanın kopyası; girintili ya da `ensure_ascii`
+yazım; özet güncellenmeden değişen veri), 4 Türkçe dosyada (dipnot, `_info`,
+silinen ayet, fazladan anahtar), 53 `js/meal.js`'te (dil argümanını yutan
+sarmalayıcılar, geri gelen modül düzeyinde `let`, doğrudan `fetch`, kaçışsız
+metin ya da dipnot, eksik atıf ya da bağlantı özniteliği, Türkçede çıkan atıf),
+36 çağıranlarda (ayet paneli 5, konu penceresi 26, `js/state.js` 1, Sure Bilgisi
+2, `js/app.js` 2: dipnotların verilmemesi, dosyanın sabit dille istenmesi; konu
+penceresinde yükleniyor satırının hiç konmaması ya da meal yüklüyken konması,
+hata bayrağının bekleyen satırı etkilememesi ya da sıfırlanmaması, yüklemenin
+başlatılmaması, bitince satırın doldurulmaması, yığının dibindeki konunun
+doldurulması, gövdenin baştan basılması, ayetlerin sıralanmaması, hata
+işleyicisinin ya da konsol kaydının silinmesi), 5 `js/search.js`'te, 10 metin
+tablosunda, 7 CSS'te, 1 `sw.js`'te, 7 betikte ve 65 belgede
+(`VERI_KAYNAKLARI.md` 41, iki README 10, `ARCHITECTURE.md` 4, bu dosya 10:
+yanlış durum, silinen dürüstlük cümleleri, yanlış sayı ve özet). 16 zararsız
+değişiklik testi bozmadı: iki yorum, sekiz eşdeğer değişiklik (yedi kod, bir
+belge), belgede pinli olmayan iki ifade (bölüm 3'te çevirmen satırının etiketi
+ve karşılaştırma tarihi), iki ek paragraf ve veride iki sınır durumu: bir
+metinde aynı uzunlukta başka bir harf ya da U+2019'un ASCII kesmeyle değişmesi,
+yani metnin doğruluğu yalnız SHA-256 ile korunuyor, içeriğiyle sınanmıyor.
+Mutasyon çalışması testlerde bir boşluk gösterdi ve kapatıldı: `.wm-meal-source
+a` CSS kuralının silinmesini hiçbir kontrol görmüyordu (`:focus-visible` kuralı
+aynı deseni karşılıyordu; şimdi kural gövdeleri ayrı ayrı sınanıyor: altı çizili
+bağlantı, odak halkası). Bir de fazla sıkı bir denetim gevşetildi: konu
+penceresinin kaynak denetimi eşdeğer bir kod değişikliğini hata sayıyordu
+(davranış senaryolara bırakıldı, kaynakta yalnız üç içe aktarma ve `mealFailed`
+varsayılanı denetleniyor).
+
+Gerçek tarayıcıda da denendi (Playwright ile Chromium; değişmemiş orijinal site
+`1bed75a` ve yamalı çalışma kopyası iki yerel sunucuda; betik depoda yok; 87
+denetim, hepsi geçti). Türkçe varsayılanda ayet paneli (1:1 ve 1:2) orijinal
+siteyle aynı HTML'i ve bayt bayt aynı ekran görüntüsünü veriyor (390 ve 1280
+px); panelden açılan konu penceresi ("Allah": aynı HTML, aynı ekran görüntüsü)
+ve aramadaki "Sabır" çipinin açtığı konu penceresi (87 ayet) orijinalle aynı;
+2512 konunun hepsinde konu penceresi gövdesi (30687 ayet kutusu dahil)
+orijinalle aynı (0 fark); 6236 ayetin meal HTML'i (1407440 karakter) aynı; Sure
+Bilgisi'nde `/2/284-286` ve `/2/67-73` bağlantılarının ayrıntı görünümü aynı;
+konsol temiz. `?lang=en` ile panelde bölüm etiketleri "Topics", "Word by Word",
+"Translation", "Tefsir"; "Translation" bölümü on örnek ayette (1:1, 1:2, 2:185,
+3:32, 4:12, 7:143, 112:1, 2:255, 2:23 ve 59:23; en çok dipnotlu 59:23 [8], ﷺ'li
+ilk ayet 2:23, en uzun dipnotlar 1:1'de) veriyle birebir: metin, üst simge
+numaraları, dipnot listesi ve numaraları, `aria-label="Footnotes"`, atıf satırı,
+bağlantının adresi, `target` ve `rel` öznitelikleri; 1:2'deki "[All]" ve "[due]"
+metinde oldu gibi kalıyor, Türkçe 4:12 dipnotsuz ve bağlantısız. Atıf
+bağlantısına fare tıklaması QuranEnc adresini yeni sekmede (`noopener`) açıyor
+ve panel açık kalıyor; Tab ile bağlantıya 17 basışta ulaşılıyor, odak halkası 2
+px altın, Enter bağlantıyı açıyor; ölçülen kontrast: metin 13,57:1, dipnotlar ve
+atıf metni 6,69:1, üst simge ve bağlantı 10,35:1 (CSS yorumundaki iddialarla
+aynı). Konu penceresi: ayet panelinden (Ramadan, 2:185 ve 2:187) ayetler dipnot
+ve atıflarla veriyle birebir. Aramadan "Patience" çipi İngilizce arayüzde ilk
+denemede 87 ayetin hepsinde "No translation was found for this verse." gösterdi
+(arama yalnız Türkçe mealı yüklüyor, konu penceresi İngilizce dosyayı
+beklemiyordu): hata bu yamada düzeltildi; şimdi dosya 2,5 sn geç gelse bile ayet
+listesinin yerinde tek bir "yükleniyor" satırı duruyor, dosya gelince 87 ayetin
+hepsi veriyle birebir (87 atıf satırı), dosya bir kez isteniyor, odak yerinde
+kalıyor; dosya 503 verirse 87 ayet "No translation…" ile geliyor, hata konsola
+yazılıyor ve pencere yeniden açılınca indirme yeniden deneniyor, 87 ayet mealla
+geliyor. Sure Bilgisi'nde `/2/284-286` (3 ayet, 1 dipnot) ve `/2/67-73` (7 ayet,
+2 dipnot) İngilizce mealla geliyor, her ayet veriyle birebir. Yatay taşma yok:
+1:1'de (en uzun dipnotlar) 320, 390 ve 1280 px'te; konu pencerelerinde
+(Inheritance 9 ayet 11 dipnot, Bismillah 3 ayet 2 dipnot, Pork 5 ayet 7 dipnot)
+320 ve 390 px'te. Servis worker `data/meal-en.json`'ı kurulumda önbelleğe
+almıyor (Türkçe `data/meal.json` giriyor), ilk İngilizce panelden sonra
+önbelleğe giriyor ve çevrimdışıyken `/?lang=en` İngilizce mealı dipnotları ve
+atfıyla gösteriyor. Bu Chromium'da ﷺ (U+FDFA) "Unifont" yedek yazı tipiyle
+çiziliyor; gerçek cihazlarda denenmedi.
+
+Sınır: testler yapıyı, sözleşmeyi ve tutarlılığı sınar; İngilizce meal metninin
+doğruluğunu (anlam, yazım; bilinen farklar için bkz. `VERI_KAYNAKLARI.md`, bölüm
+3), QuranEnc'in sürüm çelişkisini (indirilen dosya 1.1.2, liste V1.1.3), Firefox
+ve Safari'deki davranışı, ﷺ'nın gerçek cihazlardaki görünümünü ve ekran
+okuyucunun dipnot listesini nasıl okuduğunu sınamaz. İngilizce arayüze bugün
+yalnız `?lang=en` ile ulaşılıyor (`AUTO_DETECT` kapalı). Arama hâlâ yalnız
+Türkçe mealde arıyor ve Türkçe meal gösteriyor; konu penceresindeki sure adları,
+Sure Bilgisi'nin başlık ve düğme metinleri ve meal yüklenirken görünen
+"Yükleniyor…" iletisi hâlâ Türkçe (sonraki yamalarda).
 
 ## Sayfa boyutlandırma mantığı
 
@@ -4908,6 +5091,24 @@ yayımlamış olabilir). Depodaki dosya, betiğin QUL'un dosyasından ürettiği
 export kimlikleri, sırayı, ana konuları ya da ayetleri değiştirirse `test/topics_en_test.mjs` Türkçe dosyayla farkı söyler, o zaman Türkçe dosyanın da yeni
 exporta göre yeniden çevrilmesi gerekir. Yeni bir export kullanılırsa `VERI_KAYNAKLARI.md` bölüm 6'daki özetleri (zip ve db SHA-256, MD5, çıktı
 SHA-256), yazım hatası ve yinelenen ad listelerini ve QUL sayfasındaki lisans cümlesini yeniden gözden geçirin.
+
+**İngilizce meal** (`data/meal-en.json`) de `build_data.py` ile üretilmez: QuranEnc.com'un `english_saheeh` çevirisinin CSV indirmesinden
+(`english_saheeh_v1.1.2-csv.1.csv`; ham dosya depoda yok, tarayıcıyla https://quranenc.com/en/home/download/csv/english_saheeh adresinden indirilir)
+ayrı bir betikle üretilir:
+
+```bash
+python3 -I tools/build_meal_en.py /yol/english_saheeh_v1.1.2-csv.1.csv [çıktı.json] [--compare-sqlite /yol/english_saheeh.sqlite]
+```
+
+(Varsayılan çıktı `data/meal-en.json`.) QuranEnc'in şartı gereği betik metne ve dipnotlara DOKUNMAZ (kırpma, boşluk düzeltme, yeniden numaralama ya da
+yazım düzeltmesi yok); tek işi dipnot hücresini "[n] " ile başlayan satırlarda bölmektir ve bölmenin kayıpsız olduğunu kanıtlar (hücre parçalardan
+yeniden kurulup özgünüyle karşılaştırılır). 6236 ayetin `data/ayahs.json` ile aynı sırada olduğunu, metindeki işaretlerin ayetin dipnot numaralarıyla birebir
+aynı olduğunu, numaraların baştan sona yükseldiğini ve bilgi bloğunun `english_saheeh`'i ve bir "Last update: ... (vX.Y.Z-csv.N)" satırını taşıdığını
+denetler; biri tutmazsa 1 koduyla çıkar. CSV'nin SHA-256'sı, sürümü ya da tarihi betikteki değerlerden farklıysa yalnız uyarır (QuranEnc yeni bir dosya
+yayımlamış olabilir). `--compare-sqlite`, QuranEnc'in aynı çeviri için verdiği SQLite dosyasıyla farkları bildirir (bilgi amaçlı, hata değil). Depodaki
+dosya, betiğin CSV'den ürettiği çıktıyla bayt bayt aynıdır. Yeni bir dosya kullanılırsa üç yer birlikte güncellenir: `js/meal.js`'teki
+`ENGLISH_CREDIT.version`, `VERI_KAYNAKLARI.md` bölüm 3 (sürüm, tarih, atıf satırı, iki SHA-256, karşılaştırma bulguları) ve betikteki `SOURCE_SHA256`,
+`EXPECTED_VERSION`, `EXPECTED_LAST_UPDATE`; `test/meal_en_test.mjs` biri unutulursa söyler.
 
 **Hizb / rub' / menzil sınırları** için tam boru hattını çalıştırmak gerekmiyor:
 QUL'un "Quran metadata" exportlarından `quran-metadata-hizb.json`,
@@ -4994,10 +5195,15 @@ doğrulanamadı. Öncelik sırası (ayrıntı `VERI_KAYNAKLARI.md`, "Açık işl
     değiştirmek ya da kaldırmak; QUL'un yazım hatalarını (`VERI_KAYNAKLARI.md`,
     bölüm 6) bir insanın gözden geçirmesi ve düzeltmelerin
     `tools/build_topics_en.py`'de açık bir düzeltme tablosu olarak yazılması.
+13. İngilizce meal (`data/meal-en.json`): QuranEnc'te V1.1.3'ün (listede 04/11/2026) ayrı bir CSV içerip içermediğini ve indirilen 1.1.2 dosyasının
+    güncel olup olmadığını doğrulamak (CSV'yi tarayıcıdan yeniden indirip bilgi bloğundaki sürüme bakmak); daha yeniyse `tools/build_meal_en.py`'yi
+    çalıştırıp dosyayı, `js/meal.js`'teki sürümü ve `VERI_KAYNAKLARI.md` bölüm 3'ü güncellemek. Bulunan farkları (3:32 "you", 4:12 ve 7:143 dipnotları)
+    QuranEnc'e bildirmek; "Saheeh International" adının QuranEnc ve yayıncı tarafından bu çeviri için kullanıldığını sormak; arama sonuçlarında
+    İngilizce meal gösterilmeye başlandığında atıf satırını oraya da eklemek.
 
 ### Arayüz dili ve İngilizce içerik: açık işler
 
-Altyapı, `index.html`'in sabit metinleri, kelime meali (etiket ve veri) ve Konu Fihristi (metinler ve veri) tamam (bkz. "Arayüz dili"); İngilizceyi tamamlamak için sıra (her adım ayrı yama):
+Altyapı, `index.html`'in sabit metinleri, kelime meali (etiket ve veri), Konu Fihristi (metinler ve veri) ve meal (etiket, dipnot ve veri) tamam (bkz. "Arayüz dili"); İngilizceyi tamamlamak için sıra (her adım ayrı yama):
 
 1. Modüllerin çalışma anında yazdığı metinleri `t()`'ye geçirmek, kümeler hâlinde (Konu Fihristi penceresi ve ayet panelinin konu satırı TAMAM; sırada:
    Ezber ve Oynat, öteki modal başlıkları ve seçici düğmeleri, ayet panelinin öteki etiketleri, arama penceresi, ekran okuyucu anonsları,
@@ -5007,15 +5213,23 @@ Altyapı, `index.html`'in sabit metinleri, kelime meali (etiket ve veri) ve Konu
    testleri yeni durağa göre güncellenir. Düğmeyle birlikte çalışma anında dil değişimi de işlenmeli: açık ayet paneli ve arama dizini
    (bkz. "Arayüz dili", "Bilinen sınırlar" 4).
 3. İngilizce veri: kelime meali TAMAM (`data/word-meal-en.json`; kaynak ve izin durumu `VERI_KAYNAKLARI.md`'de "Kısmen doğrulandı"); Konu Fihristi
-   TAMAM (`data/topics-en.json`, QUL'un kendi İngilizce metni; `VERI_KAYNAKLARI.md`'de "Kısmen doğrulandı", yazım hataları ve haklar açık iş 12).
-   Sırada: meal (Saheeh International; QuranEnc.com `english_saheeh`, QuranEnc'in kullanım koşullarıyla: metne dokunulmaz, yayıncı ve QuranEnc
-   anılır, sürüm gösterilir) ve Sure Bilgisi (QUL'un İngilizce metni; kaynak ve izin durumu `VERI_KAYNAKLARI.md`'de "Doğrulanamadı" olarak
-   kaydedilir); hepsi aynı `createLangData` yükleyicisini kullanır. Meal İngilizceye geçince konu penceresinin ayet listesindeki meal de İngilizce
-   olur; sure adları için ayrıca dile göre bir ad erişimcisi gerekir (`data/surahs.json`'da İngilizce transliterasyon, `nameSimple`, var).
+   TAMAM (`data/topics-en.json`, QUL'un kendi İngilizce metni; `VERI_KAYNAKLARI.md`'de "Kısmen doğrulandı", yazım hataları ve haklar açık iş 12);
+   meal TAMAM (`data/meal-en.json`; QuranEnc.com `english_saheeh`, Saheeh International; QuranEnc'in koşullarıyla: metne dokunulmadı, yayıncı ve
+   QuranEnc anılıyor, sürüm gösteriliyor; `VERI_KAYNAKLARI.md`'de "Kısmen doğrulandı", sürüm çelişkisi ve bulunan farklar açık iş 13; konu ve Sure
+   Bilgisi pencerelerinin ayet listelerindeki meal de İngilizce oldu).
+   Sırada: Sure Bilgisi (QUL'un İngilizce metni; kaynak ve izin durumu `VERI_KAYNAKLARI.md`'de "Doğrulanamadı" olarak kaydedilir), aynı
+   `createLangData` yükleyicisiyle; sure adları için ayrıca dile göre bir ad erişimcisi gerekir (`data/surahs.json`'da İngilizce transliterasyon,
+   `nameSimple`, var).
    Tefsir (Sa'dî) şimdilik yalnız Türkçe; tefsir Kur'an'ı anlamanın birinci aracı
-   olduğundan bu İngilizce kullanıcı için yeterli sayılmaz: İngilizce bir tefsir kaynağı seçilip eklenmeden `AUTO_DETECT` açılmaz (madde 5).
+   olduğundan bu İngilizce kullanıcı için yeterli sayılmaz: İngilizce tefsir eklenmeden `AUTO_DETECT` açılmaz (madde 5). Kaynak seçildi (proje
+   sahibinin kararı): Tazkirul Quran (QUL'dan; yayıncısı CPS International / Goodword). Kararlaştırılan ilkeler: QUL'daki metin değiştirilmeden
+   gösterilir ve QUL'daki metnin yayıncının basılı baskısından farklı olabileceği ekranda söylenir; tefsir sekmeleri `sources` kaydına eklenecek
+   bir `lang` alanıyla arayüz diline göre süzülür; tefsir yayına girdikten sonra proje sahibi yayıncıya kısa ve nazik bir bilgilendirme e-postası
+   gönderir (taslağı tefsir yamasıyla birlikte hazırlanır).
 4. İngilizce arama: sure adları ve meal İngilizce aranabilsin; kelime meali araması arayüz dilindeki dosyayı zaten arıyor (bkz. "Kelime meali verisi"),
-   ama İngilizce çekimler (-s, -ed, -ing, "y" / "ies") için kök bulma yok.
+   ama İngilizce çekimler (-s, -ed, -ing, "y" / "ies") için kök bulma yok. Meal şimdilik Türkçe dosyada aranıyor (`js/app.js`: `loadMealData: () =>
+   loadMealData("tr")`); İngilizce mealde aranacaksa sonuç satırlarına QuranEnc atfı eklenmeli (`VERI_KAYNAKLARI.md`, bölüm 3, "Atıf") ve arama
+   katlamasına "ā", "ḥ" gibi işaretli harflerin eşlemesi konmalı.
 5. `AUTO_DETECT`'i açmak; README.md, README.tr.md ve CONTRIBUTING.md'deki "yalnız Türkçe" notlarını ve onları sınayan testleri güncellemek.
 6. İngilizce metinlerin bir insan tarafından okunması; `TEST_FOYU.md`'ye İngilizce arayüz için bir kart eklenmesi.
 

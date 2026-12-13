@@ -151,14 +151,14 @@ function harness({ mealReady = true } = {}) {
     "els", "state", "document", "createModalFocus", "requestAnimationFrame", "setTimeout",
     "closeAllAyahGrids", "resetTopicsModal", "switchJuzTab", "switchEzberTab", "closeEzberPicker",
     "parseInfoLink", "goToAyah", "goToSurah",
-    "getCachedMealData", "ayahArabicText", "renderMealHTML", "getMealText", "isMealDataReady", "loadMealData", "WORD_MEAL_LOADING_HTML",
+    "getCachedMealData", "ayahArabicText", "renderMealHTML", "getMealText", "getMealNotes", "isMealDataReady", "loadMealData", "WORD_MEAL_LOADING_HTML",
     `${ESCAPE_SRC[0]}\n${appSource.slice(MODAL_START, MODAL_END)}\n${BLOCK[1]}\n` +
       "return { openModal, closeModal, modalFocus, showSurahInfoDetail, closeSurahInfoDetail, backFromSurahInfoDetail, openSurahInfoLink, setupSurahInfoModal };"
   )(
     els, state, D, createModalFocus, () => {}, () => {},
     () => {}, () => {}, () => {}, () => {}, () => {},
     parseInfoLink, (s, a) => calls.push(`goToAyah:${s}:${a}`), (s) => calls.push(`goToSurah:${s}`),
-    () => ({}), (s, a) => `ar${s}:${a}`, (t) => `<p class="meal">${t}</p>`, (data, s, a) => `meal ${s}:${a}`,
+    () => ({}), (s, a) => `ar${s}:${a}`, (t) => `<p class="meal">${t}</p>`, (data, s, a) => `meal ${s}:${a}`, () => [],
     () => meal.ready,
     () => new Promise((resolve) => { meal.finish = () => { meal.ready = true; resolve(); }; }),
     '<p class="word-meal-loading">Yükleniyor…</p>'

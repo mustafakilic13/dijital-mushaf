@@ -7,7 +7,7 @@
 
 import { ayahArabicText, WORD_MEAL_LOADING_HTML } from "./ayah-panel.js";
 import { escapeHtml } from "./html.js";
-import { getCachedMealData, getMealText, isMealDataReady, loadMealData, renderMealHTML } from "./meal.js";
+import { getCachedMealData, getMealNotes, getMealText, isMealDataReady, loadMealData, renderMealHTML } from "./meal.js";
 import { closeModal, modalFocus, openModal } from "./modals.js";
 import { goToAyah, goToSurah } from "./page.js";
 import { els, state } from "./state.js";
@@ -173,7 +173,7 @@ function surahInfoDetailSurahHTML(surahNum) {
 // dipnot linkleri de, parseInfoLink'te aynı "ayah" şekline indirgendiği
 // için) buradan geçiyor: aralıktaki HER ayet kendi Arapça metni (bkz.
 // ayahArabicText -- Konu Fihristi'nin ayet listesiyle aynı) + kendi
-// Elmalılı meali + kendi "git" butonuyla ayrı ayrı listeleniyor.
+// meali (arayüz dilindeki dosyadan: Elmalılı ya da Saheeh, dipnotlarıyla) + kendi "git" butonuyla ayrı ayrı listeleniyor.
 function surahInfoDetailAyahHTML(surah, ayahStart, ayahEnd) {
   const data = getCachedMealData();
   const meta = state.surahs[String(surah)];
@@ -186,7 +186,7 @@ function surahInfoDetailAyahHTML(surah, ayahStart, ayahEnd) {
       <div class="info-detail-ayah">
         <div class="info-detail-ayah-ref">${escapeHtml(ref)}</div>
         ${arabicHTML}
-        ${renderMealHTML(getMealText(data, surah, a))}
+        ${renderMealHTML(getMealText(data, surah, a), getMealNotes(data, surah, a))}
         <div class="info-detail-ayah-actions">
           <button type="button" class="info-detail-goto-btn" data-goto-surah="${surah}" data-goto-ayah="${a}">Mushaf'ta Ayete Git</button>
         </div>

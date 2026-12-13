@@ -145,7 +145,7 @@ check("veri: beklenen içerik atıf satırını da taşıyor (QuranEnc.com)", EX
 const DEP_NAMES = [
   "state", "console", "setTimeout", "requestAnimationFrame",
   "tafsirSourceIds", "tafsirSourceLabel", "isTafsirSourceAvailable", "isTafsirDataReady", "getCachedTafsirData", "loadTafsirData", "resolveTafsirText", "tafsirCreditHTML",
-  "ayahRawWords", "buildWordMealCards", "getCachedWordMealData", "getMealText", "getCachedMealData", "ayahTopicsRowHTML", "renderWordMealCardsHTML", "renderMealHTML",
+  "ayahRawWords", "buildWordMealCards", "getCachedWordMealData", "getMealText", "getMealNotes", "getCachedMealData", "ayahTopicsRowHTML", "renderWordMealCardsHTML", "renderMealHTML",
   "t",
 ];
 const factory = new Function(...DEP_NAMES, `const WORD_MEAL_LOADING_HTML = ${loadingM[1]};\n${NAMES.map((n) => SRCS[n]).join("\n")}\nreturn { ${NAMES.join(", ")} };`);
@@ -215,6 +215,7 @@ function makeEnv({ sources = "real", dataReady = true, realTimers = false } = {}
     buildWordMealCards: () => [],
     getCachedWordMealData: () => null,
     getMealText: () => "Meal metni",
+    getMealNotes: () => [],
     getCachedMealData: () => null,
     ayahTopicsRowHTML: () => "",
     renderWordMealCardsHTML: () => "",

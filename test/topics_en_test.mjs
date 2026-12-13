@@ -446,11 +446,11 @@ const flags = (thematic, ontology) => ({ thematic, ontology });
       const opened = [];
       const api = new Function(
         "els", "state", "escapeHtml", "t", "parseAyahsField", "parseRelatedTopicsField", "topicCategoryKeys", "topicCategoryLabel", "markArabicSpans", "markTopicLinks", "getTopicsIndex",
-        "getCachedMealData", "ayahArabicText", "renderMealHTML", "getMealText", "goToAyah", "openModal", "closeModal", "modalFocus",
+        "getCachedMealData", "ayahArabicText", "renderMealHTML", "getMealText", "getMealNotes", "isMealDataReady", "loadMealData", "WORD_MEAL_LOADING_HTML", "goToAyah", "openModal", "closeModal", "modalFocus",
         `${BLOCK[1]}\nreturn { openTopicsModal, pushTopicsModalTopic, popTopicsModalTopic };`
       )(
         els, state, escapeHtml, t, parseAyahsField, parseRelatedTopicsField, topicCategoryKeys, topicCategoryLabel, markArabicSpans, markTopicLinks, getTopicsIndex,
-        () => null, () => "", () => "", () => null, () => {}, (el) => opened.push(el), () => {}, { enter() {} }
+        () => null, () => "", () => "", () => null, () => [], () => true, () => Promise.resolve(null), '<p class="word-meal-loading">Yükleniyor…</p>', () => {}, (el) => opened.push(el), () => {}, { enter() {} }
       );
       const labels = () => [...els.topicsModalBody.querySelectorAll(".wm-section-label")].map((n) => n.textContent);
       return { api, els, opened, labels, body: els.topicsModalBody };

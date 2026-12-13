@@ -730,6 +730,38 @@ body {
   direction: ltr;
 }
 
+/* İngilizce meal (data/meal-en.json; js/meal.js renderMealHTML): metindeki dipnot işareti üst simge, dipnotlar metnin altında
+   numaralı bir liste (her <li value> kendi numarasını taşır: numaralar kitap boyunca sürüyor, ayet başına yeniden başlamıyor),
+   atıf satırındaki QuranEnc.com bağlantısı da bu satırın parçası. Renkler .tafsir-kaynak ile aynı (yazı --ink-soft, panel
+   zemininde 6,69:1; bağlantı ve işaret --emerald-deep, 10,35:1; bağlantının altı çizili, yani renge bağlı kalmadan ayırt
+   ediliyor, WCAG 1.4.1; odak halkası genel button:focus-visible kuralıyla aynı). Türkçe mealde bu üç şey üretilmiyor. */
+.wm-fn-ref {
+  font-size: 0.75em;
+  line-height: 0;
+  font-weight: 600;
+  color: var(--emerald-deep);
+}
+.wm-meal-notes {
+  margin: 8px 0 0;
+  padding-inline-start: 3em;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  direction: ltr;
+}
+.wm-meal-notes li + li { margin-top: 4px; }
+.wm-meal-source a {
+  color: var(--emerald-deep);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.wm-meal-source a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
 /* Tefsir: a row of source buttons, one shared collapsible area below them
    -- see js/ayah-panel.js's onTafsirTabClick. Reuses the same 0fr/1fr grid trick
    as .word-meal-panel for the same JS-measurement-free reason. */
@@ -1092,8 +1124,8 @@ body {
 }
 
 /* Ayet / aralık / dipnot linki: aralıktaki her ayet kendi bloğunda --
-   .wm-meal-text/.wm-meal-source'u (renderMealHTML) doğrudan yeniden
-   kullanıyor, o yüzden burada meal metninin kendi stili yok. */
+   .wm-meal-text/.wm-meal-notes/.wm-meal-source'u (renderMealHTML) doğrudan
+   yeniden kullanıyor, o yüzden burada meal metninin kendi stili yok. */
 .info-detail-ayah + .info-detail-ayah {
   margin-top: 16px;
   padding-top: 14px;
