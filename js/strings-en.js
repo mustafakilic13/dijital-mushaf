@@ -72,6 +72,9 @@ export const STRINGS_EN = {
   "common.close": "Close",
   "common.back": "Go back",
   "common.gotoverse": "Go to Verse in the Mushaf",
+  "common.gotosurah": "Go to Surah in the Mushaf",
+  "common.loading": "Loading…",
+  "common.loadfailed": "Could not load. Please try again.",
 
   // Picker windows
   "pick.surah": "Select Surah",
@@ -112,6 +115,14 @@ export const STRINGS_EN = {
 
   // Surah Info
   "info.link": "Link",
+  "info.title": "Surah Information",
+  "info.verses": "Verses",
+  "info.place": "Place of Revelation",
+  "info.place.makkah": "Makki",
+  "info.place.madinah": "Madani",
+  "info.notfound": "No information was found for this surah.",
+  "info.surahlabel": "Surah {n}: {name}",
+  "info.surahlabel.unknown": "Surah {n}",
 
   // Search
   "search.title": "Search",

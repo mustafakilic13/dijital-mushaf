@@ -29,9 +29,10 @@ export const SUPPORTED_LANGS = ["tr", "en"];
 export const DEFAULT_LANG = "tr";
 
 // Browser-language detection is OFF while the English interface is unfinished: modules still write some Turkish text at run
-// time, and the data (translation, word-by-word translation, tafsir, topics, surah information) is Turkish only. Turning it on
-// would show a half-English app to every visitor whose browser asks for English. Flip it in the patch that completes English,
-// together with the "Turkish only" notes in README.md, README.tr.md and CONTRIBUTING.md (their tests say which).
+// time, and part of the data (word-by-word translation, tafsir, search) is still Turkish only; the translation, topics and
+// surah information already have English files. Turning it on would show a half-English app to every visitor whose browser
+// asks for English. Flip it in the patch that completes English, together with the "Turkish only" notes in README.md,
+// README.tr.md and CONTRIBUTING.md (their tests say which).
 export const AUTO_DETECT = false;
 
 export const LANG_STORAGE_KEY = "mushaf:lang";

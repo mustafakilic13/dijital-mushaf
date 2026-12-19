@@ -211,7 +211,11 @@ function ayahPanelBodyHTML(ayah) {
     </div>`;
 }
 
-const WORD_MEAL_LOADING_HTML = `<p class="word-meal-loading">Yükleniyor…</p>`;
+// "Loading…" line of the panels and modals that wait for a data file. A function, not a constant: the text follows the
+// interface language (common.loading), and the language can change while the app is open (i18n.js setLang).
+function loadingHTML() {
+  return `<p class="word-meal-loading">${escapeHtml(t("common.loading"))}</p>`;
+}
 
 function tafsirContentHTML(sourceId, ayah) {
   if (!isTafsirSourceAvailable(sourceId)) {
@@ -289,7 +293,7 @@ function showTafsirContent(sourceId, ayah, panelEl) {
   if (!contentEl) return;
 
   const needsFetch = isTafsirSourceAvailable(sourceId) && !isTafsirDataReady(sourceId);
-  contentEl.innerHTML = needsFetch ? WORD_MEAL_LOADING_HTML : tafsirContentHTML(sourceId, ayah);
+  contentEl.innerHTML = needsFetch ? loadingHTML() : tafsirContentHTML(sourceId, ayah);
   // Bu bir kare içinde sekme yeniden kapatıldıysa (ya da başka kaynağa geçildiyse) panel AÇILMAZ: aksi
   // hâlde düğme "kapalı" (aria-expanded="false") derken panel açık kalırdı.
   requestAnimationFrame(() => {
@@ -511,7 +515,7 @@ async function openWordMeal(ayah) {
 
   const refText = wordMealRefLabel(target);
   const ready = isWordMealDataReady() && isMealDataReady() && isTopicsDataReady();
-  openWordMealStructure(ready ? ayahPanelBodyHTML(target) : WORD_MEAL_LOADING_HTML, refText);
+  openWordMealStructure(ready ? ayahPanelBodyHTML(target) : loadingHTML(), refText);
   syncAyahNav(); // gezgindeki ayet düğmesi aria-expanded="true" olsun
 
   if (!ready) {
@@ -592,4 +596,4 @@ async function onAyahTextClick(hit) {
   }
 }
 
-export { ayahRawWords, ayahArabicText, ayahRawWordsAnywhere, WORD_MEAL_LOADING_HTML, closeWordMeal, onAyahTextClick };
+export { ayahRawWords, ayahArabicText, ayahRawWordsAnywhere, loadingHTML, closeWordMeal, onAyahTextClick };

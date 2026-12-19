@@ -35,9 +35,11 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { JSDOM } from "jsdom";
 import axeCore from "axe-core";
+import { escapeHtml } from "../js/html.js";
 import { t } from "../js/i18n.js";
 import { createModalFocus, tabbablesIn } from "../js/modal-odak.js";
-import { appSource, appImportedNames } from "./uygulama_kaynagi.mjs";
+import { surahName } from "../js/surah-names.js";
+import { appSource, appImportedNames, realLoadingHTML } from "./uygulama_kaynagi.mjs";
 import {
   loadTopicsData,
   getTopicsIndex,
@@ -127,14 +129,14 @@ if (TOPICS_BLOCK && MODAL_START > 0 && MODAL_END > MODAL_START && ESCAPE_SRC) {
       "els", "state", "document", "createModalFocus", "requestAnimationFrame", "setTimeout",
       "closeAllAyahGrids", "closeSurahInfoDetail", "switchJuzTab", "switchEzberTab", "closeEzberPicker",
       "parseAyahsField", "parseRelatedTopicsField", "topicCategoryKeys", "topicCategoryLabel", "markArabicSpans", "markTopicLinks", "getTopicsIndex", "t",
-      "getCachedMealData", "ayahArabicText", "renderMealHTML", "getMealText", "getMealNotes", "isMealDataReady", "loadMealData", "WORD_MEAL_LOADING_HTML", "goToAyah",
+      "getCachedMealData", "ayahArabicText", "renderMealHTML", "getMealText", "getMealNotes", "isMealDataReady", "loadMealData", "loadingHTML", "surahName", "goToAyah",
       `${ESCAPE_SRC[0]}\n${appSource.slice(MODAL_START, MODAL_END)}\n${TOPICS_BLOCK[1]}\n` +
         "return { openModal, closeModal, closeAllModals, modalFocus, openTopicsModal, pushTopicsModalTopic, popTopicsModalTopic, setupTopicsModal };"
     )(
       els, state, D, createModalFocus, () => {}, () => {},
       () => {}, () => {}, () => {}, () => {}, () => {},
       light ? () => [] : parseAyahsField, parseRelatedTopicsField, topicCategoryKeys, topicCategoryLabel, markArabicSpans, markTopicLinks, getTopicsIndex, t,
-      () => null, () => "", () => "", () => null, () => [], () => true, () => Promise.resolve(null), '<p class="word-meal-loading">Yükleniyor…</p>', (s, a) => gotoCalls.push(`${s}:${a}`)
+      () => null, () => "", () => "", () => null, () => [], () => true, () => Promise.resolve(null), realLoadingHTML(t, escapeHtml), surahName, (s, a) => gotoCalls.push(`${s}:${a}`)
     );
     api.setupTopicsModal();
     const win = D.defaultView;

@@ -5,13 +5,14 @@
 // işlev gövdelerinde (çağrı anında) kullanılıyor; modül değerlendirilirken, üst düzeyde, başka bir uygulama modülünden ad okumayın
 // (test/modul_siniri_test.mjs bunu denetler; bkz. GELISTIRICI.md "Modül haritası").
 
-import { ayahArabicText, WORD_MEAL_LOADING_HTML } from "./ayah-panel.js";
+import { ayahArabicText, loadingHTML } from "./ayah-panel.js";
 import { escapeHtml } from "./html.js";
 import { t } from "./i18n.js";
 import { getCachedMealData, getMealNotes, getMealText, isMealDataReady, loadMealData, renderMealHTML } from "./meal.js";
 import { closeModal, modalFocus, openModal } from "./modals.js";
 import { goToAyah } from "./page.js";
 import { els, state } from "./state.js";
+import { surahName } from "./surah-names.js";
 import {
   getTopicsIndex,
   markArabicSpans,
@@ -62,7 +63,7 @@ function topicChipsHTML(ids, index) {
 
 function topicAyahRefLabel(surah, ayah) {
   const info = state.surahs[String(surah)];
-  return info ? `${info.nameTurkish} ${ayah}` : `${surah}:${ayah}`;
+  return info ? `${surahName(info)} ${ayah}` : `${surah}:${ayah}`;
 }
 
 // Bir konuya bağlı ayetlerin tamamı, alt alta -- her biri kendi Arapça
@@ -148,7 +149,7 @@ function topicDetailBodyHTML(topicId) {
   const versesHTML = !ayahList.length
     ? `<p class="word-meal-empty">${escapeHtml(t("topics.noverses"))}</p>`
     : versesPending
-      ? `<div data-verses-pending>${WORD_MEAL_LOADING_HTML}</div>`
+      ? `<div data-verses-pending>${loadingHTML()}</div>`
       : topicAyahListHTML(ayahList);
   const ayahsHTML = `
     <div class="wm-section">

@@ -29,11 +29,12 @@
 //       sure/ayet sırası, Türkçede aynı yol;
 //   (7) Betik ve belgeler: tools/build_meal_en.py'nin sabitleri; VERI_KAYNAKLARI.md (özet tablo "Kısmen doğrulandı", bölüm 3, bölüm 10
 //       satırı, açık iş 13, bölüm 13), iki README, GELISTIRICI.md ve ARCHITECTURE.md'nin bu dosya ve veriyle tutarlılığı. Belgeler
-//       "doğrulandı" demeye başlarsa ya da dürüstlük cümlelerini (sürüm çelişkisi, çevirmen adı, bildirilmeyen farklar) silerse test
-//       kırılır; durumu değiştirmek bilinçli bir karar olmalı.
+//       "doğrulandı" demeye başlarsa ya da dürüstlük cümlelerini ("V1.1.3" etiketi, çevirmen adı, atıf biçimi, QuranEnc'in yanıtı)
+//       silerse test kırılır; durumu değiştirmek bilinçli bir karar olmalı.
 //
 // NOT: bunlar biçim, bütünlük ve kablo denetimleridir; İngilizce metnin DOĞRULUĞUNU (anlam, yazım) denetlemez. QuranEnc'in sürüm
-// çelişkisi (indirilen dosya 1.1.2, listesi V1.1.3) bu testle ÇÖZÜLMEZ, yalnızca belgede açık tutulur.
+// etiketi (listesinde V1.1.3, indirilen dosya ve geliştirici bölümündeki en son dosya 1.1.2) bu testle ÇÖZÜLMEZ, yalnızca belgede
+// açık tutulur.
 //
 //   node meal_en_test.mjs
 
@@ -49,6 +50,7 @@ import { getCachedMealData, getMealNotes, getMealText, isMealDataReady, loadMeal
 import { mealEntries } from "../js/search.js";
 import { STRINGS_EN } from "../js/strings-en.js";
 import { STRINGS_TR } from "../js/strings-tr.js";
+import { surahName } from "../js/surah-names.js";
 import {
   getTopicsIndex,
   loadTopicsData,
@@ -59,6 +61,7 @@ import {
   topicCategoryKeys,
   topicCategoryLabel,
 } from "../js/topics.js";
+import { realLoadingHTML } from "./uygulama_kaynagi.mjs";
 
 const TEST_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(TEST_DIR, "..");
@@ -189,7 +192,7 @@ check(`_info: QuranEnc'in bilgi bloğu karakter karakter (şart: çeviri bilgisi
 // Bilinen örnekler QuranEnc'in yazdığı gibi (hiçbir şey düzeltilmedi, eklenmedi, silinmedi).
 check("1:1 QuranEnc'in yazdığı gibi", data["1:1"].t === "In the name of Allāh,[2] the Entirely Merciful, the Especially Merciful.[3]" && data["1:1"].f["2"].startsWith("Allāh is a proper name belonging only to the one Almighty God") && data["1:1"].f["3"].startsWith("Ar-Raḥmān and ar-Raḥeem are two names of Allāh"));
 check('1:2 çevirmenin köşeli parantezli eklemeleri ("[All]", "[due]") ve tek dipnot (4) duruyor', data["1:2"].t === "[All] praise is [due] to Allāh, Lord[4] of the worlds -" && same(noteNumbers(data["1:2"]), [4]));
-check('3:32 QuranEnc\'in yazdığı gibi: "you turn away" (QUL\'daki üç kopya "they turn away" diyor; şart gereği DEĞİŞTİRİLMEDİ, QuranEnc\'e bildirilecek: VERI_KAYNAKLARI.md, açık iş 13)', data["3:32"].t === 'Say, "Obey Allāh and the Messenger. But if you turn away - then indeed, Allāh does not like the disbelievers."' && data["3:32"].f === undefined);
+check('3:32 QuranEnc\'in yazdığı gibi: "you turn away" (QUL\'daki üç kopya "they turn away" diyor; şart gereği DEĞİŞTİRİLMEDİ, QuranEnc\'e 2026-12-13\'te bildirildi: VERI_KAYNAKLARI.md, açık iş 13)', data["3:32"].t === 'Say, "Obey Allāh and the Messenger. But if you turn away - then indeed, Allāh does not like the disbelievers."' && data["3:32"].f === undefined);
 check('112:1 numara 2011 (numara dipnotun kimliği: "[2011]" ayet 112:1\'in tek dipnotu)', data["112:1"].t === 'Say, "He is Allāh, [who is] One,[2011]' && data["112:1"].f["2011"].startsWith("Alone, without another, indivisible"));
 check("4:12 ve 7:143 dipnotlu ayetler (QuranEnc ile QUL'un ayrıştığı iki yer) veride var", noteNumbers(data["4:12"]).length > 0 && noteNumbers(data["7:143"]).length > 0);
 
@@ -384,10 +387,18 @@ check("betikteki sürüm ve tarih (EXPECTED_VERSION, EXPECTED_LAST_UPDATE), atı
 
 {
   const BLOCK = /\/\/ <topics-modal>([\s\S]*?)\/\/ <\/topics-modal>/.exec(read("js", "topics-modal.js"));
-  const LOADING = /const WORD_MEAL_LOADING_HTML = `([^`]*)`;/.exec(read("js", "ayah-panel.js"));
-  check("js/topics-modal.js'te <topics-modal> bloğu, js/ayah-panel.js'te WORD_MEAL_LOADING_HTML bulundu (.word-meal-loading sınıflı)", !!BLOCK && !!LOADING && /class="word-meal-loading"/.test(LOADING[1]));
+  // js/ayah-panel.js'in GERÇEK loadingHTML()'i: bekleme satırı .word-meal-loading sınıflı ve metni arayüz diline göre (Yama 37; önce Türkçe sabitti)
+  const loadingHTML = realLoadingHTML(t, escapeHtml);
+  useLang("en");
+  const loadingEn = loadingHTML();
+  useLang("tr");
+  const loadingTr = loadingHTML();
+  check(
+    "js/topics-modal.js'te <topics-modal> bloğu bulundu; js/ayah-panel.js'in loadingHTML'i .word-meal-loading satırını Türkçede 'Yükleniyor…', İngilizcede 'Loading…' yazıyor",
+    !!BLOCK && loadingTr === '<p class="word-meal-loading">Yükleniyor…</p>' && loadingEn === '<p class="word-meal-loading">Loading…</p>',
+  );
 
-  if (BLOCK && LOADING) {
+  if (BLOCK) {
     const doc = new JSDOM("").window.document;
     // Aynı DOM serileştirmesinden geçirilmiş, etiketler arasındaki boşlukları atılmış HTML: kaynaktaki girintiler ve &#39; gibi yazım
     // farkları sayılmaz, öğe ve metin farkı sayılır.
@@ -447,11 +458,11 @@ check("betikteki sürüm ve tarih (EXPECTED_VERSION, EXPECTED_LAST_UPDATE), atı
         const opened = [];
         const api = new Function(
           "els", "state", "escapeHtml", "t", "parseAyahsField", "parseRelatedTopicsField", "topicCategoryKeys", "topicCategoryLabel", "markArabicSpans", "markTopicLinks", "getTopicsIndex",
-          "getCachedMealData", "ayahArabicText", "renderMealHTML", "getMealText", "getMealNotes", "isMealDataReady", "loadMealData", "WORD_MEAL_LOADING_HTML", "goToAyah", "openModal", "closeModal", "modalFocus",
+          "getCachedMealData", "ayahArabicText", "renderMealHTML", "getMealText", "getMealNotes", "isMealDataReady", "loadMealData", "loadingHTML", "surahName", "goToAyah", "openModal", "closeModal", "modalFocus",
           `${BLOCK[1]}\nreturn { openTopicsModal, pushTopicsModalTopic, popTopicsModalTopic, resetTopicsModal };`
         )(
           els, state, escapeHtml, t, parseAyahsField, parseRelatedTopicsField, topicCategoryKeys, topicCategoryLabel, markArabicSpans, markTopicLinks, getTopicsIndex,
-          () => mealData.get(), (s, a) => `AR${s}:${a}`, renderMealHTML, getMealText, getMealNotes, () => mealData.isReady(), () => mealData.load(), LOADING[1], () => {}, (el) => opened.push(el), () => {}, { enter() {} }
+          () => mealData.get(), (s, a) => `AR${s}:${a}`, renderMealHTML, getMealText, getMealNotes, () => mealData.isReady(), () => mealData.load(), loadingHTML, surahName, () => {}, (el) => opened.push(el), () => {}, { enter() {} }
         );
         const body = els.topicsModalBody;
         return {
@@ -473,6 +484,9 @@ check("betikteki sürüm ve tarih (EXPECTED_VERSION, EXPECTED_LAST_UPDATE), atı
         );
       };
 
+      // Bekleyen ayet satırının metni (pencerenin kendi içe aktardığı loadingHTML'in çıktısı: arayüz dilinde).
+      const pendingText = (s) => s.body.querySelector("[data-verses-pending] .word-meal-loading")?.textContent ?? null;
+
       // (a) İngilizce arayüz, aramadan gelen yol: meal henüz yok -> yükleniyor satırı -> dosya gelince ayetler
       {
         const s = scenario("en");
@@ -483,6 +497,7 @@ check("betikteki sürüm ve tarih (EXPECTED_VERSION, EXPECTED_LAST_UPDATE), atı
           `pending=${s.pending()} loading=${s.loadingRows()} verses=${s.verses().length}`,
         );
         check("... 'Verses (2)' başlığı yükleme sırasında da görünüyor; İngilizce dosya isteniyor (Türkçesi değil), tek istek", s.lastLabel().textContent === "Verses (2)" && same(s.calls, [FILE]), `${s.lastLabel().textContent} | ${s.calls}`);
+        check("... bekleyen satırın metni 'Loading…' (arayüz dilinde; modülde sabit bir Türkçe ya da İngilizce metin değil)", pendingText(s) === "Loading…", pendingText(s));
         const labelBefore = s.lastLabel();
         s.gates[0].ok();
         await flush();
@@ -596,6 +611,7 @@ check("betikteki sürüm ve tarih (EXPECTED_VERSION, EXPECTED_LAST_UPDATE), atı
       {
         const s = scenario("tr");
         s.api.openTopicsModal(A);
+        check("Türkçe, meal henüz yok: bekleyen satırın metni 'Yükleniyor…' (arayüz dilinde)", pendingText(s) === "Yükleniyor…", pendingText(s));
         check("Türkçe, meal henüz yok: aynı yükleniyor satırı, Türkçe dosya isteniyor (İngilizcesi değil), başlık 'Ayetler (2)'", s.pending() === 1 && s.verses().length === 0 && same(s.calls, [FILE_TR]) && s.lastLabel().textContent === "Ayetler (2)", `${s.calls} ${s.lastLabel().textContent}`);
         s.gates[0].ok();
         await flush();
@@ -626,8 +642,10 @@ check("betikteki sürüm ve tarih (EXPECTED_VERSION, EXPECTED_LAST_UPDATE), atı
     const modalJs = code("topics-modal.js");
     // Yukarıdaki senaryolar GERÇEK blok metnini çalıştırıyor ama bloğun kullandığı üç dış adı kendileri veriyor; gerçek içe aktarmalar burada.
     check(
-      "js/topics-modal.js: isMealDataReady ve loadMealData meal.js'ten, WORD_MEAL_LOADING_HTML ayah-panel.js'ten içe aktarılıyor (senaryolar bu üç adı bloğa dışarıdan veriyor)",
-      /import \{[^}]*\bisMealDataReady\b[^}]*\bloadMealData\b[^}]*\} from "\.\/meal\.js";/.test(modalJs) && /import \{[^}]*\bWORD_MEAL_LOADING_HTML\b[^}]*\} from "\.\/ayah-panel\.js";/.test(modalJs),
+      "js/topics-modal.js: isMealDataReady ve loadMealData meal.js'ten, loadingHTML ayah-panel.js'ten, surahName surah-names.js'ten içe aktarılıyor (senaryolar bu dört adı bloğa dışarıdan veriyor)",
+      /import \{[^}]*\bisMealDataReady\b[^}]*\bloadMealData\b[^}]*\} from "\.\/meal\.js";/.test(modalJs) &&
+        /import \{[^}]*\bloadingHTML\b[^}]*\} from "\.\/ayah-panel\.js";/.test(modalJs) &&
+        /import \{ surahName \} from "\.\/surah-names\.js";/.test(modalJs),
     );
     check("js/state.js: state.topicsModal.mealFailed varsayılan olarak false", /topicsModal: \{[^}]*mealFailed: false,/.test(code("state.js")));
   }
@@ -640,16 +658,17 @@ check("betikteki sürüm ve tarih (EXPECTED_VERSION, EXPECTED_LAST_UPDATE), atı
 
   const table = veri.split("\n").find((l) => l.startsWith("| `data/meal-en.json` |"));
   const cells = (table || "").split("|").map((c) => c.trim());
-  check('VERI_KAYNAKLARI.md özet tablosu: data/meal-en.json satırı var, dört hücreli, durum "Kısmen doğrulandı" ("Doğrulandı" DEĞİL; sürüm çelişkisi, çevirmen adı ve bildirilmeyen farklar açık)', !!table && cells.length === 6 && /^Kısmen doğrulandı \(/.test(cells[4]) && /V1\.1\.3/.test(cells[4]) && /açık iş 13/.test(cells[4]) && cells[3].includes("english_saheeh") && cells[3].includes("build_meal_en.py"), table);
+  check('VERI_KAYNAKLARI.md özet tablosu: data/meal-en.json satırı var, dört hücreli, durum "Kısmen doğrulandı" ("Doğrulandı" DEĞİL; "V1.1.3" etiketi, çevirmen adı ve atıf biçimi açık)', !!table && cells.length === 6 && /^Kısmen doğrulandı \(/.test(cells[4]) && /V1\.1\.3/.test(cells[4]) && /açık iş 13/.test(cells[4]) && cells[4].includes("geliştirici bölümündeki en son dosya bizimkiyle aynı sürüm") && cells[4].includes("atıf biçimi henüz uygulanmadı") && cells[3].includes("english_saheeh") && cells[3].includes("build_meal_en.py"), table);
 
   check('VERI_KAYNAKLARI.md bölüm 3: "İngilizce dosya (`data/meal-en.json`)" alt başlığı ve atıf cümlesi (uygulamadaki satırla aynı), kaynak adresi, şartların okunduğu sayfa ve tarih', sec3.includes("**İngilizce dosya (`data/meal-en.json`)**") && sec3.includes(`"${CREDIT_LINE}"`) && sec3.includes(CREDIT.url) && sec3.includes("https://quranenc.com/en/home/about, 2026-12-08'de okundu)"));
-  check('VERI_KAYNAKLARI.md bölüm 3: sürüm çelişkisi açıkça yazılı (bilgi bloğu "v1.1.2-csv.1", denetim sayfası 1.1.2 güncel diyor, liste "04/11/2026 - V1.1.3" yazıyor; "çelişiyor")', sec3.includes("(v1.1.2-csv.1)") && sec3.includes("https://quranenc.com/check/english_saheeh/v1.1.2-csv.1") && sec3.includes('"04/11/2026 - V1.1.3"') && sec3.includes("çelişiyor"));
-  check('VERI_KAYNAKLARI.md bölüm 3: çevirmen adı "doğrulanamadı", farklar (3:32, 4:12, 7:143) QuranEnc\'e "henüz bildirilmedi", durum "Kısmen doğrulandı", metne dokunulmadığı ve karşılaştırma sonuçları yazılı', sec3.includes("doğrulanamadı (açık iş 13)") && ["3:32", "4:12", "7:143"].every((s) => sec3.includes(s)) && sec3.includes("henüz bildirilmedi") && sec3.includes("Durum: Kısmen doğrulandı") && sec3.includes("1904 dipnot") && sec3.includes("1613 ayette dipnot") && sec3.includes("metne dokunulmadı"));
+  check('VERI_KAYNAKLARI.md bölüm 3: sürüm çelişkisi açıkça yazılı (bilgi bloğu "v1.1.2-csv.1", denetim sayfası 1.1.2 güncel diyor, liste "04/11/2026 - V1.1.3" yazıyor; "çelişiyor"; QuranEnc\'in yanıtına göre en son dosya geliştirici bölümünde ve proje sahibi onun elimizdekiyle aynı olduğunu bildirdi, etiket "açıklanmadı")', sec3.includes("(v1.1.2-csv.1)") && sec3.includes("https://quranenc.com/check/english_saheeh/v1.1.2-csv.1") && sec3.includes('"04/11/2026 - V1.1.3"') && sec3.includes("çelişiyor") && sec3.includes("https://quranenc.com/en/home#devs_api") && sec3.includes("daha önce indirdiğimiz sürümle aynı olduğunu bildirdi (2026-12-14)") && sec3.includes('"V1.1.3" etiketinin neyi gösterdiği açıklanmadı'));
+  check('VERI_KAYNAKLARI.md bölüm 3: çevirmen adı "doğrulanamadı", farklar (3:32, 4:12, 7:143) QuranEnc\'e 2026-12-13\'te bildirildi ve ulaştı ("henüz bildirilmedi" artık yok), durum "Kısmen doğrulandı", metne dokunulmadığı ve karşılaştırma sonuçları yazılı', sec3.includes("doğrulanamadı (açık iş 13)") && ["3:32", "4:12", "7:143"].every((s) => sec3.includes(s)) && !sec3.includes("henüz bildirilmedi") && sec3.includes("proje sahibi tarafından 2026-12-13'te QuranEnc'in iletişim sayfasından") && sec3.includes("üç notun da doğrudan kendisine ulaştığını yazdı") && sec3.includes("Durum: Kısmen doğrulandı") && sec3.includes("1904 dipnot") && sec3.includes("1613 ayette dipnot") && sec3.includes("metne dokunulmadı"));
   check("VERI_KAYNAKLARI.md bölüm 3: QuranEnc'in yedi şartı tek tek karşılanıyor (değişiklik, atıf, sürüm numarası, çeviri bilgisi, notların bildirilmesi, güncelleme, reklam)", ["Değişiklik:", "Atıf:", "Sürüm numarası:", "Çeviri bilgisi (künye):", "Notların bildirilmesi:", "Güncelleme:", "Reklam:"].every((s) => sec3.includes(s)));
+  check("VERI_KAYNAKLARI.md bölüm 3: QuranEnc'in yanıtı (2026-12-14) özetlenmiş (üç madde: notlar ulaştı, geliştirici bölümü, atıf biçimi), yanıtın lisans belgesi olmadığı söyleniyor, uygulamadaki satırın iki ayrılığı ve 'bu yamada değiştirilmedi; açık iş 13' yazılı", sec3.includes("QuranEnc'in yanıtı (2026-12-14):") && sec3.includes("Abdullah Radman") && sec3.includes("https://quranenc.com/en/home#devs_api") && sec3.includes('"her zaman en son yayımlanan dosyaları"') && sec3.includes('"Source: QuranEnc.com"') && sec3.includes("Yanıt bir lisans belgesi değildir") && sec3.includes('çeviri adı olarak QuranEnc\'in başlığı ("English Translation - Noor International Center") yerine "Saheeh International" yazıyor') && sec3.includes('"Source: QuranEnc.com" yerine "via QuranEnc.com" diyor') && sec3.includes("Satır bu yamada değiştirilmedi; hizalama açık iş 13."));
   const sec10 = flat(sectionOf(veri, 10));
-  check("VERI_KAYNAKLARI.md bölüm 10: İngilizce meal satırı (QuranEnc.com): atıf yerleri, arama sınırı, sürüm 1.1.2 ve V1.1.3", sec10.includes("QuranEnc.com (İngilizce meal)") && sec10.includes("Konu Fihristi ve Sure Bilgisi pencerelerinin ayet listeleri") && sec10.includes("1.1.2 gösteriliyor") && sec10.includes("V1.1.3 yazıyor"));
+  check("VERI_KAYNAKLARI.md bölüm 10: İngilizce meal satırı (QuranEnc.com): atıf yerleri, arama sınırı, sürüm 1.1.2, \"V1.1.3\" etiketi ve QuranEnc'in istediği atıf biçimi", sec10.includes("QuranEnc.com (İngilizce meal)") && sec10.includes("Konu Fihristi ve Sure Bilgisi pencerelerinin ayet listeleri") && sec10.includes("1.1.2 gösteriliyor") && sec10.includes('"V1.1.3" etiketi açıklanmadı') && sec10.includes('("Source: QuranEnc.com", çeviri adı QuranEnc\'teki gibi, sürüm numarasıyla) henüz uygulanmadı'));
   const sec11 = flat(sectionOf(veri, 11));
-  check("VERI_KAYNAKLARI.md açık işler: 13. madde data/meal-en.json'ı, sürüm çelişkisini, bildirilecek farkları ve çevirmen adını anıyor", /13\. `data\/meal-en\.json`:/.test(sec11) && sec11.includes("V1.1.3") && sec11.includes("3:32") && sec11.includes("https://quranenc.com/en/home/contact_us") && sec11.includes('"Saheeh International" adının'));
+  check("VERI_KAYNAKLARI.md açık işler: 13. madde data/meal-en.json'ı, atıf satırının hizalanmasını, \"V1.1.3\" etiketini ve bildirilen farkları anıyor", /13\. `data\/meal-en\.json`:/.test(sec11) && sec11.includes("atıf satırını QuranEnc'in 2026-12-14 tarihli yanıtına göre hizalamak") && sec11.includes("V1.1.3") && sec11.includes("3:32") && sec11.includes("https://quranenc.com/en/home/contact_us") && sec11.includes("https://quranenc.com/en/home#devs_api") && sec11.includes("QuranEnc ekibine ulaştı"));
   check("VERI_KAYNAKLARI.md: veri eklerken bölüm, ENGLISH_CREDIT'i ve bu testi anıyor", flat(veri).includes("`ENGLISH_CREDIT`'te durur") && flat(veri).includes("`test/meal_en_test.mjs` ikisinin uyumunu denetler"));
 
   for (const [file, word] of [["README.md", "version"], ["README.tr.md", "sürüm"]]) {
@@ -658,7 +677,7 @@ check("betikteki sürüm ve tarih (EXPECTED_VERSION, EXPECTED_LAST_UPDATE), atı
   }
   const dev = flat(read("GELISTIRICI.md"));
   check("GELISTIRICI.md: ağaçta data/meal-en.json, tools/build_meal_en.py ve test/meal_en_test.mjs; 'Veriyi güncellemek' üretici betiğin komutunu ve üç güncelleme yerini veriyor", dev.includes("data/meal-en.json Meal (İngilizce, QuranEnc english_saheeh") && dev.includes("tools/build_meal_en.py QuranEnc'in english_saheeh CSV'sinden") && dev.includes("test/meal_en_test.mjs İngilizce meal:") && dev.includes("python3 -I tools/build_meal_en.py /yol/english_saheeh_v1.1.2-csv.1.csv") && dev.includes("üç yer birlikte güncellenir"));
-  check("GELISTIRICI.md: 'Meal verisi' İngilizce dosyanın biçimini, dipnot çizimini, aramanın Türkçe kaldığını (loadMealData(\"tr\")) anlatıyor; 'Bilinen sınırlar' 10. madde sürüm çelişkisini ve U+FDFA'yı, lisans açık işleri 13. maddeyi anıyor; belgedeki metin sayısı ('toplam N') gerçek sayıyla aynı", dev.includes("**İngilizce meal** (`data/meal-en.json`, ~1,1MB;") && dev.includes('`loadMealData: () => loadMealData("tr")`') && dev.includes("(10) İngilizce meal (`data/meal-en.json`): QuranEnc'in sürüm çelişkisi") && /13\. İngilizce meal \(`data\/meal-en\.json`\): QuranEnc'te V1\.1\.3/.test(dev) && dev.includes(`(toplam ${Object.keys(STRINGS_TR).length})`));
+  check("GELISTIRICI.md: 'Meal verisi' İngilizce dosyanın biçimini, dipnot çizimini, aramanın Türkçe kaldığını (loadMealData(\"tr\")) anlatıyor; 'Bilinen sınırlar' 10. madde \"V1.1.3\" etiketini ve U+FDFA'yı, lisans açık işleri 13. maddeyi anıyor; belgedeki metin sayısı ('toplam N') gerçek sayıyla aynı", dev.includes("**İngilizce meal** (`data/meal-en.json`, ~1,1MB;") && dev.includes('`loadMealData: () => loadMealData("tr")`') && dev.includes('(10) İngilizce meal (`data/meal-en.json`): QuranEnc\'in listesindeki "V1.1.3" etiketi açıklanmadı') && /13\. İngilizce meal \(`data\/meal-en\.json`\): atıf satırını QuranEnc'in 2026-12-14 tarihli yanıtına göre hizalamak/.test(dev) && dev.includes(`(toplam ${Object.keys(STRINGS_TR).length})`));
   const arch = flat(read("ARCHITECTURE.md"));
   check("ARCHITECTURE.md: Data tablosunda data/meal-en.json satırı (QuranEnc, tools/build_meal_en.py) ve atıf notu", arch.includes("| `data/meal-en.json` | The translation, English, with footnotes | `js/meal.js` | QuranEnc download, built by `tools/build_meal_en.py` |") && arch.includes("`js/meal.js` therefore draws the footnotes below the text and a credit line under it") && arch.includes("`test/meal_en_test.mjs` (the English translation)"));
 }

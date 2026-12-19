@@ -79,13 +79,11 @@ function fnSource(name) {
   }
   return null;
 }
-const NAMES = ["escapeHtml", "ayahPanelBodyHTML", "tafsirContentHTML", "updateTafsirTabsUI", "animateTafsirClosed", "clearTafsirContent", "showTafsirContent", "onTafsirTabClick"];
+const NAMES = ["escapeHtml", "loadingHTML", "ayahPanelBodyHTML", "tafsirContentHTML", "updateTafsirTabsUI", "animateTafsirClosed", "clearTafsirContent", "showTafsirContent", "onTafsirTabClick"];
 const SRCS = Object.fromEntries(NAMES.map((n) => [n, fnSource(n)]));
-const loadingM = /const WORD_MEAL_LOADING_HTML = (`[^`]*`);/.exec(appSource);
 const missing = NAMES.filter((n) => !SRCS[n]);
 check(`ayah-panel.js: gerekli işlevlerin hepsi bulundu (eksik: ${missing.join(", ") || "yok"})`, missing.length === 0);
-check("ayah-panel.js: WORD_MEAL_LOADING_HTML bulundu", !!loadingM);
-if (missing.length || !loadingM) {
+if (missing.length) {
   console.error(`${failures} check(s) failed.`);
   process.exit(1);
 }
@@ -148,7 +146,7 @@ const DEP_NAMES = [
   "ayahRawWords", "buildWordMealCards", "getCachedWordMealData", "getMealText", "getMealNotes", "getCachedMealData", "ayahTopicsRowHTML", "renderWordMealCardsHTML", "renderMealHTML",
   "t",
 ];
-const factory = new Function(...DEP_NAMES, `const WORD_MEAL_LOADING_HTML = ${loadingM[1]};\n${NAMES.map((n) => SRCS[n]).join("\n")}\nreturn { ${NAMES.join(", ")} };`);
+const factory = new Function(...DEP_NAMES, `${NAMES.map((n) => SRCS[n]).join("\n")}\nreturn { ${NAMES.join(", ")} };`);
 
 // Elle ilerletilen zaman: setTimeout ve requestAnimationFrame (16 ms'lik kare sınırları) bir kuyrukta; advance(ms) zamanı ilerletip vadesi
 // gelenleri sırayla çalıştırıyor, her birinden sonra bekleyen promise devamlarını bırakıyor.

@@ -98,7 +98,7 @@ const KNOWN_MARKS = ["data-i18n", ...I18N_ATTRS.map((a) => `data-i18n-${a}`)];
 const JS_MANAGED = [
   ["ezber-btn", "ezber-study.js", /els\.ezberBtn\.textContent = "Bitir";/], // "Ezber" <-> "Bitir" (startEzberStudy / endEzberStudy)
   ["play-btn-action", "playback.js", /els\.playBtnAction\.textContent = active \? "Duraklat" : "Oynat";/],
-  ["surah-info-modal-title", "surahinfo-modal.js", /els\.surahInfoTitle\.textContent = .*"Sure Bilgisi";/],
+  ["surah-info-modal-title", "surahinfo-modal.js", /els\.surahInfoTitle\.textContent = .*t\("info\.title"\);/],
   ["topics-modal-title", "topics-modal.js", /els\.topicsModalTitle\.textContent = .*t\("topics\.title"\);/],
   ["ezber-dinle-surah-btn-text", "ezber-modal.js", /getElementById\(`ezber-\$\{target\}-surah-btn-text`\)\.textContent = /],
   ["ezber-oku-surah-btn-text", "ezber-modal.js", /getElementById\(`ezber-\$\{target\}-surah-btn-text`\)\.textContent = /],

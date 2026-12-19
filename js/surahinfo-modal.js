@@ -5,12 +5,14 @@
 // işlev gövdelerinde (çağrı anında) kullanılıyor; modül değerlendirilirken, üst düzeyde, başka bir uygulama modülünden ad okumayın
 // (test/modul_siniri_test.mjs bunu denetler; bkz. GELISTIRICI.md "Modül haritası").
 
-import { ayahArabicText, WORD_MEAL_LOADING_HTML } from "./ayah-panel.js";
+import { ayahArabicText, loadingHTML } from "./ayah-panel.js";
 import { escapeHtml } from "./html.js";
+import { t } from "./i18n.js";
 import { getCachedMealData, getMealNotes, getMealText, isMealDataReady, loadMealData, renderMealHTML } from "./meal.js";
 import { closeModal, modalFocus, openModal } from "./modals.js";
 import { goToAyah, goToSurah } from "./page.js";
 import { els, state } from "./state.js";
+import { surahName } from "./surah-names.js";
 import {
   getCachedSurahInfoData,
   getSurahInfoEntry,
@@ -25,8 +27,9 @@ import {
 // (bkz. render.js drawSurahHeader'ın çizdiği .surah-header-hit hedefi ve
 // js/page-nav.js'teki els.pageContainer "click" işleyicisi). Veri js/surahinfo.js
 // üzerinden, tafsir.js ile aynı tembel-yükle-ve-önbelleğe-al düzeninde
-// geliyor -- ilk açılışta data/surah-info-tr.json (~950KB) indirilir,
-// sonraki açılışlarda önbellekten anında gelir.
+// geliyor -- ilk açılışta arayüz dilinin dosyası (data/surah-info-tr.json ya da
+// data/surah-info-en.json, her biri ~950KB) indirilir, sonraki açılışlarda
+// önbellekten anında gelir. Metinler t() ile, sure adı surahName() ile arayüz dilinde.
 //
 // Üstteki istatistik şeridi (ayet sayısı / nüzul yeri / cüz) zaten yüklü
 // olan state.surahs + state.surahPages/state.pageToJuz'dan çıkarılıyor, o
@@ -37,11 +40,11 @@ function surahInfoStatsHTML(surahNum) {
   const meta = state.surahs[String(surahNum)];
   const startPage = state.surahPages[String(surahNum)];
   const juzNum = startPage ? state.pageToJuz[startPage] : null;
-  const placeLabel = !meta ? "—" : meta.revelationPlace === "makkah" ? "Mekkî" : meta.revelationPlace === "madinah" ? "Medenî" : "—";
+  const placeLabel = !meta ? "—" : meta.revelationPlace === "makkah" ? t("info.place.makkah") : meta.revelationPlace === "madinah" ? t("info.place.madinah") : "—";
   return `<div class="info-stats">
-      <div class="info-stat"><span class="info-stat-value">${meta ? meta.versesCount : "—"}</span><span class="info-stat-label">Ayet</span></div>
-      <div class="info-stat"><span class="info-stat-value">${escapeHtml(placeLabel)}</span><span class="info-stat-label">Nüzul Yeri</span></div>
-      <div class="info-stat"><span class="info-stat-value">${juzNum || "—"}</span><span class="info-stat-label">Cüz</span></div>
+      <div class="info-stat"><span class="info-stat-value">${meta ? meta.versesCount : "—"}</span><span class="info-stat-label">${escapeHtml(t("info.verses"))}</span></div>
+      <div class="info-stat"><span class="info-stat-value">${escapeHtml(placeLabel)}</span><span class="info-stat-label">${escapeHtml(t("info.place"))}</span></div>
+      <div class="info-stat"><span class="info-stat-value">${juzNum || "—"}</span><span class="info-stat-label">${escapeHtml(t("unit.juz"))}</span></div>
     </div>`;
 }
 
@@ -49,9 +52,11 @@ function surahInfoStatsHTML(surahNum) {
 // hep var, ama bazı surelerde Tarihî Arka Plan, adlı yan sorular vb. de
 // geliyor -- en fazla 11 bölümlü sureler var), o yüzden akordeon burada
 // sabit bir şemaya göre değil, splitInfoSections'ın kaynağın kendi <h2>
-// sınırlarından çıkardığı listeye göre kuruluyor. .text zaten güvenilir
-// (kendi çevirdiğimiz) markup, tafsirContentHTML'in tafsir-saadi.json
-// içeriğine yaptığı gibi doğrudan innerHTML'e veriliyor.
+// sınırlarından çıkardığı listeye göre kuruluyor. .text depoda duran, denetlenmiş
+// markup (Türkçe dosya bu projede çevrildi; İngilizce dosyayı
+// tools/build_surah_info_en.py izinli etiket, öznitelik ve bağlantı biçimlerine
+// karşı denetliyor), tafsirContentHTML'in tafsir-saadi.json içeriğine yaptığı
+// gibi doğrudan innerHTML'e veriliyor.
 function surahInfoBodyHTML(surahNum, entry) {
   const meta = state.surahs[String(surahNum)];
   const nameHTML = meta && meta.nameArabic ? `<div class="info-name-arabic" lang="ar">${escapeHtml(meta.nameArabic)}</div>` : "";
@@ -75,23 +80,23 @@ function surahInfoBodyHTML(surahNum, entry) {
 
 function openSurahInfo(surahNum) {
   const meta = state.surahs[String(surahNum)];
-  els.surahInfoTitle.textContent = meta ? `${surahNum}. ${meta.nameTurkish}` : "Sure Bilgisi";
+  els.surahInfoTitle.textContent = meta ? `${surahNum}. ${surahName(meta)}` : t("info.title");
 
   const showEntry = () => {
     const entry = getSurahInfoEntry(getCachedSurahInfoData(), surahNum);
     els.surahInfoBody.innerHTML = entry
       ? surahInfoBodyHTML(surahNum, entry)
-      : `${surahInfoStatsHTML(surahNum)}<p class="word-meal-loading">Bu sure için bilgi bulunamadı.</p>`;
+      : `${surahInfoStatsHTML(surahNum)}<p class="word-meal-loading">${escapeHtml(t("info.notfound"))}</p>`;
   };
 
   if (isSurahInfoDataReady()) {
     showEntry();
   } else {
-    els.surahInfoBody.innerHTML = `${surahInfoStatsHTML(surahNum)}${WORD_MEAL_LOADING_HTML}`;
+    els.surahInfoBody.innerHTML = `${surahInfoStatsHTML(surahNum)}${loadingHTML()}`;
     loadSurahInfoData()
       .then(showEntry)
       .catch(() => {
-        els.surahInfoBody.innerHTML = `${surahInfoStatsHTML(surahNum)}<p class="word-meal-loading">Yüklenemedi, lütfen tekrar deneyin.</p>`;
+        els.surahInfoBody.innerHTML = `${surahInfoStatsHTML(surahNum)}<p class="word-meal-loading">${escapeHtml(t("common.loadfailed"))}</p>`;
       });
   }
   openModal(els.surahInfoModal);
@@ -161,11 +166,11 @@ function backFromSurahInfoDetail() {
 
 function surahInfoDetailSurahHTML(surahNum) {
   const meta = state.surahs[String(surahNum)];
-  const label = meta ? `${surahNum}. ${meta.nameTurkish} Sûresi` : `${surahNum}. Sûre`;
+  const label = meta ? t("info.surahlabel", { n: surahNum, name: surahName(meta) }) : t("info.surahlabel.unknown", { n: surahNum });
   return `
     <div class="info-detail-surah">
       <div class="info-detail-surah-label">${escapeHtml(label)}</div>
-      <button type="button" class="info-detail-goto-btn" data-goto-surah="${surahNum}">Mushaf'a Sureye Git</button>
+      <button type="button" class="info-detail-goto-btn" data-goto-surah="${surahNum}">${escapeHtml(t("common.gotosurah"))}</button>
     </div>`;
 }
 
@@ -177,9 +182,12 @@ function surahInfoDetailSurahHTML(surahNum) {
 function surahInfoDetailAyahHTML(surah, ayahStart, ayahEnd) {
   const data = getCachedMealData();
   const meta = state.surahs[String(surah)];
+  // Aralık surenin son ayetinde biter: kaynaktaki tek bağlantı (13. sure, "34-48"; sure 43 ayet) sure sınırını aşıyor,
+  // ve o ayetlerin ne metni ne meali var -- boş kartlar ve var olmayan ayete giden düğmeler çıkıyordu.
+  const last = meta && meta.versesCount ? Math.min(ayahEnd, meta.versesCount) : ayahEnd;
   let html = "";
-  for (let a = ayahStart; a <= ayahEnd; a++) {
-    const ref = meta ? `${meta.nameTurkish} ${a}` : `${surah}:${a}`;
+  for (let a = ayahStart; a <= last; a++) {
+    const ref = meta ? `${surahName(meta)} ${a}` : `${surah}:${a}`;
     const arabic = ayahArabicText(surah, a);
     const arabicHTML = arabic ? `<p class="ayah-arabic-text" lang="ar">${escapeHtml(arabic)}</p>` : "";
     html += `
@@ -188,7 +196,7 @@ function surahInfoDetailAyahHTML(surah, ayahStart, ayahEnd) {
         ${arabicHTML}
         ${renderMealHTML(getMealText(data, surah, a), getMealNotes(data, surah, a))}
         <div class="info-detail-ayah-actions">
-          <button type="button" class="info-detail-goto-btn" data-goto-surah="${surah}" data-goto-ayah="${a}">Mushaf'ta Ayete Git</button>
+          <button type="button" class="info-detail-goto-btn" data-goto-surah="${surah}" data-goto-ayah="${a}">${escapeHtml(t("common.gotoverse"))}</button>
         </div>
       </div>`;
   }
@@ -212,12 +220,12 @@ function openSurahInfoLink(target) {
   if (isMealDataReady()) {
     render();
   } else {
-    showSurahInfoDetail(WORD_MEAL_LOADING_HTML);
+    showSurahInfoDetail(loadingHTML());
     loadMealData()
       .then(render)
       .catch(() => {
         if (surahInfoDetailRequestId !== requestId) return;
-        els.surahInfoDetailBody.innerHTML = `<p class="word-meal-loading">Yüklenemedi, lütfen tekrar deneyin.</p>`;
+        els.surahInfoDetailBody.innerHTML = `<p class="word-meal-loading">${escapeHtml(t("common.loadfailed"))}</p>`;
       });
   }
 }

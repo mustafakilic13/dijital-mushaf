@@ -33,9 +33,11 @@ const TURKISH_SOURCE_LABEL = "Elmalılı Muhammed Hamdi Yazır";
 // The line under the English text. `publisher` and `source` are the two names QuranEnc's terms want ("clearly referring to
 // the publisher and the source"); `version` is the translation's version as the file's own information block gives it
 // ("Last update: 2025-06-24 16:37:27 (v1.1.2-csv.1)"). QuranEnc's translation list shows this translation as V1.1.3
-// (04/11/2026) while the download and its update check say 1.1.2 is current; the line names the copy we ship. See
-// VERI_KAYNAKLARI.md section 3 (open item 13), and update `version` together with data/meal-en.json
-// (tools/build_meal_en.py) and that section.
+// (04/11/2026) while the download and its update check say 1.1.2 is current, and the project owner confirmed on 2026-12-14
+// that the latest file in QuranEnc's developers section is the same one we ship; the line names that copy. QuranEnc's reply
+// of 2026-12-14 asks for the translation name as published, its publisher, "Source: QuranEnc.com" and the version number
+// next to the text, and this line does not follow that wording yet. See VERI_KAYNAKLARI.md section 3 (open item 13), and
+// update `version` together with data/meal-en.json (tools/build_meal_en.py) and that section.
 const ENGLISH_CREDIT = Object.freeze({
   name: "Saheeh International",
   publisher: "Noor International Center",

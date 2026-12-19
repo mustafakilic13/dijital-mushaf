@@ -292,7 +292,12 @@ lisansını kendisinin henüz doğrulamadığını söylüyor (`VERI_KAYNAKLARI.
 bölüm 4). İngilizce konu dosyası (`data/topics-en.json`) bizim çevirimiz değil,
 QUL'un kendi İngilizce metnidir; tematik adları ve açıklamaları Clear Quran
 çevirisinin sözcükleri olabilir ve yeniden kullanıma izin veren bir lisans
-bulamadık (`VERI_KAYNAKLARI.md`, bölüm 6). Verilerin çoğu QUL'dan (https://qul.tarteel.ai), Arapça yazı tipi ve
+bulamadık (`VERI_KAYNAKLARI.md`, bölüm 6). İngilizce Sure Bilgisi dosyası
+(`data/surah-info-en.json`) QUL'un kendi İngilizce metnidir (kaynak 3); Türkçe
+dosyamız onun çevirisidir. QUL bu metin için yazar, kaynak ya da lisans
+vermiyor ve metin Mevdûdî'nin Tefhîmü'l-Kur'ân sure girişlerine benziyor; bu
+yüzden hak sahibini ve yeniden kullanıma izin verilip verilmediğini
+doğrulayamadık (`VERI_KAYNAKLARI.md`, bölüm 7). Verilerin çoğu QUL'dan (https://qul.tarteel.ai), Arapça yazı tipi ve
 dizgi tekniği DigitalKhatt'tan (https://github.com/DigitalKhatt/digitalkhatt-js)
 alındı. Sa'dî tefsirinin Türkçe çevirisinin kaynağı QuranEnc.com'dur
 (https://quranenc.com/tr/home); çeviriler yayıncıya ve kaynağa atıf, sürüm
@@ -309,9 +314,15 @@ hiç değiştirilmeden yeniden yayımlanıyor (`VERI_KAYNAKLARI.md`, bölüm 3).
 Gösterildiği yerlerde (ayet paneli, Konu Fihristi ve Sure Bilgisi
 pencerelerinin ayet listeleri) altında "Saheeh International (Noor
 International Center), via QuranEnc.com, version 1.1.2" satırı çıkıyor; arama
-sonuçları şimdilik Türkçe meali gösteriyor. QuranEnc'in listesi daha yeni bir
-sürüm (V1.1.3) yazıyor ve bunu kontrol edemedik; QuranEnc çevirmen adı
-vermiyor (`VERI_KAYNAKLARI.md`, açık iş 13). Ayrıca
+sonuçları şimdilik Türkçe meali gösteriyor. QuranEnc'in listesi çeviriyi V1.1.3
+olarak etiketliyor, ama QuranEnc'in geliştirici bölümündeki en son dosya
+bizimkiyle aynı sürüm (1.1.2; 14 Aralık 2026'da kontrol edildi) ve QuranEnc
+çevirmen adı vermiyor. QuranEnc (14 Aralık 2026) çevirinin yayımladığı adla,
+yayıncısına atıfla, metnin yanında "Source: QuranEnc.com" ve sürüm numarasıyla
+gösterilmesini istedi; satırımız bu sözcüklere henüz uymuyor
+(`VERI_KAYNAKLARI.md`, açık iş 13). QuranEnc'in metniyle QUL'daki kopyalar
+arasında bulduğumuz farklar (3:32, 4:12, 7:143) QuranEnc'e bildirildi ve
+ekibine ulaştı. Ayrıca
 Ezber penceresinin altındaki "Kaynak Kod — GitHub" bağlantısının yanında,
 GitHub'daki `VERI_KAYNAKLARI.md`'ye giden bir "Kaynaklar ve lisanslar"
 bağlantısı var; Konu Fihristi penceresinde ve İngilizce kelime meali

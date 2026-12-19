@@ -74,6 +74,9 @@ export const STRINGS_TR = {
   "common.close": "Kapat",
   "common.back": "Geri dön",
   "common.gotoverse": "Mushaf'ta Ayete Git",
+  "common.gotosurah": "Mushaf'a Sureye Git",
+  "common.loading": "Yükleniyor…",
+  "common.loadfailed": "Yüklenemedi, lütfen tekrar deneyin.",
 
   // Seçim pencereleri
   "pick.surah": "Sure Seç",
@@ -114,6 +117,14 @@ export const STRINGS_TR = {
 
   // Sure Bilgisi
   "info.link": "Bağlantı",
+  "info.title": "Sure Bilgisi",
+  "info.verses": "Ayet",
+  "info.place": "Nüzul Yeri",
+  "info.place.makkah": "Mekkî",
+  "info.place.madinah": "Medenî",
+  "info.notfound": "Bu sure için bilgi bulunamadı.",
+  "info.surahlabel": "{n}. {name} Sûresi",
+  "info.surahlabel.unknown": "{n}. Sûre",
 
   // Arama
   "search.title": "Arama",

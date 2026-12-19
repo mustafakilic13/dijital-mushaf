@@ -86,6 +86,7 @@ const PRECACHE_URLS = [
   "js/state.js",
   "js/strings-en.js",
   "js/strings-tr.js",
+  "js/surah-names.js",
   "js/surahinfo-modal.js",
   "js/surahinfo.js",
   "js/tafsir.js",

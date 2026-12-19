@@ -54,6 +54,7 @@ export const LIBRARY_MODULES = [
   "sekme-gezintisi.js",
   "strings-en.js",
   "strings-tr.js",
+  "surah-names.js",
   "surahinfo.js",
   "tafsir.js",
   "topics.js",
@@ -80,6 +81,22 @@ export const appSource = APP_MODULES.map((name) => stripModuleSyntax(readOrEmpty
 
 // Aynı birleşik kaynak, import / export satırları DURARAK ("X yalnızca şu kadar yerde geçiyor" sayımları için).
 export const appSourceRaw = APP_MODULES.map((name) => readOrEmpty(name)).join("\n");
+
+// js/ayah-panel.js'in GERÇEK loadingHTML() işlevi (bekleme satırı: "Yükleniyor…" / "Loading…"): kaynağından kesilip verilen t ve
+// escapeHtml ile kurulur. Bir modalın bloğunu jsdom'da çalıştıran donanımlar bunu `loadingHTML` bağımlılığı olarak verir; satırı elle
+// yazmazlar, böylece işlevi bozan bir değişiklik her donanımda görünür.
+export function realLoadingHTML(t, escapeHtml) {
+  const start = appSource.indexOf("function loadingHTML() {");
+  if (start < 0) throw new Error("js/ayah-panel.js'te loadingHTML bulunamadı");
+  let depth = 0;
+  for (let i = appSource.indexOf("{", start); i < appSource.length; i++) {
+    if (appSource[i] === "{") depth++;
+    else if (appSource[i] === "}" && --depth === 0) {
+      return new Function("t", "escapeHtml", `${appSource.slice(start, i + 1)}\nreturn loadingHTML;`)(t, escapeHtml);
+    }
+  }
+  throw new Error("loadingHTML işlevinin sonu bulunamadı");
+}
 
 // Bir modülün `import { ... } from "<belirteç>";` satırlarından aldığı adlar ("a as b" için a). Tek modül.
 export function importedNames(name, specifier) {

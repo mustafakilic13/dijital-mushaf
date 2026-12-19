@@ -327,7 +327,12 @@ says it has not confirmed that resource's license (`VERI_KAYNAKLARI.md`,
 section 4). The English topic file (`data/topics-en.json`) is QUL's own English
 text, not our translation; its thematic names and descriptions may be wording
 of the Clear Quran translation, and we found no license that allows reusing it
-(`VERI_KAYNAKLARI.md`, section 6). Most of the data comes from QUL (https://qul.tarteel.ai), and the
+(`VERI_KAYNAKLARI.md`, section 6). The English Surah Info file
+(`data/surah-info-en.json`) is QUL's own English text (resource 3), which our
+Turkish file translates; QUL names no author, source or license for it, and the
+text resembles the chapter introductions of Mawdudi's Tafhim al-Qur'an, so we
+could not verify who holds the rights or whether reusing it is allowed
+(`VERI_KAYNAKLARI.md`, section 7). Most of the data comes from QUL (https://qul.tarteel.ai), and the
 Arabic font and typesetting technique from DigitalKhatt
 (https://github.com/DigitalKhatt/digitalkhatt-js). The source of the Turkish
 translation of the Sa'dî tafsir is QuranEnc.com
@@ -348,8 +353,15 @@ section 3). Wherever it is shown (the verse panel and the verse lists of the
 Topic Index and Surah Info windows) the app puts this line under it:
 "Saheeh International (Noor International Center), via QuranEnc.com,
 version 1.1.2"; search results still show the Turkish translation.
-QuranEnc's list shows a newer version (V1.1.3) that we could not check, and
-QuranEnc does not name a translator (open item 13 in `VERI_KAYNAKLARI.md`).
+QuranEnc's list labels the translation V1.1.3, but the latest file in
+QuranEnc's developers section is the same version as ours (1.1.2; checked
+on 14 December 2026), and QuranEnc does not name a translator. QuranEnc
+asked (on 14 December 2026) that the translation be credited under the
+name it publishes, to its publisher, with "Source: QuranEnc.com" and the
+version number next to the text; our line does not follow that wording yet
+(open item 13 in `VERI_KAYNAKLARI.md`). The differences we found between
+QuranEnc's text and QUL's copies of the same translation (3:32, 4:12, 7:143)
+were reported to QuranEnc and reached its team.
 In addition, next to the "Kaynak Kod — GitHub"
 link under the Ezber window there is a "Kaynaklar ve lisanslar" link that goes
 to `VERI_KAYNAKLARI.md` on GitHub; the Topic Index window and the English

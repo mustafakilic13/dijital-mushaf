@@ -1,7 +1,8 @@
 # Veri, ses ve yazı tipi kaynakları
 
 Son denetim: 2026-11-14 (bölüm 1'deki QUL lisans sayfalarının metni, bölüm 4'teki İngilizce kelime meali ve bölüm 6'daki
-İngilizce konular: 2026-12-06; bölüm 3'teki İngilizce meal: 2026-12-08). Bu belge bir hukuki görüş DEĞİLDİR; projenin
+İngilizce konular: 2026-12-06; bölüm 3'teki İngilizce meal: 2026-12-08, QuranEnc'in yanıtı: 2026-12-14; bölüm 7'deki
+İngilizce sure bilgisi: 2026-12-14). Bu belge bir hukuki görüş DEĞİLDİR; projenin
 kullandığı verilerin nereden geldiğini ve kullanım koşullarının ne kadarının
 doğrulanabildiğini kaydeder. Kod ve yazı tipi lisansları için
 `THIRD_PARTY_NOTICES.md`'ye, projenin kendi lisansı için `LICENSE`'a bakın.
@@ -34,13 +35,14 @@ kaynak metinlerin hakları, o metinlerin sahiplerindedir.
 | `data/surahs.json` | sure adları, ayet sayıları, iniş yeri | QUL "Quran metadata" + Türkçe adlar bu projede eklendi | Olgusal |
 | `data/juz.json`, `data/hizb.json`, `data/rub.json`, `data/manzil.json`, `data/ruku.json` | bölüm başlangıçları | QUL "Quran metadata" exportları | Olgusal |
 | `data/meal.json` | Elmalılı meali | QUL translation id 233 "Elmalili Hamdi Yazir" | Doğrulanamadı |
-| `data/meal-en.json` | İngilizce meal (Saheeh International), dipnotlarıyla | QuranEnc.com, çeviri kimliği `english_saheeh` ("English Translation - Noor International Center"), sürüm 1.1.2 CSV dosyası; `tools/build_meal_en.py` ile üretildi, metne dokunulmadı | Kısmen doğrulandı (QuranEnc.com şartları okundu: yeniden yayım şartlı serbest; atıf, sürüm numarası ve çeviri bilgisi uygulamada ve dosyada duruyor; QuranEnc'in listesi daha yeni bir sürüm, V1.1.3, yazıyor; çevirmenin adı doğrulanamadı; bulunan farklar QuranEnc'e bildirilmedi: bölüm 3, açık iş 13) |
+| `data/meal-en.json` | İngilizce meal (Saheeh International), dipnotlarıyla | QuranEnc.com, çeviri kimliği `english_saheeh` ("English Translation - Noor International Center"), sürüm 1.1.2 CSV dosyası; `tools/build_meal_en.py` ile üretildi, metne dokunulmadı | Kısmen doğrulandı (QuranEnc.com şartları okundu: yeniden yayım şartlı serbest; atıf, sürüm numarası ve çeviri bilgisi uygulamada ve dosyada duruyor; QuranEnc'in geliştirici bölümündeki en son dosya bizimkiyle aynı sürüm (proje sahibi bildirdi, 2026-12-14), ama listesi V1.1.3 yazıyor ve bu etiket açıklanmadı; bulunan farklar 2026-12-13'te bildirildi ve QuranEnc ekibine ulaştı; QuranEnc'in 2026-12-14'te istediği atıf biçimi henüz uygulanmadı; çevirmenin adı doğrulanamadı: bölüm 3, açık iş 13) |
 | `data/word-meal.json` | Türkçe kelime kelime meal | QUL translation id 99 "Turkish wbw translation" | Doğrulanamadı |
 | `data/word-meal-en.json` | İngilizce kelime kelime meal | QUL translation id 92 "English Word by Word Translation" (yazar, yayıncı ve kaynak belirtilmemiş); `tools/build_word_meal_en.py` ile temizlendi | Kısmen doğrulandı (QUL'un lisans sayfası okundu: "lisans henüz doğrulanmadı, yayıncının koşullarına bakın"; metin Quranic Arabic Corpus'un kelime çevirisiyle karşılaştırılan üç yerde (Fâtiha, 2:255, 10:2) neredeyse aynı, bu yüzden Corpus'un GPL v3 + atıf şartı bu veri için de geçerli sayıldı; asıl kaynak ve izin doğrulanamadı, bkz. bölüm 4) |
 | `data/tafsir-saadi.json` | Türkçe Sa'dî tefsiri | QUL tafsir id 484 "Tafsir As-Saadi - Turkish"; çevirinin asıl kaynağı QuranEnc.com (proje sahibi bildirdi) | Kısmen doğrulandı (QuranEnc.com şartları okundu: yeniden yayım şartlı serbest; atıf ve sürüm numarası uygulamada gösteriliyor; QUL kopyasının QuranEnc metniyle ve gösterilen sürümle aynılığı ile çevirmen adı doğrulanamadı, bkz. bölüm 5) |
 | `data/topics-tr.json` | 2512 konu (ontoloji, tematik, genel) | QUL ayah-topics id 45; Türkçesi bu projede üretildi | Kısmen doğrulandı (ontoloji: GPL v3 + atıf şartı); tematik ve genel: Doğrulanamadı |
 | `data/topics-en.json` | aynı 2512 konu, İngilizce | QUL ayah-topics id 45'in İngilizce özgün metni (çeviri değil); `tools/build_topics_en.py` yalnızca ad boşluklarını temizledi | Kısmen doğrulandı (ontoloji: GPL v3 + atıf şartı; QUL'un lisans sayfası okundu: "lisans henüz doğrulanmadı"); tematik ve genel: Doğrulanamadı (tematik adlar Clear Quran'ın sözcükleri olabilir) |
-| `data/surah-info-tr.json` | 114 sure bilgisi | QUL surah-info id 3 (İngilizce); Türkçesi bu projede üretildi | Doğrulanamadı |
+| `data/surah-info-tr.json` | 114 sure bilgisi, Türkçe | QUL surah-info id 3 (İngilizce); Türkçesi bu projede üretildi | Doğrulanamadı (bölüm 7, açık iş 1) |
+| `data/surah-info-en.json` | 114 sure bilgisi, İngilizce | QUL surah-info id 3 "Surah Info - English" (QUL'un metni, iki başlık hatası dışında değiştirilmeden); `tools/build_surah_info_en.py` denetledi | Doğrulanamadı (QUL sayfası yazar, yayıncı ve lisans vermiyor, lisans alanı "Not yet confirmed."; metin Mevdûdî'nin sure girişleriyle örtüşüyor: bölüm 7, açık iş 1) |
 | `data/recitation-abdulsamad-mujawwad.json`, `data/recitation-husary-mujawwad.json` | ayet ses adresleri ve kelime zamanlamaları | QUL "Recitations and segments data" exportları | Doğrulanamadı |
 | `data/surah-headers/` (114 dosya) | sure başlığı kutularının SVG yolları | `QCF_SurahHeader_COLOR` yazı tipinden bu projede üretildi | Doğrulanamadı |
 | `tools/raw-data/QCF_SurahHeader_COLOR-Regular.woff2` | sure başlığı renkli yazı tipi (ham girdi) | QUL / Quran.com kaynaklı olduğu sanılıyor; kayıt yok | Doğrulanamadı |
@@ -80,7 +82,9 @@ indirildi. QUL bir dağıtım yeridir; kaynakların sahibi değildir:
   değişen yalnızca cümle ("telif bilgimiz yok" yerine "lisansı henüz
   doğrulamadık, yayıncının koşullarına bakın"). Bu belgenin öteki bölümlerinde
   alıntılanan "We don't have copyright information for this resource."
-  2026-11-14 okumasıdır.
+  2026-11-14 okumasıdır. 2026-12-14'te surah-info/3'ün kaynak sayfası (lisans
+  sayfası değil) ayrıca okundu: lisans alanı yine "Not yet confirmed."; sayfada
+  telif bildirimi ya da lisans bağlantısı yok (ayrıntı bölüm 7).
 
 Dolayısıyla "QUL'dan indirildi" bir lisans değildir; her kaynağın gerçek hak
 sahibi ve koşulları ayrıca belirlenmelidir. Aşağıdaki bölümler bunun
@@ -135,7 +139,10 @@ denetimde ne kadar yapılabildiğini kaydeder.
   International Center"ı anıyor. Uygulamada gösterilen "Saheeh International"
   adı çeviri kimliğinden (`english_saheeh`) ve QUL'daki aynı metnin adından
   geliyor; QuranEnc ya da yayıncı bu adı bu çeviri için kullanıyor mu,
-  doğrulanamadı (açık iş 13).
+  doğrulanamadı (açık iş 13). QuranEnc'in 2026-12-14 tarihli yanıtı (aşağıda,
+  "QuranEnc'in yanıtı") çeviri adının QuranEnc'te yayımlandığı gibi
+  kullanılmasını istiyor; bu ad "English Translation - Noor International
+  Center"dır.
 - Şartlar: QuranEnc'in "Hakkında" sayfası (https://quranenc.com/en/home/about,
   2026-12-08'de okundu) bölüm 5'tekiyle aynı yedi şartı sayıyor (sayfanın
   şartlarının özeti): içerikte değişiklik, ekleme ya da silme yapılmayacak;
@@ -168,30 +175,58 @@ denetimde ne kadar yapılabildiğini kaydeder.
     mealde arayıp Türkçe meal gösteriyor; İngilizce arama yapıldığında atıf
     satırı oraya da eklenecek (açık iş 13). Bu belgede ve README'de de
     QuranEnc.com anılıyor; altbilgideki "Kaynaklar ve lisanslar" bağlantısı
-    bu belgeye gider.
+    bu belgeye gider. Satırın sözcükleri QuranEnc'in 2026-12-14'te istediği
+    biçimden farklı (aşağıda, "QuranEnc'in yanıtı"); hizalama açık iş 13.
   - Sürüm numarası: gösterilen sürüm ("1.1.2"), indirilen dosyanın kendi bilgi
     bloğundaki sürümdür ("Last update: 2025-06-24 16:37:27 (v1.1.2-csv.1)").
     QuranEnc'in sürüm denetim sayfası
     (https://quranenc.com/check/english_saheeh/v1.1.2-csv.1) bu sürümün güncel
     olduğunu söylüyor; ama QuranEnc'in İngilizce listesi aynı çeviri için
     "04/11/2026 - V1.1.3" yazıyor (ikisi 2026-12-08'de okundu, 2026-12-09'da
-    yeniden okundu; yanıt değişmedi). İki sayfa çelişiyor: V1.1.3'ün ayrı bir
-    CSV içerip içermediği ve elimizdeki dosyanın en son dosya olup olmadığı
-    bilinmiyor; kabuktan quranenc.com'a erişilemiyor ve CSV indirme adresi
-    okuma sırasında sunucu hatası verdi. Açık iş 13.
+    yeniden okundu; yanıt değişmedi; liste 2026-12-14'te yeniden okundu ve
+    hâlâ "V1.1.3, 04/11/2026" yazıyor). İki sayfa çelişiyor. QuranEnc'in yanıtı
+    (aşağıda) bunu şöyle bağlıyor: en son sürüm ve indirmeler geliştirici
+    bölümünde (https://quranenc.com/en/home#devs_api) ve o bölüm "her zaman en
+    son yayımlanan dosyaları" içeriyor. Proje sahibi o bölümdeki dosyanın daha
+    önce indirdiğimiz sürümle aynı olduğunu bildirdi (2026-12-14); 2026-12-13'te
+    de CSV'nin yeni bir sürümü olmadığını, sürüm numarasının hâlâ 1.1.2
+    göründüğünü bildirmişti. Yani QuranEnc'in yayımladığı en son dosya
+    elimizdeki 1.1.2 CSV'dir; listedeki "V1.1.3" etiketinin neyi gösterdiği
+    açıklanmadı. Bu karşılaştırmayı proje sahibi yaptı; kabuktan
+    quranenc.com'a erişilemediği ve geliştirici bölümü okunan sayfa metninde
+    yer almadığı için burada yeniden yapılmadı. Açık iş 13.
   - Çeviri bilgisi (künye): dosyanın başındaki bilgi bloğu ("Translation
     Info: ... PLEASE DON'T REMOVE THIS IMPORTANT INFORMATION!")
     `data/meal-en.json`'da `_info` anahtarında karakter karakter duruyor;
     uygulama yalnızca "sure:ayet" anahtarlarını okuyor ve bu anahtara
     dokunmuyor.
-  - Notların bildirilmesi: karşılaştırmada bulunan farklar (aşağıda)
-    QuranEnc'e henüz bildirilmedi (https://quranenc.com/en/home/contact_us).
-    Açık iş 13.
+  - Notların bildirilmesi: karşılaştırmada bulunan farklar (aşağıda: 3:32,
+    4:12, 7:143) proje sahibi tarafından 2026-12-13'te QuranEnc'in iletişim
+    sayfasından (https://quranenc.com/en/home/contact_us) bildirildi. QuranEnc
+    ekibi 2026-12-14'te üç notun da doğrudan kendisine ulaştığını yazdı;
+    düzeltme yapılıp yapılmayacağını belirtmedi. Yeni bir sürüm çıkarsa üç yer
+    yeniden karşılaştırılmalı. Açık iş 13.
   - Güncelleme: QuranEnc'te yeni bir sürüm çıkıp çıkmadığı izlenmiyor. Dosya
     yenilenirse `tools/build_meal_en.py` yeniden çalıştırılır (GELISTIRICI.md,
     "Veriyi güncellemek"), atıftaki sürüm (`js/meal.js`) ve bu bölüm
     güncellenir.
   - Reklam: uygulamada reklam yok.
+- QuranEnc'in yanıtı (2026-12-14): proje sahibi karşılaştırma notlarını ve sürüm
+  sorusunu QuranEnc'in iletişim sayfasından gönderdi; yanıtı IslamHouse.com
+  ekibinden Abdullah Radman yazdı ve proje sahibi bu belgeyi yazan kişiye
+  aktardı. Yanıtın içeriği (özet): (1) 3:32, 7:143 ve 4:12 hakkındaki notlar
+  QuranEnc ekibine ulaştı; (2) en son sürüm ve indirmeler geliştirici bölümünde
+  (https://quranenc.com/en/home#devs_api), o bölüm "her zaman en son yayımlanan
+  dosyaları" içeriyor; (3) atıf: çevirinin adı QuranEnc'te yayımlandığı gibi
+  kullanılacak, yayıncısına (Noor International Center) atıf yapılacak ve metnin
+  yanında "Source: QuranEnc.com" ile sürüm numarası gösterilecek. Yanıt bir lisans
+  belgesi değildir; sayfadaki yazılı şartların yerini tutmaz, atıf biçimini
+  somutlaştırır. Uygulamadaki satır ("Saheeh International (Noor International
+  Center), via QuranEnc.com, version 1.1.2") bu biçimden iki yerde ayrılıyor:
+  çeviri adı olarak QuranEnc'in başlığı ("English Translation - Noor
+  International Center") yerine "Saheeh International" yazıyor ve "Source:
+  QuranEnc.com" yerine "via QuranEnc.com" diyor. Satır bu yamada
+  değiştirilmedi; hizalama açık iş 13.
 - Karşılaştırmalar (2026-12-08): CSV 6236 ayet içeriyor, hepsi
   `data/ayahs.json`'daki sırayla. 1904 dipnot var (numaralar 2'den 2017'ye
   yükselir ve 111 yerde bir ya da birkaç numara atlanır: numara dipnotun
@@ -203,16 +238,19 @@ denetimde ne kadar yapılabildiğini kaydeder.
   you turn away"; Arapça fiil ("tevellev") üçüncü çoğul şahıs olduğundan "they"
   beklenir. Dipnotlar QuranEnc'te 1904, QUL'da 1903; 4:12 ve 7:143'te
   ayrılıyorlar. Metin, "değişiklik yapılmayacak" şartı gereği QuranEnc'in
-  yazdığı gibi bırakıldı; farklar QuranEnc'e bildirilecek (açık iş 13).
+  yazdığı gibi bırakıldı; farklar QuranEnc'e bildirildi (yukarıda, "Notların
+  bildirilmesi"; açık iş 13).
 - Sınırlar: metin bu proje için bir insan tarafından gözden geçirilmedi.
   QuranEnc'in yazımıyla duruyor ("Allāh", "ḥ", "ū" gibi işaretli harfler) ve
   145 yerde "ﷺ" işareti (U+FDFA) var; işaretin görünümü cihazın yazı tipine
   bağlı (yazı tipinde yoksa kutu ya da boşluk çıkabilir). Metindeki köşeli
   parantezli sözcükler ("[All]", "[due]") çevirmenin eklemeleridir, dipnot
   işareti değil; yalnızca rakam içeren "[n]" işaretleri dipnot sayılır.
-  Durum: Kısmen doğrulandı (QuranEnc'in şartları okundu ve karşılandı;
-  çevirmenin adı, sürüm çelişkisi ve bulunan farklar doğrulanamadı ya da
-  bildirilmedi: açık iş 13).
+  Durum: Kısmen doğrulandı (QuranEnc'in sayfadaki şartları okundu ve
+  karşılandı; QuranEnc'in 2026-12-14'te istediği ayrıntılı atıf biçimi henüz
+  uygulanmadı; çevirmenin adı ve listedeki "V1.1.3" etiketi doğrulanamadı ya da
+  açıklanmadı; bulunan farklar bildirildi, düzeltilip düzeltilmeyeceği
+  bilinmiyor: açık iş 13).
 
 ## 4. Kelime meali
 
@@ -422,6 +460,8 @@ copyright information for this resource." diyordu).
 
 ## 7. Sure Bilgisi
 
+**Türkçe dosya (`data/surah-info-tr.json`)**
+
 - `data/surah-info-tr.json`: QUL surah-info id 3 ("Surah Info - English",
   "Surah information in English language") kaynağının bu projede üretilmiş
   Türkçe çevirisidir. QUL sayfası yazar, kaynak ya da lisans vermiyor.
@@ -437,6 +477,74 @@ copyright information for this resource." diyordu).
 - Metin gerçekten bu eserden geliyorsa iki sonuç doğar: eser sahibine açıkça
   atıf yapılmalı, ve Türkçe çeviri bir türev eser olduğundan hak sahibinin izni
   gerekebilir. Bu iki konu açıktır (bkz. "Açık işler").
+
+**İngilizce dosya (`data/surah-info-en.json`)**
+
+- Kaynak: QUL surah-info id 3, "Surah Info - English"
+  (https://qul.tarteel.ai/resources/surah-info/3; sayfa 2026-12-14'te okundu).
+  Sayfanın açıklaması şimdi "English introduction to each surah. JSON, SQLite and
+  CSV files." (yukarıdaki Türkçe dosya notundaki daha eski okumada "Surah
+  information in English language" idi); dil English, etiketler "English, Surah
+  info", durum "Stable", güncelleme tarihi 26 Mayıs 2025, veri biçimi
+  `surah_number`, `surah_name`, `text`, `short_text`; indirmek için ücretsiz
+  hesap gerekir. Sayfa yazar, yayıncı ya da kaynak vermiyor (altbilgide yalnızca
+  "Quranic Universal Library, by Tarteel and contributors" yazıyor); lisans alanı
+  "Not yet confirmed."; telif bildirimi ya da lisans bağlantısı yok (bölüm 1).
+  Dosya, proje sahibinin QUL'dan indirip sağladığı `surah-info-en.json`'dır (zip:
+  301.035 bayt, MD5 `67d6ecdecae7e09f586d96018b86a89e`; içindeki JSON 950.035
+  bayt; dosyanın kendi tarihi sayfadaki güncelleme tarihiyle aynı, 26 Mayıs
+  2025). Sayfa CSV indirmesinin ayrıntısını gösteriyor (293 KB, MD5
+  `4a35e312bde11601d5b62456fb0da50e`); JSON indirmesi için bir özet
+  görmedik, bu yüzden elimizdeki dosyanın sayfadaki güncel dosya olduğu
+  doğrulanamadı.
+- Türkçe dosyayla ilişkisi: `data/surah-info-tr.json` bu metnin çevirisi olarak
+  üretildi. İki dosyanın yapısı aynıdır: 114 sure, 396 `<h2>` başlığı, 1345
+  paragraf, 446 bağlantı ve bağlantı adreslerinin sırası (`test/surahinfo_en_test.mjs`
+  denetler). Türkçe dosyanın çevrildiği dosyanın bu dosya olup olmadığı yalnızca bu
+  yapı eşitliğinden anlaşılıyor; çeviri sırasındaki dosya depoda yok.
+- Haklar: QUL metnin yazarını, yayıncısını ve lisansını vermiyor; hak sahibi ve
+  izin durumu doğrulanamadı. Metnin yapısı (başlıklar: "Name" 112 surede,
+  "Period of Revelation" 108, "Theme and Subject Matter" 52, "Historical
+  Background" 18) Mevdûdî'nin Tefhîmü'l-Kur'ân sure girişlerininkine benziyor;
+  yukarıdaki gözlem, Türkçe dosyanın kaynağı olan bu metin için de geçerli. Bu
+  belge yazılırken İngilizce dosya Mevdûdî'nin yayımlanmış İngilizce metniyle ayrıca
+  karşılaştırılmadı. Proje sahibi, bu örtüşmeyi bilerek, dosyanın "Doğrulanamadı"
+  kaydıyla eklenmesine karar verdi (2026-12-02). Metin gerçekten bu eserden
+  geliyorsa yukarıdaki iki sonuç İngilizce dosya için de geçerlidir: eser sahibine
+  açıkça atıf yapılmalı ve yeniden yayım için hak sahibinin izni gerekebilir.
+  Sure Bilgisi penceresinde şimdilik atıf satırı yok; yalnızca altbilgideki
+  "Kaynaklar ve lisanslar" bağlantısı bu belgeye gider (açık iş 1).
+- Üretim: QUL dosyası olduğu gibi kullanılmadı; `tools/build_surah_info_en.py`
+  onu okur, denetler ve QUL'un yazdığı biçimde yazar (sıkıştırılmış JSON, sonda
+  satır sonu yok). Metne dokunulmaz; iki istisna dışında çıktı kaynakla bayt bayt
+  aynıdır. İstisnalar kaynağın iki yazım hatasıdır; ikisi de Türkçe dosyada da
+  düzeltilmişti: 22. surenin ilk başlığı "xName" (öne bir harf kaçmış) "Name"
+  olur; 101. surenin ilk başlığı "<em>U+FEFF</em>Name" (görünmez bir karakter
+  taşıyan boş bir `<em>`) "Name" olur. Çıktı kaynaktan 13 bayt kısadır. Betik şu
+  durumlarda durur: anahtarlar tam olarak "1".."114" değilse, bir girdinin dört
+  alanı ve türleri tutmuyorsa, `surah_name` `data/surahs.json`'daki `nameSimple`'dan
+  farklıysa, metinde izin verilmeyen bir etiket, öznitelik, varlık ya da karakter
+  varsa, bir bağlantı `js/surahinfo.js`'in okuduğu iki biçimden birinde değilse ya
+  da var olmayan bir sureyi gösteriyorsa, bir başlık boşsa ya da görünmez karakter
+  taşıyorsa (ayrıntı betiğin başında). Sayımlar: 114 sure, 396 başlık, 1345
+  paragraf, 446 bağlantı.
+- Dosya özetleri (değişirse bu bölümün gözden geçirilmesi için burada sabitlenir ve
+  `test/surahinfo_en_test.mjs` ile denetlenir): QUL dosyasının (`surah-info-en.json`)
+  SHA-256'sı `8e34712118186458a71e8b3c815e5954dbc20fb65dbbbf0ba76ae7350c8c7a03`;
+  `data/surah-info-en.json`'ın SHA-256'sı
+  `f0dfcc6467d04cea22fd55c85b329ae56811adcbc52f11598c79528b44016396`.
+- Bilinen kaynak hatası: 13. surenin metnindeki bir bağlantı ("/13/34-48"), sure 43
+  ayetli olduğu hâlde 48. ayete kadar gidiyor; Türkçe dosyada da aynı bağlantı var.
+  Bağlantı olduğu gibi bırakıldı; uygulama ayet listesini surenin son ayetinde keser
+  (34-43).
+- Sınırlar: İngilizce metin bir insan tarafından gözden geçirilmedi ve QUL'un kendi
+  yazımını taşıyor (yazım ve terim tutarsızlıkları, ayet aralıkları için "vv."
+  gibi kısaltmalar); iki başlık hatası dışında hiçbiri düzeltilmedi. Başlık adları
+  sureden sureye değişiyor (örneğin "Theme and Subject Matter" 52 surede, "Subject
+  Matter and Topics" 12, "Theme and Topics" 11); uygulama başlığı olduğu gibi
+  gösterir. Durum: Doğrulanamadı (QUL'un sayfası yazar, yayıncı ve lisans vermiyor;
+  metin Mevdûdî'nin sure girişleriyle örtüşüyor olabilir; izin durumu bilinmiyor:
+  açık iş 1).
 
 ## 8. Ses
 
@@ -500,7 +608,8 @@ copyright information for this resource." diyordu).
 |---|---|
 | Quranic Arabic Corpus: kaynak açıkça belirtilecek, https://corpus.quran.com bağlantısı verilecek (Konu Fihristi ontolojisi; İngilizce kelime meali de büyük olasılıkla, bölüm 4) | `README.md` ve bu belgede var. Uygulama içinde: Ezber penceresi altbilgisindeki "Kaynaklar ve lisanslar" bağlantısı bu belgeye gidiyor (Corpus bağlantısı bölüm 6'da); Konu Fihristi penceresinde ve İngilizce kelime meali kartlarında doğrudan atıf yok (açık işler 9 ve 11) |
 | QuranEnc.com (Sa'dî tefsirinin Türkçesi): yayıncıya ve kaynağa açık atıf, sürüm numarası, değişiklik yapmama | Atıf: uygulamada ayet panelinde (metnin altında) ve arama sonuçlarında "Tefsir (Sa'dî)" bölümünün başında gösteriliyor; bu belgede ve `README.md`'de de var. Sürüm: V1.0.0 gösteriliyor (QuranEnc'in listesindeki sürüm; kopyanın aynı sürüm olduğu doğrulanmadı, açık iş 2). Dosya değişmedi (bölüm 5) |
-| QuranEnc.com (İngilizce meal): yayıncıya ve kaynağa açık atıf, sürüm numarası, çeviri bilgisinin korunması, değişiklik yapmama | Atıf: uygulamada İngilizce meal gösterilen yerlerde (ayet paneli, Konu Fihristi ve Sure Bilgisi pencerelerinin ayet listeleri) metnin altında gösteriliyor; arama sonuçları şimdilik Türkçe meal gösterdiği için orada yok (açık iş 13); bu belgede ve `README.md`'de de var. Sürüm: 1.1.2 gösteriliyor (indirilen dosyanın sürümü; QuranEnc'in listesi V1.1.3 yazıyor, açık iş 13). Çeviri bilgisi `data/meal-en.json`'da duruyor, metin değişmedi (bölüm 3) |
+| QuranEnc.com (İngilizce meal): yayıncıya ve kaynağa açık atıf, sürüm numarası, çeviri bilgisinin korunması, değişiklik yapmama | Atıf: uygulamada İngilizce meal gösterilen yerlerde (ayet paneli, Konu Fihristi ve Sure Bilgisi pencerelerinin ayet listeleri) metnin altında gösteriliyor; arama sonuçları şimdilik Türkçe meal gösterdiği için orada yok (açık iş 13); bu belgede ve `README.md`'de de var. Sürüm: 1.1.2 gösteriliyor (indirilen dosyanın sürümü; QuranEnc'in geliştirici bölümündeki en son dosya da aynı sürüm, proje sahibi 2026-12-14'te bildirdi; listedeki "V1.1.3" etiketi açıklanmadı, açık iş 13). QuranEnc'in 2026-12-14'te istediği atıf biçimi ("Source: QuranEnc.com", çeviri adı QuranEnc'teki gibi, sürüm numarasıyla) henüz uygulanmadı (açık iş 13). Çeviri bilgisi `data/meal-en.json`'da duruyor, metin değişmedi (bölüm 3) |
+| Sure Bilgisi (`data/surah-info-en.json` ve Türkçesi): metin Mevdûdî'nin sure girişleriyle örtüşüyor olabilir (bölüm 7) | Yükümlülük doğrulanamadı. Uygulamada atıf satırı yok; bu belge ve `README.md` örtüşmeyi ve hak sahibinin belirlenmediğini söylüyor. Hak sahibi belirlenirse Sure Bilgisi penceresine atıf eklenmeli (açık iş 1) |
 | DigitalKhatt (MIT) bildirimi | `THIRD_PARTY_NOTICES.md` |
 | harfbuzzjs, HarfBuzz, WOFF2, Brotli bildirimleri | `THIRD_PARTY_NOTICES.md`, `vendor/LICENSE*` |
 | Tanzil (CC BY 3.0), metin ona dayanıyorsa | Dayanıp dayanmadığı doğrulanamadı; dayanıyorsa bildirim eksik |
@@ -510,8 +619,13 @@ copyright information for this resource." diyordu).
 
 Öncelik sırası, doğrulanamayan konuların ağırlığına göre:
 
-1. `data/surah-info-tr.json`: kaynak metnin sahibini ve izin durumunu
-   belirlemek; izin alınamazsa içeriği değiştirmek ya da kaldırmak.
+1. `data/surah-info-tr.json` ve `data/surah-info-en.json`: kaynak metnin sahibini
+   ve izin durumunu belirlemek (metin Mevdûdî'nin sure girişleriyle örtüşüyor,
+   bölüm 7); İngilizce metni Mevdûdî'nin yayımlanmış İngilizce metniyle 114 sure
+   üzerinde karşılaştırmak (şimdiye kadar yalnızca Fâtiha'nın iki bölümü ve
+   başlık dağılımı karşılaştırıldı); hak sahibi belli olunca Sure Bilgisi
+   penceresine atıf satırı koymak; izin alınamazsa ya da belirlenemezse iki
+   dosyayı da değiştirmek ya da kaldırmak.
 2. `data/tafsir-saadi.json`: QUL kopyasını QuranEnc metniyle karşılaştırıp
    atıfta gösterilen sürümün (V1.0.0; QuranEnc listesinde 27/07/2026)
    kopyayla aynı olduğunu doğrulamak; Türkçe çevirmenin ya da yayıncının adını
@@ -519,6 +633,11 @@ copyright information for this resource." diyordu).
    ek izin gerektirip gerektirmediğini QuranEnc'e sormak
    (https://quranenc.com/tr/home/contact_us); QuranEnc'te yeni bir sürüm
    çıktığında kopyayı ve atıftaki sürümü (`js/tafsir.js`) güncellemek.
+   QuranEnc'in İngilizce meal için 2026-12-14'te istediği atıf biçimi (çeviri adı
+   QuranEnc'te yayımlandığı gibi, yayıncısına atıfla, "Source: QuranEnc.com" ve
+   sürüm numarası yanında; bölüm 3) Türkçe satır için de geçerliyse satırı
+   (`js/tafsir.js`: "Türkçe çeviri: QuranEnc.com (Kur'an-ı Kerim Ansiklopedisi),
+   sürüm V1.0.0.") buna göre düzeltmek; QuranEnc'e sormak.
 3. Tematik konular (Clear Quran): izin durumunu belirlemek.
 4. `audio/euzu*.mp3`: VerseByVerseQuran.com koşullarını öğrenmek; gerekirse
    klipleri değiştirmek.
@@ -547,15 +666,22 @@ copyright information for this resource." diyordu).
     kaldırmak; QUL'un yazım hatalarını (bölüm 6) bir insanın gözden geçirmesi
     ve düzeltmelerin `tools/build_topics_en.py`'de açık bir düzeltme tablosu
     olarak yazılması.
-13. `data/meal-en.json`: QuranEnc'te V1.1.3'ün (listede 04/11/2026) ayrı bir
-    CSV içerip içermediğini ve indirilen 1.1.2 dosyasının güncel olup
-    olmadığını doğrulamak (CSV'yi tarayıcıdan yeniden indirip bilgi
-    bloğundaki sürüme bakmak); daha yeniyse `tools/build_meal_en.py`'yi
-    çalıştırıp dosyayı, `js/meal.js`'teki sürümü ve bölüm 3'ü güncellemek.
-    Bulunan farkları (3:32 "you", 4:12 ve 7:143 dipnotları) QuranEnc'e
-    bildirmek (https://quranenc.com/en/home/contact_us). "Saheeh
-    International" adının QuranEnc ve yayıncı tarafından bu çeviri için
-    kullanıldığını sormak. Arama sonuçlarında İngilizce meal gösterilmeye
+13. `data/meal-en.json`: atıf satırını QuranEnc'in 2026-12-14 tarihli yanıtına
+    göre hizalamak: çeviri adı QuranEnc'te yayımlandığı gibi ("English
+    Translation - Noor International Center"), yayıncı Noor International
+    Center, metnin yanında "Source: QuranEnc.com" ve sürüm numarası (şimdiki satır
+    "Saheeh International (Noor International Center), via QuranEnc.com,
+    version 1.1.2"; satırın sözcükleri proje sahibiyle kararlaştırılıp
+    `js/meal.js`'teki `ENGLISH_CREDIT`, iki README, bu belge ve
+    `test/meal_en_test.mjs` birlikte değiştirilir). QuranEnc'in listesindeki
+    "V1.1.3" (04/11/2026) etiketinin neyi gösterdiğini QuranEnc'e sormak
+    (https://quranenc.com/en/home/contact_us): geliştirici bölümündeki en son dosya
+    elimizdeki 1.1.2 ile aynı olduğundan dosya yenilenmedi. QuranEnc'te yeni bir
+    sürüm çıktığında (geliştirici bölümü, https://quranenc.com/en/home#devs_api)
+    `tools/build_meal_en.py`'yi çalıştırıp dosyayı, `js/meal.js`'teki sürümü ve
+    bölüm 3'ü güncellemek ve bildirilen farkların (3:32 "you", 4:12 ve 7:143
+    dipnotları; 2026-12-13'te bildirildi, QuranEnc ekibine ulaştı) düzeltilip
+    düzeltilmediğine bakmak. Arama sonuçlarında İngilizce meal gösterilmeye
     başlandığında atıf satırını oraya da eklemek.
 
 ## 12. Hak sahibiyseniz

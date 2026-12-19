@@ -48,6 +48,7 @@ import { setLang, t } from "../js/i18n.js";
 import { buildTopicsSearchIndex, findTopicByName, searchTopics, tokenize } from "../js/search.js";
 import { STRINGS_EN } from "../js/strings-en.js";
 import { STRINGS_TR } from "../js/strings-tr.js";
+import { surahName } from "../js/surah-names.js";
 import {
   buildTopicsIndex,
   getCachedTopicsData,
@@ -62,7 +63,7 @@ import {
   topicCategoryLabel,
   topicCategoryLabels,
 } from "../js/topics.js";
-import { appSource } from "./uygulama_kaynagi.mjs";
+import { appSource, realLoadingHTML } from "./uygulama_kaynagi.mjs";
 
 const TEST_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(TEST_DIR, "..");
@@ -446,11 +447,11 @@ const flags = (thematic, ontology) => ({ thematic, ontology });
       const opened = [];
       const api = new Function(
         "els", "state", "escapeHtml", "t", "parseAyahsField", "parseRelatedTopicsField", "topicCategoryKeys", "topicCategoryLabel", "markArabicSpans", "markTopicLinks", "getTopicsIndex",
-        "getCachedMealData", "ayahArabicText", "renderMealHTML", "getMealText", "getMealNotes", "isMealDataReady", "loadMealData", "WORD_MEAL_LOADING_HTML", "goToAyah", "openModal", "closeModal", "modalFocus",
+        "getCachedMealData", "ayahArabicText", "renderMealHTML", "getMealText", "getMealNotes", "isMealDataReady", "loadMealData", "loadingHTML", "surahName", "goToAyah", "openModal", "closeModal", "modalFocus",
         `${BLOCK[1]}\nreturn { openTopicsModal, pushTopicsModalTopic, popTopicsModalTopic };`
       )(
         els, state, escapeHtml, t, parseAyahsField, parseRelatedTopicsField, topicCategoryKeys, topicCategoryLabel, markArabicSpans, markTopicLinks, getTopicsIndex,
-        () => null, () => "", () => "", () => null, () => [], () => true, () => Promise.resolve(null), '<p class="word-meal-loading">Yükleniyor…</p>', () => {}, (el) => opened.push(el), () => {}, { enter() {} }
+        () => null, () => "", () => "", () => null, () => [], () => true, () => Promise.resolve(null), realLoadingHTML(t, escapeHtml), surahName, () => {}, (el) => opened.push(el), () => {}, { enter() {} }
       );
       const labels = () => [...els.topicsModalBody.querySelectorAll(".wm-section-label")].map((n) => n.textContent);
       return { api, els, opened, labels, body: els.topicsModalBody };
@@ -481,9 +482,9 @@ const flags = (thematic, ontology) => ({ thematic, ontology });
       );
       const badges = [...h.body.querySelectorAll(".topic-badge")].map((n) => `${n.className}:${n.textContent}`);
       check("İngilizce, Allah (1): rozetler 'Ontology' ve 'Thematic', sınıflar dilden bağımsız (topic-badge--ontology / --thematic)", same(badges, ["topic-badge topic-badge--ontology:Ontology", "topic-badge topic-badge--thematic:Thematic"]), badges.join(" | "));
-      check("İngilizce, Allah (1): ayet listesinin düğmesi 'Go to Verse in the Mushaf', ayet başlığı (Türkçe sure adı: bilinen sınır) ve veri-sure/ayet öznitelikleri duruyor", (() => {
+      check("İngilizce, Allah (1): ayet listesinin düğmesi 'Go to Verse in the Mushaf', ayet başlığı İngilizce sure adıyla ('Al-Fatihah 1', Yama 37'ye kadar 'Fâtiha 1') ve veri-sure/ayet öznitelikleri duruyor", (() => {
         const btn = h.body.querySelector(".info-detail-goto-btn");
-        return !!btn && btn.textContent === "Go to Verse in the Mushaf" && btn.dataset.gotoSurah === "1" && btn.dataset.gotoAyah === "1" && h.body.querySelector(".info-detail-ayah-ref").textContent === "Fâtiha 1";
+        return !!btn && btn.textContent === "Go to Verse in the Mushaf" && btn.dataset.gotoSurah === "1" && btn.dataset.gotoAyah === "1" && h.body.querySelector(".info-detail-ayah-ref").textContent === "Al-Fatihah 1";
       })());
       check("İngilizce, Allah (1): açıklama İngilizce veriden, bağlantılar role=link tabindex=0, Arapça parça lang=ar", (() => {
         const d = h.body.querySelector(".topic-description");

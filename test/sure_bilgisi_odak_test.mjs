@@ -36,9 +36,12 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { JSDOM } from "jsdom";
+import { escapeHtml } from "../js/html.js";
+import { t } from "../js/i18n.js";
 import { createModalFocus, tabbablesIn } from "../js/modal-odak.js";
+import { surahName } from "../js/surah-names.js";
 import { parseInfoLink } from "../js/surahinfo.js";
-import { appSource } from "./uygulama_kaynagi.mjs";
+import { appSource, realLoadingHTML } from "./uygulama_kaynagi.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, "..");
@@ -151,7 +154,7 @@ function harness({ mealReady = true } = {}) {
     "els", "state", "document", "createModalFocus", "requestAnimationFrame", "setTimeout",
     "closeAllAyahGrids", "resetTopicsModal", "switchJuzTab", "switchEzberTab", "closeEzberPicker",
     "parseInfoLink", "goToAyah", "goToSurah",
-    "getCachedMealData", "ayahArabicText", "renderMealHTML", "getMealText", "getMealNotes", "isMealDataReady", "loadMealData", "WORD_MEAL_LOADING_HTML",
+    "getCachedMealData", "ayahArabicText", "renderMealHTML", "getMealText", "getMealNotes", "isMealDataReady", "loadMealData", "loadingHTML", "t", "surahName",
     `${ESCAPE_SRC[0]}\n${appSource.slice(MODAL_START, MODAL_END)}\n${BLOCK[1]}\n` +
       "return { openModal, closeModal, modalFocus, showSurahInfoDetail, closeSurahInfoDetail, backFromSurahInfoDetail, openSurahInfoLink, setupSurahInfoModal };"
   )(
@@ -161,7 +164,7 @@ function harness({ mealReady = true } = {}) {
     () => ({}), (s, a) => `ar${s}:${a}`, (t) => `<p class="meal">${t}</p>`, (data, s, a) => `meal ${s}:${a}`, () => [],
     () => meal.ready,
     () => new Promise((resolve) => { meal.finish = () => { meal.ready = true; resolve(); }; }),
-    '<p class="word-meal-loading">Yükleniyor…</p>'
+    realLoadingHTML(t, escapeHtml), t, surahName // üçü de GERÇEK: loadingHTML kaynağından kesilmiş, t ve surahName modüllerinden (Türkçe arayüz)
   );
   api.setupSurahInfoModal();
   const opener = D.getElementById("surah-btn"); // modalı açan sabit düğme (gezgin/üst çubuk yerine herhangi bir gerçek düğme)

@@ -141,7 +141,8 @@ The application is a set of small ES modules in `js/`, one concern per module.
   search modal's interface), `js/i18n.js` with its two text tables
   `js/strings-tr.js` and `js/strings-en.js` (the interface language, see
   "Interface language"), `js/lang-data.js` (loads content that has one file
-  per language) and the accessibility helpers `js/modal-odak.js`,
+  per language), `js/surah-names.js` (a surah's name in the interface
+  language) and the accessibility helpers `js/modal-odak.js`,
   `js/sekme-gezintisi.js`, `js/liste-gezintisi.js`, `js/izgara-gezintisi.js`
   and `js/ayet-gezgini.js` (see "Accessibility").
 
@@ -210,8 +211,8 @@ order.
   `createLangData({ tr: "...", en: "..." })` gives `load`, `get` and `isReady`,
   which use the interface language when none is passed, keep one cache entry
   per file and fall back to the Turkish file for a language without its own.
-  So far the word-by-word translation, the topic index and the translation
-  have an English file; the tafsir and the surah information are Turkish only.
+  So far the word-by-word translation, the topic index, the translation and the
+  surah information have an English file; the tafsir is Turkish only.
 - The English translation (`data/meal-en.json`) has footnotes, and its source
   (QuranEnc) asks that the publisher, the source and the version are named
   where the text is shown. `js/meal.js` therefore draws the footnotes below
@@ -265,7 +266,8 @@ is needed by the module named.
 | `data/tafsir-saadi.json` | The tafsir of as-Sa'di | `js/tafsir.js` | QUL resource |
 | `data/topics-tr.json` | The topic index, Turkish | `js/topics.js` | QUL resource, translated in this project |
 | `data/topics-en.json` | The topic index, English | `js/topics.js` | QUL resource, cleaned by `tools/build_topics_en.py` |
-| `data/surah-info-tr.json` | The surah information texts | `js/surahinfo.js` | QUL resource, translated in this project |
+| `data/surah-info-tr.json` | The surah information texts, Turkish | `js/surahinfo.js` | QUL resource, translated in this project |
+| `data/surah-info-en.json` | The surah information texts, English | `js/surahinfo.js` | QUL resource, checked by `tools/build_surah_info_en.py` |
 | `data/recitation-husary-mujawwad.json`, `data/recitation-abdulsamad-mujawwad.json` | Word timings for the highlighting, one file per reciter | `js/playback.js` | `tools/build_recitation.py` |
 | `data/surah-headers/` | One SVG path file per surah header | `js/page.js` | `tools/build_data.py` |
 

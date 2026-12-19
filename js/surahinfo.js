@@ -1,21 +1,29 @@
 // surahinfo.js
 //
-// "Sure Bilgisi": loader for data/surah-info-tr.json (114 entries, keyed
-// "1".."114", each { surah_number, surah_name, text, short_text }), same
-// fetch-once-and-cache shape as tafsir.js's loadTafsirData -- see that
-// file's header comment for why (repeat calls resolve instantly from the
-// cache; only the first caller per session actually pays for the fetch).
+// "Sure Bilgisi": loader for the surah information files, one per interface
+// language (see lang-data.js): data/surah-info-tr.json (Turkish) and
+// data/surah-info-en.json (English). Both hold 114 entries keyed "1".."114",
+// each { surah_number, surah_name, text, short_text }, and the same
+// fetch-once-and-cache shape as tafsir.js's loadTafsirData -- see that file's
+// header comment for why (repeat calls resolve instantly from the cache; only
+// the first caller per session and language actually pays for the fetch). The
+// loader below hands out the file of the language the interface is in.
 //
-// Source: QUL (qul.tarteel.ai/resources) surah-info export, translated to
-// Turkish (İslami terimlere uygun, HTML etiketleri korunarak). This is the
-// feature's SECOND data source -- the first (Diyanet Kur'an Yolu, at the
-// now-removed data/sura-info.json) was taken down after Diyanet's
-// permissions office declined third-party redistribution; see GELISTIRICI.md's
-// "Sure Bilgisi" note. Nothing else about the feature depended on that
-// source's specific shape, so this one didn't need to match it.
+// Source: QUL (qul.tarteel.ai/resources) surah-info export, resource 3
+// ("Surah Info - English"). The English file is that export as QUL wrote it
+// (tools/build_surah_info_en.py checks it and mends two single-surah slips in a
+// first heading); the Turkish one is the same export translated to Turkish
+// (İslami terimlere uygun, HTML etiketleri korunarak), with the same headings,
+// paragraphs, lists and links in the same order (test/surahinfo_en_test.mjs
+// checks that). This is the feature's SECOND data source -- the first (Diyanet
+// Kur'an Yolu, at the now-removed data/sura-info.json) was taken down after
+// Diyanet's permissions office declined third-party redistribution; see
+// GELISTIRICI.md's "Sure Bilgisi" note. Nothing else about the feature depended
+// on that source's specific shape, so this one didn't need to match it.
 //
 // .text is a handful of <h2>Başlık</h2><p>...</p>... sections (İsim, İniş
-// Dönemi, Tema ve Konu, ...) -- the heading SET isn't fixed (some surahs
+// Dönemi, Tema ve Konu, ...; English: Name, Period of Revelation, Theme and
+// Subject Matter, ...) -- the heading SET isn't fixed (some surahs
 // have 3, others up to 11: a historical-background aside, a couple of
 // named side-questions, etc.), so surahinfo-modal.js's accordion is built generically
 // from whatever <h2> boundaries a given surah actually has, rather than
@@ -25,38 +33,24 @@
 // plain-<p> preamble before their first <h2>; that comes back as `intro`
 // and surahinfo-modal.js renders it standalone, above the accordion.
 
-const DATA_FILE = "data/surah-info-tr.json";
+import { createLangData } from "./lang-data.js";
 
-let cache = null;
-let promise = null;
+const surahInfo = createLangData({ tr: "data/surah-info-tr.json", en: "data/surah-info-en.json" });
 
-export function isSurahInfoDataReady() {
-  return cache !== null;
+// `lang` defaults to the interface language; none of the callers passes one.
+export function isSurahInfoDataReady(lang) {
+  return surahInfo.isReady(lang);
 }
 
-export function getCachedSurahInfoData() {
-  return cache;
+// The resolved entries, or null if they haven't finished loading yet.
+export function getCachedSurahInfoData(lang) {
+  return surahInfo.get(lang);
 }
 
-export function loadSurahInfoData() {
-  if (cache) return Promise.resolve(cache);
-  if (!promise) {
-    promise = fetch(DATA_FILE)
-      .then((res) => {
-        if (!res.ok) throw new Error(`Failed to load ${DATA_FILE}: ${res.status}`);
-        return res.json();
-      })
-      .then((data) => {
-        cache = data;
-        promise = null;
-        return data;
-      })
-      .catch((err) => {
-        promise = null;
-        throw err;
-      });
-  }
-  return promise;
+// Fetches (once per language) and caches the language's file for the rest of
+// the session -- repeat calls resolve immediately from the cache.
+export function loadSurahInfoData(lang) {
+  return surahInfo.load(lang);
 }
 
 // `data` -> that surah's { surah_name, text, short_text } entry, or null
@@ -67,16 +61,18 @@ export function getSurahInfoEntry(data, surahNum) {
 }
 
 // A <h2> heading is supposed to be a short plain-text label (see
-// splitInfoSections below) -- true for every one of the 396 headings
-// currently in the data except two, both single-surah slips fixed at the
-// source (data/surah-info-tr.json surah 22 had a stray leading "x", surah
-// 101 had a stray empty <em> wrapping a zero-width character): surahinfo-modal.js
+// splitInfoSections below) -- true for nearly every one of the 396 headings
+// in each file. The exceptions: surah 22 had a stray leading "x" and surah 101
+// a stray empty <em> wrapping a zero-width character (single-surah slips of the
+// export, mended in both files), and two headings of each file (surahs 8 and 9)
+// carry a real <em> around one word ("Jihad", "Bismillah"). surahinfo-modal.js
 // escapes this text and drops it straight into an accordion button's
 // label, so if a nested tag ever leaked through unstripped, escapeHtml
 // would turn it into literal visible "<em>" text rather than an actual
-// italic run. cleanTitle strips both classes of accident so a future
+// italic run. cleanTitle strips tags and invisible characters so a future
 // instance of the same paste artifact degrades silently instead of
-// showing up as garbage on screen.
+// showing up as garbage on screen (an <em> in a heading therefore shows as
+// plain text).
 const INVISIBLE_CHARS_RE = /[\u200b\u200c\u200d\ufeff\u2060]/g;
 
 function cleanTitle(title) {
@@ -113,7 +109,7 @@ export function splitInfoSections(html) {
 // Three href shapes appear, all handled by one regex:
 //   /{surah}                          bare surah reference (rare: 5 of
 //                                      the 446 links currently in
-//                                      surah-info-tr.json)
+//                                      each file)
 //   /{surah}/{ayah}[-{ayahEnd}]       a single ayah, or a range
 //   /{surah}:{ayah}[-{ayahEnd}]?...   a footnote reference -- QUL's deep
 //                                      link into a specific OTHER
