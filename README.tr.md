@@ -312,15 +312,15 @@ International Center" (Saheeh International;
 https://quranenc.com/en/browse/english_saheeh), sürüm 1.1.2; aynı şartlarla ve
 hiç değiştirilmeden yeniden yayımlanıyor (`VERI_KAYNAKLARI.md`, bölüm 3).
 Gösterildiği yerlerde (ayet paneli, Konu Fihristi ve Sure Bilgisi
-pencerelerinin ayet listeleri) altında "Saheeh International (Noor
-International Center), via QuranEnc.com, version 1.1.2" satırı çıkıyor; arama
+pencerelerinin ayet listeleri) altında "English Translation - Noor
+International Center · Source: QuranEnc.com · Version 1.1.2" satırı çıkıyor; arama
 sonuçları şimdilik Türkçe meali gösteriyor. QuranEnc'in listesi çeviriyi V1.1.3
 olarak etiketliyor, ama QuranEnc'in geliştirici bölümündeki en son dosya
 bizimkiyle aynı sürüm (1.1.2; 14 Aralık 2026'da kontrol edildi) ve QuranEnc
 çevirmen adı vermiyor. QuranEnc (14 Aralık 2026) çevirinin yayımladığı adla,
 yayıncısına atıfla, metnin yanında "Source: QuranEnc.com" ve sürüm numarasıyla
-gösterilmesini istedi; satırımız bu sözcüklere henüz uymuyor
-(`VERI_KAYNAKLARI.md`, açık iş 13). QuranEnc'in metniyle QUL'daki kopyalar
+gösterilmesini istedi; satırımız bu sözcüklerle yazıldı (açık kalanlar
+`VERI_KAYNAKLARI.md`, açık iş 13'te). QuranEnc'in metniyle QUL'daki kopyalar
 arasında bulduğumuz farklar (3:32, 4:12, 7:143) QuranEnc'e bildirildi ve
 ekibine ulaştı. Ayrıca
 Ezber penceresinin altındaki "Kaynak Kod — GitHub" bağlantısının yanında,

@@ -7,8 +7,9 @@
 //
 //   data/meal.json     Turkish. Elmalılı Muhammed Hamdi Yazır's (sadeleştirilmiş/simplified-language) translation,
 //                      QUL's translation export.
-//   data/meal-en.json  English. The Saheeh International translation as QuranEnc.com publishes it (publisher: Noor
-//                      International Center), with its footnotes; built by tools/build_meal_en.py.
+//   data/meal-en.json  English. QuranEnc.com's "English Translation - Noor International Center" (translation id
+//                      english_saheeh; the Saheeh International translation, going by that id and QUL's copies of the same
+//                      text), with its footnotes; built by tools/build_meal_en.py.
 //
 // Both are flat { "surah:ayah": {"t": "..."} } maps with one entry per ayah (6236 total, full coverage). The English
 // file has two additions and the Turkish one has none: an ayah that has footnotes also has `f`, { "2": "footnote text",
@@ -30,17 +31,24 @@ const meal = createLangData(FILES);
 
 const TURKISH_SOURCE_LABEL = "Elmalılı Muhammed Hamdi Yazır";
 
-// The line under the English text. `publisher` and `source` are the two names QuranEnc's terms want ("clearly referring to
-// the publisher and the source"); `version` is the translation's version as the file's own information block gives it
-// ("Last update: 2025-06-24 16:37:27 (v1.1.2-csv.1)"). QuranEnc's translation list shows this translation as V1.1.3
-// (04/11/2026) while the download and its update check say 1.1.2 is current, and the project owner confirmed on 2026-12-14
-// that the latest file in QuranEnc's developers section is the same one we ship; the line names that copy. QuranEnc's reply
-// of 2026-12-14 asks for the translation name as published, its publisher, "Source: QuranEnc.com" and the version number
-// next to the text, and this line does not follow that wording yet. See VERI_KAYNAKLARI.md section 3 (open item 13), and
-// update `version` together with data/meal-en.json (tools/build_meal_en.py) and that section.
+// The line under the English text, in the wording QuranEnc's reply of 2026-12-14 asks for -- the translation's name as
+// QuranEnc publishes it, its publisher, "Source: QuranEnc.com" and the version number, next to the text -- which the project
+// owner approved on 2026-12-19:
+//
+//   English Translation - Noor International Center · Source: QuranEnc.com · Version 1.1.2
+//
+// `name` is the title of QuranEnc's translation page; it already names the publisher (Noor International Center), so there
+// is no separate publisher field. The translator's name ("Saheeh International", which the translation's id, `english_saheeh`,
+// and QUL's copies of the same text carry) is not on the line: QuranEnc does not name a translator, and whether it or the
+// publisher uses that name for this translation is not verified (VERI_KAYNAKLARI.md section 3). `source` is the other name
+// QuranEnc's terms want ("clearly referring to the publisher and the source") and `url` is where it links; `version` is the
+// translation's version as the file's own information block gives it ("Last update: 2025-06-24 16:37:27 (v1.1.2-csv.1)").
+// QuranEnc's translation list shows this translation as V1.1.3 (04/11/2026) while the download and its update check say
+// 1.1.2 is current, and the project owner confirmed on 2026-12-14 that the latest file in QuranEnc's developers section is
+// the same one we ship; the line names that copy. See VERI_KAYNAKLARI.md section 3 (open item 13), and update `version`
+// together with data/meal-en.json (tools/build_meal_en.py) and that section.
 const ENGLISH_CREDIT = Object.freeze({
-  name: "Saheeh International",
-  publisher: "Noor International Center",
+  name: "English Translation - Noor International Center",
   source: "QuranEnc.com",
   url: "https://quranenc.com/en/browse/english_saheeh",
   version: "1.1.2",
@@ -100,9 +108,9 @@ function notesHTML(notes) {
 
 function creditHTML(credit) {
   return (
-    `${escapeHtml(credit.name)} (${escapeHtml(credit.publisher)}), via ` +
-    `<a href="${escapeHtml(credit.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(credit.source)}</a>, ` +
-    `version ${escapeHtml(credit.version)}`
+    `${escapeHtml(credit.name)} · Source: ` +
+    `<a href="${escapeHtml(credit.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(credit.source)}</a> · ` +
+    `Version ${escapeHtml(credit.version)}`
   );
 }
 

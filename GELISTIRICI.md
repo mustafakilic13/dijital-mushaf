@@ -330,7 +330,7 @@ Konu Fihristi (`data/topics-en.json`, 13 anahtar): `?lang=en` ile ayet panelinin
 açıklama, ana / ilişkili / alt konular, "Go to Verse in the Mushaf" düğmesi, boş durum iletileri), aramanın konu sonuçları ve aramanın ilk ekranındaki
 popüler konu çipleri İngilizcedir; Türkçe arayüzün değişmemesi. İngilizce meal (`data/meal-en.json`, 3 anahtar): `?lang=en` ile ayet panelinin
 "Translation" bölümü ile konu ve Sure Bilgisi pencerelerinin ayet listelerindeki meal İngilizcedir; dipnotlar ayetin altında numaralı bir listedir ve her
-İngilizce metnin altında QuranEnc atfı ("Saheeh International (Noor International Center), via QuranEnc.com, version 1.1.2") durur. İngilizce Sure Bilgisi (`data/surah-info-en.json`, 11 anahtar): `?lang=en` ile sure başlığı kutusuna dokununca açılan pencere (başlık, istatistik
+İngilizce metnin altında QuranEnc atfı ("English Translation - Noor International Center · Source: QuranEnc.com · Version 1.1.2") durur. İngilizce Sure Bilgisi (`data/surah-info-en.json`, 11 anahtar): `?lang=en` ile sure başlığı kutusuna dokununca açılan pencere (başlık, istatistik
 şeridi, bölümler, bağlantıların ayrıntı görünümü, düğmeler, yükleniyor / yüklenemedi / bulunamadı iletileri) İngilizcedir; sure adları ("Al-Fatihah";
 pencerenin başlığı, bağlantı etiketleri, ayet satırları ve konu penceresinin ayet listesi) `surahName` ile arayüz dilindedir. Yok: dil düğmesi;
 modüllerin yazdığı öteki metinler (Ezber ve Oynat düğmeleri, öteki modal başlıkları, seçici metinleri, ekran okuyucu anonsları, hata iletileri, ayet panelinin
@@ -363,8 +363,7 @@ tematik konuların İngilizce adları Clear Quran'a ait olabilir (`VERI_KAYNAKLA
 karakterlerin görünmesi cihazın yazı tipine bağlı: 19 adda U+FDFA ("ﷺ", örneğin 2070 "Muḥammad (ﷺ)") ve konu 2379'un adında ("Ⱬul-Qarnain") Latin
 Genişletilmiş-C harfi U+2C6B var; yazı tipinde yoksa kutu çıkabilir (gerçek cihazlarda denenmedi). (10) İngilizce meal (`data/meal-en.json`): QuranEnc'in listesindeki "V1.1.3" etiketi
 açıklanmadı (geliştirici bölümündeki en son dosya elimizdeki 1.1.2 ile aynı), çevirmen adı doğrulanamadı, bulunan farklar (3:32 "you", 4:12 ve
-7:143 dipnotları) QuranEnc'e bildirildi ama düzeltilip düzeltilmeyeceği bilinmiyor ve atıf satırı QuranEnc'in 2026-12-14'te istediği biçime henüz
-getirilmedi (`VERI_KAYNAKLARI.md`, bölüm 3 ve açık iş 13); metinde 145 yerde U+FDFA ("ﷺ") var, görünümü cihazın yazı tipine bağlı; arama
+7:143 dipnotları) QuranEnc'e bildirildi ama düzeltilip düzeltilmeyeceği bilinmiyor (`VERI_KAYNAKLARI.md`, bölüm 3 ve açık iş 13); metinde 145 yerde U+FDFA ("ﷺ") var, görünümü cihazın yazı tipine bağlı; arama
 İngilizce mealde aramıyor ("Yapılacaklar", madde 4); dipnot numaraları kitap boyunca sürdüğü için (2'den 2017'ye) liste `<ol>` ve `value`
 özniteliğiyle numaralanır, ekran okuyucunun listeyi nasıl okuduğu gerçek bir okuyucuyla denenmedi.
 
@@ -623,8 +622,8 @@ biçimde durur, iki eklemeyle: `{"_info": "...", "1:1": {"t": "In the name of Al
 - Okuma: `getMealText(veri, sure, ayet)` (Türkçeyle aynı; metin işaretleriyle gelir), `getMealNotes(veri, sure, ayet)` (`[{ n, text }]`; dipnotsuz
   ayette boş dizi) ve `mealCredit(lang)` (İngilizce için `ENGLISH_CREDIT`'in kopyası, Türkçe için `null`).
 - Çizim: `renderMealHTML(text, notes, lang)`. İşaretler `<sup class="wm-fn-ref">` olur, dipnotlar metnin altında `<ol class="wm-meal-notes">` içinde
-  `<li value="n">` olarak durur, en altta atıf satırı çıkar (`<p class="wm-meal-source">`: "Saheeh International (Noor International Center), via
-  QuranEnc.com, version 1.1.2"; "QuranEnc.com" kaynağa yeni sekmede açılan bir bağlantıdır). Türkçe çıktı değişmedi: aynı `<p class="wm-meal-text">` ve
+  `<li value="n">` olarak durur, en altta atıf satırı çıkar (`<p class="wm-meal-source">`: "English Translation - Noor International Center · Source:
+  QuranEnc.com · Version 1.1.2"; "QuranEnc.com" kaynağa yeni sekmede açılan bir bağlantıdır, "Source: " etiketi bağlantının dışındadır). Türkçe çıktı değişmedi: aynı `<p class="wm-meal-text">` ve
   aynı kaynak satırı. Üç yerde kullanılıyor: ayet paneli (`ayahPanelBodyHTML`), Konu Fihristi ayet listesi (`topicAyahListHTML`) ve Sure Bilgisi ayet
   listesi (`surahInfoDetailAyahHTML`).
 - Arama: `js/app.js`, `setupArama`'ya `loadMealData: () => loadMealData("tr")` verir; yani arama şimdilik Türkçe mealde arar ve Türkçe meal gösterir.
@@ -4925,7 +4924,7 @@ ile Ⱬ'nın gerçek cihazlardaki görünümünü sınamaz. Konu penceresinin ay
 bu yamada hâlâ Türkçe meali ve Türkçe sure adlarını gösteriyordu (meal sonra
 Yama 36'da İngilizce oldu; sure adları sonraki yamalarda).
 
-**İngilizce meal de sınanıyor.** `test/meal_en_test.mjs` (118 kontrol, ≈ 1 sn)
+**İngilizce meal de sınanıyor.** `test/meal_en_test.mjs` (123 kontrol, ≈ 1 sn)
 İngilizce meal dosyasının (`data/meal-en.json`), `js/meal.js`'in dile göre
 yüklemesinin ve dipnot / atıf çiziminin bugün sözleşmeye uyduğunu, üretici
 betiği çalıştırmadan (QuranEnc'in CSV'si depoda yok) doğrular. Gerekçe:
@@ -5059,6 +5058,46 @@ ve Safari'deki davranışı, ﷺ'nın gerçek cihazlardaki görünümünü ve ek
 okuyucunun dipnot listesini nasıl okuduğunu sınamaz. İngilizce arayüze bugün
 yalnız `?lang=en` ile ulaşılıyor (`AUTO_DETECT` kapalı). Arama hâlâ yalnız
 Türkçe mealde arıyor ve Türkçe meal gösteriyor.
+
+**Atıf satırı QuranEnc'in istediği biçimde.** QuranEnc'in 2026-12-14 tarihli
+yanıtı çevirinin yayımlandığı adla, yayıncısına atıfla, "Source: QuranEnc.com"
+ve sürüm numarasıyla gösterilmesini istiyordu. Önceki satır çeviri adı olarak
+"Saheeh International" yazıyor ve "Source:" yerine "via" diyordu; proje sahibi
+2026-12-19'da yeni sözcükleri onayladı: "English Translation - Noor
+International Center · Source: QuranEnc.com · Version 1.1.2" ("QuranEnc.com"
+bağlantı, "Source: " etiketi bağlantının dışında). `ENGLISH_CREDIT`'ten
+`publisher` alanı kalktı (ad zaten yayıncıyı içeriyor); "Saheeh International"
+adı uygulamada artık gösterilmiyor, çünkü QuranEnc çevirmen adı vermiyor ve bu
+adın bu çeviri için kullanılıp kullanılmadığı doğrulanamadı
+(`VERI_KAYNAKLARI.md`, bölüm 3). `test/meal_en_test.mjs` 123 kontrole çıktı
+(+5): satır onaylanan sözcüklerle düz metin olarak da yazılı (şablondan kurulan
+sabit kendi şablonunu tek başına doğrulamaz); "Source: " etiketi bağlantının
+hemen önünde ve bağlantının dışında, bağlantı yalnız "QuranEnc.com", satırda üç
+düğüm ve iki U+00B7 ayracı; eski sözcükler (`Saheeh`, `via`, virgül, küçük
+harfli `version`) yok; satırın geçtiği her belge yeri (`VERI_KAYNAKLARI.md`'de
+üç yer, iki README, bu dosyada iki yer) yeni sözcüklerle yazılı ve "henüz
+uygulanmadı" ya da "hizalamak" cümleleri kalmadı. 107 mutasyon denendi: 93
+bozucu değişikliğin (ayraçlar, "Source: " ve "Version" etiketleri, bağlantı
+öznitelikleri, `ENGLISH_CREDIT` alanları ve dondurulması, `mealCredit`, atıf
+paragrafının yeri, belge cümleleri) hepsi yakalandı, 5 zararsız değişiklik testi
+bozmadı, 9'u bilgi amaçlıydı (değerlerde özel karakter olmadığından dört eşdeğer
+kaçış değişikliği geçti; anahtar sırasının değişmesi ve `.wm-meal-source a`
+kuralının silinmesi yakalandı; üç belge ifadesi pinli değil). Mutasyon iki
+boşluk gösterdi ve kapatıldı: satırın `VERI_KAYNAKLARI.md`'de iki geçtiği yerden
+"Atıf" maddesindeki sabitlenmemişti (kontrol öteki geçişle sağlanıyordu) ve
+`ENGLISH_CREDIT` denetimindeki "yorumda eski cümle kalmadı" kontrolü `code()`
+yorum satırlarını attığı için hiç çalışmıyordu (şimdi ham kaynağı okuyor).
+Gerçek tarayıcıda da denendi (Playwright ile Chromium; değişmemiş orijinal site
+`f25aadf` ve yamalı çalışma kopyası iki yerel sunucuda; betik depoda yok; 51
+denetim, hepsi geçti): 6236 ayetin `renderMealHTML` çıktısı Türkçede orijinalle
+bayt bayt aynı, İngilizcede "orijinal + yalnız atıf paragrafı" (6236/6236; atıf
+paragrafı her ayette sonda ve tek); Türkçe ayet paneli (1:1, 4:12, 2:255)
+orijinalle bayt bayt aynı; `?lang=en` ile ayet paneli (fare tıklamasıyla 1:1; on
+örnek ayet), konu penceresi (Ramadan) ve Sure Bilgisi ayet kartları (9 bağlantı,
+146 kart) satırı harfi harfine gösteriyor, bağlantının erişilebilir adı
+"QuranEnc.com"; yatay taşma yok (320, 390 ve 1280 px'te en uzun dipnotlu ayet ve
+Inheritance konu penceresi; satır 1:1'de sırasıyla 3, 2 ve 1 satıra yayılıyor);
+konsol temiz.
 
 **İngilizce Sure Bilgisi de sınanıyor.** `test/surahinfo_en_test.mjs` (136
 kontrol, ≈ 10 sn) `data/surah-info-en.json`'un, `js/surahinfo.js`'in dile göre
@@ -5382,13 +5421,13 @@ doğrulanamadı. Öncelik sırası (ayrıntı `VERI_KAYNAKLARI.md`, "Açık işl
     değiştirmek ya da kaldırmak; QUL'un yazım hatalarını (`VERI_KAYNAKLARI.md`,
     bölüm 6) bir insanın gözden geçirmesi ve düzeltmelerin
     `tools/build_topics_en.py`'de açık bir düzeltme tablosu olarak yazılması.
-13. İngilizce meal (`data/meal-en.json`): atıf satırını QuranEnc'in 2026-12-14 tarihli yanıtına göre hizalamak ("English Translation - Noor International
-    Center", "Source: QuranEnc.com" ve sürüm numarası; şimdiki satır "Saheeh International (Noor International Center), via QuranEnc.com, version 1.1.2";
-    sözcükleri proje sahibiyle kararlaştırılır, `js/meal.js`'teki `ENGLISH_CREDIT`, iki README, `VERI_KAYNAKLARI.md` ve `test/meal_en_test.mjs` birlikte
-    değişir); listedeki "V1.1.3" etiketinin ne olduğunu QuranEnc'e sormak (geliştirici bölümündeki en son dosya elimizdeki 1.1.2 ile aynı, dosya
-    yenilenmedi); QuranEnc'te yeni bir sürüm çıkınca `tools/build_meal_en.py`'yi çalıştırıp dosyayı, `js/meal.js`'teki sürümü ve `VERI_KAYNAKLARI.md`
-    bölüm 3'ü güncellemek ve bildirilen farkların (3:32 "you", 4:12 ve 7:143 dipnotları; QuranEnc'e bildirildi) düzeltilip düzeltilmediğine bakmak;
-    arama sonuçlarında İngilizce meal gösterilmeye başlandığında atıf satırını oraya da eklemek.
+13. İngilizce meal (`data/meal-en.json`): listedeki "V1.1.3" etiketinin ne olduğunu ve çevirmenin adının (QuranEnc'in sayfaları yalnız yayıncıyı anıyor)
+    bilinip bilinmediğini QuranEnc'e sormak (geliştirici bölümündeki en son dosya elimizdeki 1.1.2 ile aynı, dosya yenilenmedi); QuranEnc'te yeni bir
+    sürüm çıkınca `tools/build_meal_en.py`'yi çalıştırıp dosyayı, `js/meal.js`'teki sürümü ve `VERI_KAYNAKLARI.md` bölüm 3'ü güncellemek ve bildirilen
+    farkların (3:32 "you", 4:12 ve 7:143 dipnotları; QuranEnc'e bildirildi) düzeltilip düzeltilmediğine bakmak; arama sonuçlarında İngilizce meal
+    gösterilmeye başlandığında atıf satırını oraya da eklemek. Atıf satırı QuranEnc'in 2026-12-14 tarihli yanıtına göre hizalandı ("English Translation -
+    Noor International Center", "Source: QuranEnc.com" ve sürüm numarası); çeviri adı ya da sürüm değişirse `js/meal.js`'teki `ENGLISH_CREDIT`, iki README,
+    `VERI_KAYNAKLARI.md` ve `test/meal_en_test.mjs` birlikte değişir.
 
 ### Arayüz dili ve İngilizce içerik: açık işler
 
@@ -5405,10 +5444,10 @@ Altyapı, `index.html`'in sabit metinleri, kelime meali (etiket ve veri), Konu F
 3. İngilizce veri: kelime meali TAMAM (`data/word-meal-en.json`; kaynak ve izin durumu `VERI_KAYNAKLARI.md`'de "Kısmen doğrulandı"); Konu Fihristi
    TAMAM (`data/topics-en.json`, QUL'un kendi İngilizce metni; `VERI_KAYNAKLARI.md`'de "Kısmen doğrulandı", yazım hataları ve haklar açık iş 12);
    meal TAMAM (`data/meal-en.json`; QuranEnc.com `english_saheeh`, Saheeh International; QuranEnc'in koşullarıyla: metne dokunulmadı, yayıncı ve
-   QuranEnc anılıyor, sürüm gösteriliyor; `VERI_KAYNAKLARI.md`'de "Kısmen doğrulandı", "V1.1.3" etiketi, bildirilen farklar ve atıf biçimi açık iş 13; konu ve Sure
+   QuranEnc anılıyor, sürüm gösteriliyor, atıf satırı QuranEnc'in istediği biçimde; `VERI_KAYNAKLARI.md`'de "Kısmen doğrulandı", "V1.1.3" etiketi, çevirmen adı ve bildirilen farklar açık iş 13; konu ve Sure
    Bilgisi pencerelerinin ayet listelerindeki meal de İngilizce oldu); Sure Bilgisi TAMAM (`data/surah-info-en.json`, QUL'un kendi İngilizce metni;
    `VERI_KAYNAKLARI.md`'de "Doğrulanamadı", Mevdûdî örtüşmesi açık iş 1; pencerenin metinleri `t()`'de, sure adları `surahName`'de).
-   Sırada ilk iş: meal atıf satırını QuranEnc'in 2026-12-14 tarihli yanıtına göre hizalamak (açık iş 13).
+   Sırada ilk iş: madde 1'in sıradaki kümesi (Ezber ve Oynat metinleri).
    Tefsir (Sa'dî) şimdilik yalnız Türkçe; tefsir Kur'an'ı anlamanın birinci aracı
    olduğundan bu İngilizce kullanıcı için yeterli sayılmaz: İngilizce tefsir eklenmeden `AUTO_DETECT` açılmaz (madde 5). Kaynak seçildi (proje
    sahibinin kararı): Tazkirul Quran (QUL'dan; yayıncısı CPS International / Goodword). Kararlaştırılan ilkeler: QUL'daki metin değiştirilmeden

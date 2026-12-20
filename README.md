@@ -351,17 +351,17 @@ https://quranenc.com/en/browse/english_saheeh), version 1.1.2, republished
 without any change under the same conditions (`VERI_KAYNAKLARI.md`,
 section 3). Wherever it is shown (the verse panel and the verse lists of the
 Topic Index and Surah Info windows) the app puts this line under it:
-"Saheeh International (Noor International Center), via QuranEnc.com,
-version 1.1.2"; search results still show the Turkish translation.
+"English Translation - Noor International Center · Source: QuranEnc.com ·
+Version 1.1.2"; search results still show the Turkish translation.
 QuranEnc's list labels the translation V1.1.3, but the latest file in
 QuranEnc's developers section is the same version as ours (1.1.2; checked
 on 14 December 2026), and QuranEnc does not name a translator. QuranEnc
 asked (on 14 December 2026) that the translation be credited under the
 name it publishes, to its publisher, with "Source: QuranEnc.com" and the
-version number next to the text; our line does not follow that wording yet
-(open item 13 in `VERI_KAYNAKLARI.md`). The differences we found between
-QuranEnc's text and QUL's copies of the same translation (3:32, 4:12, 7:143)
-were reported to QuranEnc and reached its team.
+version number next to the text; the line follows that wording (what is
+still open is in open item 13 of `VERI_KAYNAKLARI.md`). The differences we
+found between QuranEnc's text and QUL's copies of the same translation
+(3:32, 4:12, 7:143) were reported to QuranEnc and reached its team.
 In addition, next to the "Kaynak Kod — GitHub"
 link under the Ezber window there is a "Kaynaklar ve lisanslar" link that goes
 to `VERI_KAYNAKLARI.md` on GitHub; the Topic Index window and the English
