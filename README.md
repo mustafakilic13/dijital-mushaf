@@ -340,13 +340,15 @@ translation of the Sa'dî tafsir is QuranEnc.com
 credit to the publisher and the source, a version number and no modification
 (details in `VERI_KAYNAKLARI.md`, section 5). The app shows this credit: below
 the tafsir text in the verse panel, and at the top of the "Tefsir (Sa'dî)"
-section in search results, it displays the line "Türkçe çeviri: QuranEnc.com
-(Kur'an-ı Kerim Ansiklopedisi), sürüm V1.0.0." (Turkish for "Turkish
-translation: QuranEnc.com (Encyclopedia of the Noble Qur'an), version
-V1.0.0."; the version is the one shown in QuranEnc's list, but that the copy is
-that version was not verified). The English translation (`data/meal-en.json`)
-is QuranEnc.com's "English Translation - Noor International Center" (the
-Saheeh International translation;
+section in search results, it displays the line
+"الترجمة التركية - تفسير السعدي · Kaynak: QuranEnc.com · Sürüm V1.0.0"
+(the Arabic is the name QuranEnc publishes for this translation, "Turkish
+Translation - Tafsir al-Sa'di", and QuranEnc names no translator or publisher
+for it; "Kaynak" and "Sürüm" are Turkish for "Source" and "Version"; the
+version is the one QuranEnc's page for the translation shows, but that the
+copy is that version was not verified). The English translation
+(`data/meal-en.json`) is QuranEnc.com's "English Translation - Noor
+International Center" (the Saheeh International translation;
 https://quranenc.com/en/browse/english_saheeh), version 1.1.2, republished
 without any change under the same conditions (`VERI_KAYNAKLARI.md`,
 section 3). Wherever it is shown (the verse panel and the verse lists of the

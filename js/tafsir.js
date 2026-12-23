@@ -37,13 +37,23 @@ const sources = {
   saadi: {
     label: "Tefsîr-i Sa'dî",
     file: "data/tafsir-saadi.json",
-    // Türkçe metnin kaynağı: QuranEnc.com (Kur'an-ı Kerim Ansiklopedisi). QuranEnc şartları: içeriği DEĞİŞTİRMEDEN, yayıncıya
-    // ve kaynağa AÇIKÇA atıfla ve yeniden yayımda SÜRÜM numarasını belirterek göstermek (VERI_KAYNAKLARI.md, bölüm 5).
-    // `version`: QuranEnc'in çeviri listesinde bu çeviri için yazan sürüm (V1.0.0, 27/07/2026). Elimizdeki kopya QUL'dan
-    // geldi; tam olarak bu sürüm olduğu bağımsız doğrulanmadı (aynı belge, bölüm 5). Atıf satırını tafsirCreditHTML üretiyor.
+    // Türkçe metnin kaynağı: QuranEnc.com. QuranEnc şartları: içeriği DEĞİŞTİRMEDEN, yayıncıya ve kaynağa AÇIKÇA atıfla ve
+    // yeniden yayımda SÜRÜM numarasını belirterek göstermek (VERI_KAYNAKLARI.md, bölüm 5). QuranEnc'in 2026-12-14 tarihli
+    // yanıtı (İngilizce meal için, bölüm 3) atıf biçimini somutlaştırdı: çevirinin adı QuranEnc'te yayımlandığı gibi, kaynak
+    // olarak "QuranEnc.com" ve sürüm numarası, metnin yanında. İngilizce meal satırı (js/meal.js ENGLISH_CREDIT) bu kalıpta;
+    // Sa'dî satırının da aynı kalıba getirilmesini proje sahibi 2026-12-21'de istedi. Etiketler ("Kaynak", "Sürüm") Türkçe:
+    // tefsir bölümü şimdilik yalnızca Türkçe; tefsir bölümü dile göre yazılmaya başlayınca etiketler de t()'ye geçer.
+    //  - `name`: QuranEnc'in bu çeviri için yayımladığı ad (çeviri sayfasının başlığı ve ana başlığı, 2026-12-21'de okundu):
+    //    Arapça, "الترجمة التركية - تفسير السعدي" ("Türkçe çeviri - Sa'dî tefsiri"). `nameLang` bu adın dili: satırda lang
+    //    özniteliği olur (ekran okuyucu adı Arapça okusun). QuranEnc bu çeviri için bir yayıncı ya da çevirmen adı vermiyor,
+    //    bu yüzden satırda da yok (VERI_KAYNAKLARI.md, bölüm 5).
+    //  - `version`: QuranEnc'in çeviri sayfasında bu çeviri için yazan sürüm ("Version V1.0.0 Last update 27/07/2026",
+    //    2026-12-21'de okundu). Elimizdeki kopya QUL'dan geldi; tam olarak bu sürüm olduğu bağımsız doğrulanmadı (aynı
+    //    belge, bölüm 5). Atıf satırını tafsirCreditHTML üretiyor.
     credit: {
-      name: "QuranEnc.com",
-      description: "Kur'an-ı Kerim Ansiklopedisi",
+      name: "الترجمة التركية - تفسير السعدي",
+      nameLang: "ar",
+      source: "QuranEnc.com",
       url: "https://quranenc.com/tr/browse/turkish_saadi",
       version: "V1.0.0",
     },
@@ -64,7 +74,7 @@ export function tafsirSourceLabel(id) {
   return sources[id] ? sources[id].label : id;
 }
 
-// Kaynağın atıf bilgisi ({ name, description, url, version }); atıfı olmayan/bilinmeyen kaynak için null. Kopya
+// Kaynağın atıf bilgisi ({ name, nameLang, source, url, version }); atıfı olmayan/bilinmeyen kaynak için null. Kopya
 // dönüyor: çağıran sabiti değiştiremez.
 export function tafsirSourceCredit(id) {
   const credit = sources[id] && sources[id].credit;
@@ -73,15 +83,21 @@ export function tafsirSourceCredit(id) {
 
 // Tefsir metninin kaynağına atıf satırı (HTML; değerler kaçışlanıyor): ayet panelinde metnin hemen altında (js/ayah-panel.js
 // tafsirContentHTML) ve arama sonuçlarındaki "Tefsir" bölümünün başında (js/arama.js) AYNI satır gösteriliyor. Metnin
-// kendisine dokunmuyor: ayrı bir <p class="tafsir-kaynak">. Atıfı olmayan kaynak için "". Bağlantı yeni sekmede açılıyor
-// (rel="noopener noreferrer"): kullanıcı okuduğu ayetin başından ayrılmasın.
+// kendisine dokunmuyor: ayrı bir <p class="tafsir-kaynak">. Atıfı olmayan kaynak için "". Sa'dî için satır şu (ayırıcılar
+// U+00B7 orta nokta):
+//
+//   الترجمة التركية - تفسير السعدي · Kaynak: QuranEnc.com · Sürüm V1.0.0
+//
+// Ad kendi dilinde işaretli (<bdi lang="ar">: ekran okuyucu Arapça okur; bdi yönü kendi içeriğinden belirler, çevreleyen
+// Türkçe satırın yönü değişmez). "QuranEnc.com" çevirinin QuranEnc sayfasına bağlanır; "Kaynak: " etiketi ve sürüm bağlantının
+// dışında. Bağlantı yeni sekmede açılıyor (rel="noopener noreferrer"): kullanıcı okuduğu ayetin başından ayrılmasın.
 export function tafsirCreditHTML(id) {
   const credit = tafsirSourceCredit(id);
   if (!credit) return "";
   return (
-    `<p class="tafsir-kaynak">Türkçe çeviri: ` +
-    `<a href="${escapeHtml(credit.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(credit.name)}</a> ` +
-    `(${escapeHtml(credit.description)}), sürüm ${escapeHtml(credit.version)}.</p>`
+    `<p class="tafsir-kaynak"><bdi lang="${escapeHtml(credit.nameLang)}">${escapeHtml(credit.name)}</bdi> · Kaynak: ` +
+    `<a href="${escapeHtml(credit.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(credit.source)}</a> · ` +
+    `Sürüm ${escapeHtml(credit.version)}</p>`
   );
 }
 

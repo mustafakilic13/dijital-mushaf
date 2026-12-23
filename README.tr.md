@@ -304,9 +304,12 @@ alındı. Sa'dî tefsirinin Türkçe çevirisinin kaynağı QuranEnc.com'dur
 numarası ve değişiklik yapmama şartlarıyla yeniden yayımlanabiliyor (ayrıntı
 `VERI_KAYNAKLARI.md`, bölüm 5). Uygulama bu atfı gösteriyor: ayet panelinde
 tefsir metninin altında ve arama sonuçlarında "Tefsir (Sa'dî)" bölümünün
-başında "Türkçe çeviri: QuranEnc.com (Kur'an-ı Kerim Ansiklopedisi), sürüm
-V1.0.0." satırı çıkıyor (sürüm, QuranEnc'in
-listesinde görünen sürümdür, kopyanın o sürüm olduğu doğrulanmadı). İngilizce
+başında
+"الترجمة التركية - تفسير السعدي · Kaynak: QuranEnc.com · Sürüm V1.0.0"
+satırı çıkıyor (Arapça ad, QuranEnc'in bu çeviri için yayımladığı addır,
+"Türkçe çeviri - Sa'dî tefsiri"; QuranEnc bu çeviri için bir çevirmen ya da
+yayıncı adı vermiyor; sürüm, QuranEnc'in çeviri sayfasında görünen sürümdür,
+kopyanın o sürüm olduğu doğrulanmadı). İngilizce
 meal (`data/meal-en.json`) de QuranEnc.com'dan: "English Translation - Noor
 International Center" (Saheeh International;
 https://quranenc.com/en/browse/english_saheeh), sürüm 1.1.2; aynı şartlarla ve

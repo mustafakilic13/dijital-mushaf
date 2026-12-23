@@ -2,7 +2,8 @@
 
 Son denetim: 2026-11-14 (bölüm 1'deki QUL lisans sayfalarının metni, bölüm 4'teki İngilizce kelime meali ve bölüm 6'daki
 İngilizce konular: 2026-12-06; bölüm 3'teki İngilizce meal: 2026-12-08, QuranEnc'in yanıtı: 2026-12-14, atıf satırının o yanıta göre
-değiştirilmesi: 2026-12-20; bölüm 7'deki İngilizce sure bilgisi: 2026-12-14). Bu belge bir hukuki görüş DEĞİLDİR; projenin
+değiştirilmesi: 2026-12-20; bölüm 5'teki Sa'dî tefsirinin QuranEnc sayfalarının yeniden okunması ve atıf satırının aynı kalıba
+getirilmesi: 2026-12-21; bölüm 7'deki İngilizce sure bilgisi: 2026-12-14). Bu belge bir hukuki görüş DEĞİLDİR; projenin
 kullandığı verilerin nereden geldiğini ve kullanım koşullarının ne kadarının
 doğrulanabildiğini kaydeder. Kod ve yazı tipi lisansları için
 `THIRD_PARTY_NOTICES.md`'ye, projenin kendi lisansı için `LICENSE`'a bakın.
@@ -328,7 +329,17 @@ denetimde ne kadar yapılabildiğini kaydeder.
   lisans bilgisi yok.
 - Çevirmenin ya da yayıncının adı ne QUL'da ne de QuranEnc'in tefsir sayfasında
   yazıyor. Arapça aslın yazarı Abdurrahman b. Nâsır es-Sa'dî'dir; çevirmen
-  doğrulanamadı.
+  doğrulanamadı. QuranEnc'in çeviri sayfası
+  (https://quranenc.com/tr/browse/turkish_saadi, 2026-12-21'de yeniden okundu)
+  bu çeviri için yalnızca bir ad veriyor: sayfa başlığı ve ana başlık Arapça,
+  "الترجمة التركية - تفسير السعدي"
+  ("Türkçe çeviri - Sa'dî tefsiri"); altbilgide "QuranEnc.com © 2026" yazıyor,
+  yayıncı ya da çevirmen adı yok. Sayfa ayrıca "Version V1.0.0 Last update
+  27/07/2026" diyor. Bu çeviri QuranEnc'in API listesinde
+  (https://quranenc.com/api/v1/translations/list) da yok: liste yalnızca
+  Kur'an çevirilerini veriyor (2026-12-20'de 78 girdi); kabuktan
+  quranenc.com'a erişilemediği için sayfalar ve liste WebFetch ile okundu.
+  Yani adın tek kaynağı çeviri sayfasının kendisidir.
 - QuranEnc'in "Hakkında" sayfası (https://quranenc.com/tr/home/about,
   2026-11-14'te okundu) çevirilerin indirilip yeniden yayımlanabileceğini şu
   şartlarla söylüyor (aşağıdaki, sayfanın şartlarının özetidir): içerikte değişiklik, ekleme ya da silme yapılmayacak; yayıncıya
@@ -346,20 +357,32 @@ denetimde ne kadar yapılabildiğini kaydeder.
     SHA-256 `2d94d87b2b52db3c99b31c9b1624fbf0d7aae20c1774a1471dbaa659857571fa`.
   - Atıf: uygulama kaynağı gösteriyor. Ayet panelinde tefsir metninin hemen
     altında ve arama sonuçlarında "Tefsir (Sa'dî)" bölümünün başında şu satır
-    çıkıyor: "Türkçe çeviri: QuranEnc.com (Kur'an-ı Kerim Ansiklopedisi),
-    sürüm V1.0.0." ("QuranEnc.com" kısmı
-    https://quranenc.com/tr/browse/turkish_saadi adresine bağlanır ve yeni
-    sekmede açılır.) Satırı `js/tafsir.js` (`tafsirCreditHTML`) üretir,
+    çıkıyor:
+    "الترجمة التركية - تفسير السعدي · Kaynak: QuranEnc.com · Sürüm V1.0.0"
+    ("QuranEnc.com" kısmı https://quranenc.com/tr/browse/turkish_saadi
+    adresine bağlanır ve yeni sekmede açılır; "Kaynak: " etiketi ve sürüm
+    bağlantının dışındadır; Arapça ad, ekran okuyucu Arapça okusun diye
+    `lang="ar"` ile işaretlidir.) Satırın
+    kalıbı İngilizce meal satırıyla aynıdır (bölüm 3) ve QuranEnc'in
+    2026-12-14 tarihli yanıtındaki istekten gelir: çeviri adı QuranEnc'te
+    yayımlandığı gibi, kaynak olarak QuranEnc.com ve sürüm numarası, metnin
+    altında. Üç fark var: ad Arapça (QuranEnc bu çeviriyi öyle adlandırıyor),
+    yayıncı adı yok (QuranEnc bu çeviri için bir yayıncı ya da çevirmen adı
+    vermiyor) ve etiketler Türkçe ("Kaynak", "Sürüm"; tefsir bölümü şimdilik
+    yalnızca Türkçe; QuranEnc'in sayfaları bu etiketleri İngilizce yazıyor,
+    açık iş 2). Satırı `js/tafsir.js` (`tafsirCreditHTML`) üretir,
     `test/tafsir_atif_test.mjs` doğrular. Ayet panelinde metin tamdır ve atıf
     yalnızca metin varken gösterilir; arama sonuçlarında metnin yalnızca bir
     özeti (en çok ~260 karakter, aranan kelime vurgulu) görünür. Bu belgede ve
     README'de de QuranEnc.com anılıyor; altbilgideki "Kaynaklar ve lisanslar"
     bağlantısı bu belgeye gider.
-  - Sürüm numarası: gösterilen sürüm ("V1.0.0"), QuranEnc'in Türkçe listesinde
-    bu çeviri için yazan sürümdür (27/07/2026). Elimizdeki kopya QUL'dan geldi
-    ve depoya 2026-09-14'te yüklendi; kopyanın tam olarak bu sürüm olduğu
-    doğrulanmadı (yalnızca sure 1'in ilk bölümünün başı QuranEnc sayfasıyla
-    karşılaştırıldı ve uyuştu; metnin geri kalanı karşılaştırılmadı). Açık iş 2.
+  - Sürüm numarası: gösterilen sürüm ("V1.0.0"), QuranEnc'in bu çevirinin
+    sayfasında yazan sürümdür ("Version V1.0.0 Last update 27/07/2026"; sayfa
+    2026-12-21'de yeniden okundu, Türkçe listede de aynıydı). Elimizdeki kopya
+    QUL'dan geldi ve depoya 2026-09-14'te yüklendi; kopyanın tam olarak bu sürüm
+    olduğu doğrulanmadı (yalnızca sure 1'in ilk bölümünün başı QuranEnc
+    sayfasıyla karşılaştırıldı ve uyuştu; metnin geri kalanı karşılaştırılmadı).
+    Açık iş 2.
   - Çeviri bilgisi (künye): elimizdeki kopyada yok; çevirmenin ya da
     yayıncının adı QuranEnc'in sayfalarında da bulunamadı. Açık iş 2.
   - Güncelleme: QuranEnc'te yeni bir sürüm çıkıp çıkmadığı izlenmiyor. Kopya
@@ -610,7 +633,7 @@ copyright information for this resource." diyordu).
 | Yükümlülük | Durum |
 |---|---|
 | Quranic Arabic Corpus: kaynak açıkça belirtilecek, https://corpus.quran.com bağlantısı verilecek (Konu Fihristi ontolojisi; İngilizce kelime meali de büyük olasılıkla, bölüm 4) | `README.md` ve bu belgede var. Uygulama içinde: Ezber penceresi altbilgisindeki "Kaynaklar ve lisanslar" bağlantısı bu belgeye gidiyor (Corpus bağlantısı bölüm 6'da); Konu Fihristi penceresinde ve İngilizce kelime meali kartlarında doğrudan atıf yok (açık işler 9 ve 11) |
-| QuranEnc.com (Sa'dî tefsirinin Türkçesi): yayıncıya ve kaynağa açık atıf, sürüm numarası, değişiklik yapmama | Atıf: uygulamada ayet panelinde (metnin altında) ve arama sonuçlarında "Tefsir (Sa'dî)" bölümünün başında gösteriliyor; bu belgede ve `README.md`'de de var. Sürüm: V1.0.0 gösteriliyor (QuranEnc'in listesindeki sürüm; kopyanın aynı sürüm olduğu doğrulanmadı, açık iş 2). Dosya değişmedi (bölüm 5) |
+| QuranEnc.com (Sa'dî tefsirinin Türkçesi): yayıncıya ve kaynağa açık atıf, sürüm numarası, değişiklik yapmama | Atıf: uygulamada ayet panelinde (metnin altında) ve arama sonuçlarında "Tefsir (Sa'dî)" bölümünün başında gösteriliyor ("الترجمة التركية - تفسير السعدي · Kaynak: QuranEnc.com · Sürüm V1.0.0": QuranEnc'in 2026-12-14'te istediği kalıpta, çeviri adı QuranEnc'te yayımlandığı gibi); bu belgede ve `README.md`'de de var. Sürüm: V1.0.0 gösteriliyor (QuranEnc'in çeviri sayfasındaki sürüm; kopyanın aynı sürüm olduğu doğrulanmadı, açık iş 2). Dosya değişmedi (bölüm 5) |
 | QuranEnc.com (İngilizce meal): yayıncıya ve kaynağa açık atıf, sürüm numarası, çeviri bilgisinin korunması, değişiklik yapmama | Atıf: uygulamada İngilizce meal gösterilen yerlerde (ayet paneli, Konu Fihristi ve Sure Bilgisi pencerelerinin ayet listeleri) metnin altında gösteriliyor; arama sonuçları şimdilik Türkçe meal gösterdiği için orada yok (açık iş 13); bu belgede ve `README.md`'de de var. Sürüm: 1.1.2 gösteriliyor (indirilen dosyanın sürümü; QuranEnc'in geliştirici bölümündeki en son dosya da aynı sürüm, proje sahibi 2026-12-14'te bildirdi; listedeki "V1.1.3" etiketi açıklanmadı, açık iş 13). Atıf satırı QuranEnc'in 2026-12-14'te istediği biçimde ("English Translation - Noor International Center · Source: QuranEnc.com · Version 1.1.2"). Çeviri bilgisi `data/meal-en.json`'da duruyor, metin değişmedi (bölüm 3) |
 | Sure Bilgisi (`data/surah-info-en.json` ve Türkçesi): metin Mevdûdî'nin sure girişleriyle örtüşüyor olabilir (bölüm 7) | Yükümlülük doğrulanamadı. Uygulamada atıf satırı yok; bu belge ve `README.md` örtüşmeyi ve hak sahibinin belirlenmediğini söylüyor. Hak sahibi belirlenirse Sure Bilgisi penceresine atıf eklenmeli (açık iş 1) |
 | DigitalKhatt (MIT) bildirimi | `THIRD_PARTY_NOTICES.md` |
@@ -630,17 +653,18 @@ copyright information for this resource." diyordu).
    penceresine atıf satırı koymak; izin alınamazsa ya da belirlenemezse iki
    dosyayı da değiştirmek ya da kaldırmak.
 2. `data/tafsir-saadi.json`: QUL kopyasını QuranEnc metniyle karşılaştırıp
-   atıfta gösterilen sürümün (V1.0.0; QuranEnc listesinde 27/07/2026)
+   atıfta gösterilen sürümün (V1.0.0; QuranEnc'in çeviri sayfasında 27/07/2026)
    kopyayla aynı olduğunu doğrulamak; Türkçe çevirmenin ya da yayıncının adını
    (çeviri bilgisini) bulmak; arama sonuçlarındaki özetler dahil bu kullanımın
    ek izin gerektirip gerektirmediğini QuranEnc'e sormak
-   (https://quranenc.com/tr/home/contact_us); QuranEnc'te yeni bir sürüm
-   çıktığında kopyayı ve atıftaki sürümü (`js/tafsir.js`) güncellemek.
-   QuranEnc'in İngilizce meal için 2026-12-14'te istediği atıf biçimi (çeviri adı
-   QuranEnc'te yayımlandığı gibi, yayıncısına atıfla, "Source: QuranEnc.com" ve
-   sürüm numarası yanında; bölüm 3) Türkçe satır için de geçerliyse satırı
-   (`js/tafsir.js`: "Türkçe çeviri: QuranEnc.com (Kur'an-ı Kerim Ansiklopedisi),
-   sürüm V1.0.0.") buna göre düzeltmek; QuranEnc'e sormak.
+   (https://quranenc.com/tr/home/contact_us) ve aynı mesajda Türkçe satırdaki
+   etiketlerin ("Kaynak", "Sürüm"; QuranEnc'in İngilizce meal için istediği
+   "Source: QuranEnc.com" yerine) kabul edilip edilmediğini sormak;
+   QuranEnc'te yeni bir sürüm çıktığında kopyayı ve atıftaki sürümü
+   (`js/tafsir.js`) güncellemek. Atıf satırı QuranEnc'in 2026-12-14 tarihli
+   yanıtındaki kalıba getirildi (bölüm 5, "Atıf"); ad, sürüm ya da etiket
+   değişirse `js/tafsir.js`'teki `credit`, iki README, bu belge ve
+   `test/tafsir_atif_test.mjs` ile `test/lisans_test.mjs` birlikte değiştirilir.
 3. Tematik konular (Clear Quran): izin durumunu belirlemek.
 4. `audio/euzu*.mp3`: VerseByVerseQuran.com koşullarını öğrenmek; gerekirse
    klipleri değiştirmek.
@@ -695,10 +719,10 @@ https://github.com/mustafakilic13/dijital-mushaf/issues
 Depoya yeni bir veri, ses ya da yazı tipi dosyası eklemeden önce bu belgeye
 satır ekleyin: kaynağı, lisans durumunu (doğrulandı / doğrulanamadı) ve varsa
 atıf şartını yazın. `test/lisans_test.mjs`, kaydı olmayan dosyada başarısız olur.
-Yeni bir tefsir kaynağı eklenirse atfı (ad, adres, sürüm) `js/tafsir.js`'teki
-kaynak tanımının `credit` alanına yazın; uygulama o satırı tefsir metninin
-altında ve arama sonuçlarında gösterir. `test/tafsir_atif_test.mjs`, atfı olmayan
-kaynakta başarısız olur.
+Yeni bir tefsir kaynağı eklenirse atfı (ad, adın dili, kaynak, adres, sürüm)
+`js/tafsir.js`'teki kaynak tanımının `credit` alanına yazın; uygulama o satırı
+tefsir metninin altında ve arama sonuçlarında gösterir.
+`test/tafsir_atif_test.mjs`, atfı olmayan kaynakta başarısız olur.
 İngilizce meal atfı (ad, kaynak, adres, sürüm) `js/meal.js`'teki
 `ENGLISH_CREDIT`'te durur; dosya yenilenirse sürüm orada ve bölüm 3'te birlikte
 değişir, `test/meal_en_test.mjs` ikisinin uyumunu denetler.

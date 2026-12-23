@@ -1,6 +1,6 @@
 // QuranEnc.com atfı: Sa'dî tefsirinin Türkçe metninin kaynağına atıf. Regresyon kontrolü.
 //
-// Neden var: data/tafsir-saadi.json'un Türkçe metni QuranEnc.com'dan (Kur'an-ı Kerim Ansiklopedisi). Sitenin yeniden yayım
+// Neden var: data/tafsir-saadi.json'un Türkçe metni QuranEnc.com'dan. Sitenin yeniden yayım
 // şartları (https://quranenc.com/tr/home/about ve https://quranenc.com/en/home/api; 2026-11-14'te okundu): içerik DEĞİŞTİRİLMEDEN,
 // yayıncıya ve kaynağa (QuranEnc.com) AÇIKÇA atıfla ve yeniden yayımda SÜRÜM numarası belirtilerek gösterilebilir. Atıf yalnızca
 // belgelerdeydi (VERI_KAYNAKLARI.md, README.md); uygulama metni atıfsız gösteriyordu. Şimdi aynı satır iki yerde görünüyor:
@@ -9,9 +9,18 @@
 //   - arama sonuçlarında, "Tefsir (Sa'dî)" bölümünün başında (js/arama.js; satırlardaki özetler bu metinden);
 // ve satırı tek bir yer üretiyor: js/tafsir.js tafsirCreditHTML (kredi verisi aynı dosyada, kaynak tanımında).
 //
+// Satırın kalıbı QuranEnc'in 2026-12-14 tarihli yanıtından (İngilizce meal için; VERI_KAYNAKLARI.md bölüm 3) geliyor: çevirinin adı
+// QuranEnc'te yayımlandığı gibi, kaynak (QuranEnc.com) ve sürüm numarası, metnin yanında; İngilizce meal satırıyla (test/meal_en_test.mjs)
+// aynı kalıp. Sa'dî çevirisinin yayımlanan adı Arapça (çeviri sayfasının başlığı, 2026-12-21'de okundu) ve QuranEnc bir yayıncı ya da
+// çevirmen adı vermiyor; etiketler ("Kaynak", "Sürüm") Türkçe, çünkü tefsir bölümü şimdilik yalnızca Türkçe:
+//
+//   الترجمة التركية - تفسير السعدي · Kaynak: QuranEnc.com · Sürüm V1.0.0
+//
 // Burada kontrol edilenler:
-//   (1) kredi verisi + üretilen satır: ad (QuranEnc.com), https://quranenc.com altında bağlantı, sürüm numarası, görünen cümle, bağlantının
-//       target/rel öznitelikleri, kopya dönmesi, bilinmeyen kaynak, değerlerin kaçışlanması (kaynak), her kaynağın atfı olması;
+//   (1) kredi verisi + üretilen satır: çeviri adı (QuranEnc'in yayımladığı, Arapça) ve dili, kaynak (QuranEnc.com), https://quranenc.com
+//       altında bağlantı, sürüm numarası, satırın birebir metni ("Kaynak: " etiketi ve sürüm bağlantının dışında, tam iki orta nokta, eski
+//       cümlenin sözcükleri yok), bağlantının target/rel öznitelikleri, kopya dönmesi, bilinmeyen kaynak, değerlerin kaçışlanması
+//       (kaynak), her kaynağın atfı olması;
 //   (2) panel: ayah-panel.js'ten çıkarılan GERÇEK tafsirContentHTML x GERÇEK tafsir.js x GERÇEK data/tafsir-saadi.json: verideki 6236 ayetin
 //       HEPSİ için içerik == (metin varsa) metin + atıf, (yoksa) "bulunamadı" ve atıf YOK; metin BİR BİT değişmiyor (atıf satırı
 //       çıkarılınca ham metin); 1739 farklı metnin hepsinde atıf DOM'da üst düzey kardeş (açık kalmış bir etikete düşmüyor, metnin
@@ -92,14 +101,20 @@ function fnSource(source, name) {
 // -- 1. kredi verisi ve üretilen satır ------------------------------------------------------------------------
 const CREDIT = tafsirSourceCredit("saadi");
 const CREDIT_HTML = tafsirCreditHTML("saadi");
-const SENTENCE = CREDIT ? `Türkçe çeviri: ${CREDIT.name} (${CREDIT.description}), sürüm ${CREDIT.version}.` : "";
+// QuranEnc'in bu çeviri için yayımladığı ad: çeviri sayfasının başlığı ve ana başlığı (2026-12-21'de okundu), Arapça.
+const PUBLISHED_NAME = "الترجمة التركية - تفسير السعدي";
+// Satırın tam görünen metni, elle yazılmış (ayırıcılar U+00B7 orta nokta): ad · "Kaynak: " + bağlantı · sürüm.
+const CREDIT_LINE = "الترجمة التركية - تفسير السعدي · Kaynak: QuranEnc.com · Sürüm V1.0.0";
+// Aynı metin, kredi verisinden kurulmuş.
+const SENTENCE = CREDIT ? `${CREDIT.name} · Kaynak: ${CREDIT.source} · Sürüm ${CREDIT.version}` : "";
 {
   const ids = tafsirSourceIds();
   check("kaynak listesi boş değil ve 'saadi' içinde", ids.length >= 1 && ids.includes("saadi"));
   check("her tefsir kaynağının atıf bilgisi var (kaynak eklenirken atfı da eklenmeli)", ids.every((id) => !!tafsirSourceCredit(id)), ids.filter((id) => !tafsirSourceCredit(id)).join(", "));
   check("Sa'dî kaynağının atıf bilgisi var", !!CREDIT);
-  check("atıf: yayıncı/kaynak adı QuranEnc.com (QuranEnc şartı: yayıncıya ve kaynağa açık atıf)", !!CREDIT && CREDIT.name === "QuranEnc.com");
-  check("atıf: açıklama dolu (Kur'an-ı Kerim Ansiklopedisi)", !!CREDIT && CREDIT.description === "Kur'an-ı Kerim Ansiklopedisi");
+  check("atıf: kaynak adı QuranEnc.com (QuranEnc şartı: yayıncıya ve kaynağa açık atıf)", !!CREDIT && CREDIT.source === "QuranEnc.com");
+  check("atıf: çeviri adı QuranEnc'te yayımlandığı gibi (çeviri sayfasının başlığı, Arapça) ve adın dili 'ar'", !!CREDIT && CREDIT.name === PUBLISHED_NAME && CREDIT.nameLang === "ar" && /^[\p{Script=Arabic} -]+$/u.test(CREDIT.name), CREDIT && CREDIT.name);
+  check("atıf: alanlar tam olarak name, nameLang, source, url, version (eski 'description' yok; QuranEnc'in vermediği yayıncı ya da çevirmen adı uydurulmuyor)", !!CREDIT && Object.keys(CREDIT).sort().join() === "name,nameLang,source,url,version", CREDIT && Object.keys(CREDIT).join());
   let url = null;
   try {
     url = new URL(CREDIT.url);
@@ -120,19 +135,27 @@ const SENTENCE = CREDIT ? `Türkçe çeviri: ${CREDIT.name} (${CREDIT.descriptio
   const box = parse(CREDIT_HTML);
   const p = box.firstElementChild;
   check("satır: tek bir <p class=\"tafsir-kaynak\"> (başka üst düzey öğe/metin yok)", box.children.length === 1 && !!p && p.tagName === "P" && p.className === "tafsir-kaynak" && box.childNodes.length === 1);
-  check("satır: içinde yalnızca tek bir öğe var (bağlantı); betik/resim/başka işaretleme yok", !!p && p.querySelectorAll("*").length === 1 && p.querySelectorAll("a").length === 1);
+  check("satır: içinde yalnızca iki öğe var (adın <bdi>'si ve bağlantı); betik/resim/başka işaretleme yok", !!p && p.querySelectorAll("*").length === 2 && p.querySelectorAll("bdi").length === 1 && p.querySelectorAll("a").length === 1);
   check("satır: <p> yalnızca class özniteliği taşıyor (hidden / aria-hidden / style / lang / role yok: atıf ne ekrandan ne ekran okuyucudan saklanıyor)", !!p && [...p.attributes].map((x) => x.name).join() === "class");
+  const nameEl = p && p.querySelector("bdi");
+  check("satır: adın <bdi>'si yalnızca lang=\"ar\" taşıyor (ekran okuyucu adı Arapça okur; hidden / aria-hidden / style / dir yok)", !!nameEl && [...nameEl.attributes].map((x) => x.name).join() === "lang" && nameEl.getAttribute("lang") === "ar");
+  check("satır: adın görünen metni QuranEnc'in yayımladığı ad (Arapça)", !!nameEl && nameEl.textContent === PUBLISHED_NAME, nameEl && nameEl.textContent);
   const a = p && p.querySelector("a");
   check("satır: bağlantının öznitelikleri tam olarak href, rel, target (tabindex=-1 / aria-hidden / style / download yok: klavyeyle ve ekran okuyucuyla erişilebilir)", !!a && [...a.attributes].map((x) => x.name).sort().join() === "href,rel,target");
   check("satır: bağlantı kredideki adrese gidiyor", !!a && a.getAttribute("href") === (CREDIT && CREDIT.url));
   check("satır: bağlantı yeni sekmede açılıyor (target=_blank) ve rel noopener + noreferrer taşıyor", !!a && a.getAttribute("target") === "_blank" && new Set((a.getAttribute("rel") || "").split(/\s+/)).has("noopener") && new Set((a.getAttribute("rel") || "").split(/\s+/)).has("noreferrer"));
-  check("satır: bağlantının görünen metni kaynak adı (QuranEnc.com)", !!a && a.textContent === (CREDIT && CREDIT.name));
-  check("satır: görünen cümle tam olarak 'Türkçe çeviri: QuranEnc.com (Kur'an-ı Kerim Ansiklopedisi), sürüm V…'", !!p && p.textContent === SENTENCE, p && p.textContent);
-  check("satır: yayıncı/kaynak adı da sürüm numarası da görünen metinde", !!p && !!CREDIT && p.textContent.includes(CREDIT.name) && p.textContent.includes(CREDIT.version));
+  check("satır: bağlantının görünen metni yalnızca kaynak adı (QuranEnc.com)", !!a && a.textContent === "QuranEnc.com" && a.textContent === (CREDIT && CREDIT.source));
+  check("satır: görünen metin tam olarak 'الترجمة التركية - تفسير السعدي · Kaynak: QuranEnc.com · Sürüm V1.0.0'", !!p && p.textContent === CREDIT_LINE, p && p.textContent);
+  check("satır: görünen metin kredi verisinden kuruluyor (ad · Kaynak: kaynak · Sürüm sürüm)", !!p && p.textContent === SENTENCE, p && p.textContent);
+  const nodes = p ? [...p.childNodes] : [];
+  check("satır: düğümler sırayla <bdi>, ' · Kaynak: ', <a>, ' · Sürüm V1.0.0' ('Kaynak: ' etiketi bağlantının dışında ve hemen önünde; sürüm bağlantının dışında)", nodes.length === 4 && nodes[0] === nameEl && nodes[1].nodeType === 3 && nodes[1].data === " · Kaynak: " && nodes[2] === a && nodes[3].nodeType === 3 && nodes[3].data === ` · Sürüm ${CREDIT && CREDIT.version}`, nodes.map((n) => n.nodeName).join());
+  check("satır: ayırıcı tam iki orta nokta (U+00B7)", !!p && p.textContent.split(String.fromCharCode(0xb7)).length === 3, p && p.textContent);
+  check("satır: çeviri adı, kaynak adı ve sürüm numarası görünen metinde", !!p && !!CREDIT && p.textContent.includes(CREDIT.name) && p.textContent.includes(CREDIT.source) && p.textContent.includes(CREDIT.version));
+  check("satır: eski cümlenin sözcükleri yok ('Türkçe çeviri:', 'Ansiklopedisi', parantez, küçük harfli 'sürüm')", !!p && !/Türkçe çeviri:|Ansiklopedisi|[()]|sürüm/.test(p.textContent), p && p.textContent);
 
   const credSrc = fnSource(tafsirSource, "tafsirCreditHTML");
   check("tafsir.js: tafsirCreditHTML bulundu", !!credSrc);
-  for (const f of ["url", "name", "description", "version"]) {
+  for (const f of ["url", "name", "nameLang", "source", "version"]) {
     check(`tafsir.js: tafsirCreditHTML credit.${f} değerini escapeHtml'den geçiriyor (HTML'e kaçışsız girmiyor)`, !!credSrc && credSrc.includes(`escapeHtml(credit.${f})`));
   }
   check("tafsir.js: escapeHtml tek bir yerden (./html.js) alınıyor (yeni bir kopya yok)", /import \{ escapeHtml \} from "\.\/html\.js";/.test(tafsirSource) && !/function escapeHtml/.test(tafsirSource));
@@ -330,7 +353,7 @@ function makeEnv({ loadTafsir, loadTopics } = {}) {
   check("arama: atıf satırı panelindekiyle birebir aynı işaretleme (tafsirCreditHTML)", credits[0].outerHTML === parse(CREDIT_HTML).firstElementChild.outerHTML);
   const a = credits[0].querySelector("a");
   check("arama: atıf bağlantısı kredi adresine, yeni sekmede, noopener noreferrer ile", !!a && a.getAttribute("href") === CREDIT.url && a.getAttribute("target") === "_blank" && /noopener/.test(a.getAttribute("rel")) && /noreferrer/.test(a.getAttribute("rel")));
-  check("arama: atıf metni yayıncıyı ve sürümü söylüyor", credits[0].textContent === SENTENCE);
+  check("arama: atıf metni çeviri adını, kaynağı ve sürümü söylüyor (satır birebir)", credits[0].textContent === SENTENCE);
   const others = e.sections().filter((t) => t !== TAFSIR_TITLE);
   check("arama: diğer bölümlerin hiçbirinde atıf yok (yalnızca QuranEnc'ten gelen metnin bölümünde)", others.length >= 2 && others.every((t) => !e.sectionEls(t).some((el) => el.matches(".tafsir-kaynak") || el.querySelector(".tafsir-kaynak"))), others.join(" | "));
   check("arama: atıf bir sonuç satırının (düğme) içinde değil, tıklanabilir bir satıra dönüşmüyor", !credits[0].closest("[data-act]") && !credits[0].querySelector("[data-act]"));

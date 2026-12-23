@@ -681,18 +681,27 @@ işaretleri"): metin ve diğer etiketler olduğu gibi geçiyor.
 ve telif"); QuranEnc, çevirilerin yeniden yayımını yayıncıya ve kaynağa açık
 atıf, sürüm numarası ve değişiklik yapmama şartlarına bağlıyor. Bu yüzden
 tefsir metninin hemen altında, `.wm-tafsir-content`'in içinde ayrı bir
-`<p class="tafsir-kaynak">` olarak "Türkçe çeviri: QuranEnc.com (Kur'an-ı Kerim
-Ansiklopedisi), sürüm V1.0.0." satırı gösteriliyor (`js/ayah-panel.js`,
-`tafsirContentHTML`); aynı satır arama sonuçlarında "Tefsir (Sa'dî)"
-bölümünün başında da var (`js/arama.js`). Satırı ve kaynağın kredi bilgisini
-(ad, adres, sürüm) tek yerden, `js/tafsir.js`'teki kaynak tanımından
-(`credit`, `tafsirCreditHTML`) alıyor; yeni bir tefsir kaynağı eklenirse atfı da
-oraya yazılır (`test/tafsir_atif_test.mjs`, atfı olmayan kaynakta başarısız
-olur). Atıf yalnızca tefsir metni varken görünüyor ("bulunamadı" ve "yakında
-eklenecek" ekranlarında yok), metinle birlikte DOM'a yazılıyor ve panel
-kapanınca metinle birlikte kaldırılıyor. Metne dokunmuyor: veri ve metin aynı
-kalıyor, atıf ayrı bir kardeş öğe. Gösterilen sürüm ("V1.0.0"), QuranEnc'in
-listesinde bu çeviri için yazan sürümdür; elimizdeki kopyanın tam olarak o
+`<p class="tafsir-kaynak">` olarak
+"الترجمة التركية - تفسير السعدي · Kaynak: QuranEnc.com · Sürüm V1.0.0"
+satırı gösteriliyor (`js/ayah-panel.js`, `tafsirContentHTML`); aynı satır arama
+sonuçlarında "Tefsir (Sa'dî)" bölümünün başında da var (`js/arama.js`). Satırın
+kalıbı İngilizce meal satırıyla aynı (çeviri adı QuranEnc'te yayımlandığı gibi ·
+kaynak · sürüm; `js/meal.js`, `ENGLISH_CREDIT`; QuranEnc'in 2026-12-14 tarihli
+yanıtı, `VERI_KAYNAKLARI.md` bölüm 3); üç farkı var: ad Arapça (QuranEnc bu
+çeviriyi öyle adlandırıyor; satırda `<bdi lang="ar">` içinde duruyor, ekran
+okuyucu Arapça okusun diye), yayıncı adı yok (QuranEnc bu çeviri için bir
+yayıncı ya da çevirmen adı vermiyor) ve etiketler ("Kaynak", "Sürüm") Türkçe,
+çünkü tefsir bölümü şimdilik yalnızca Türkçe; tefsir bölümü dile göre
+yazılmaya başlayınca (İngilizce tefsir adımı) etiketler `t()`'ye geçer.
+Satırı ve kaynağın kredi bilgisini (ad, adın dili, kaynak, adres, sürüm) tek
+yerden, `js/tafsir.js`'teki kaynak tanımından (`credit`, `tafsirCreditHTML`)
+alıyor; yeni bir tefsir kaynağı eklenirse atfı da oraya yazılır
+(`test/tafsir_atif_test.mjs`, atfı olmayan kaynakta başarısız olur). Atıf
+yalnızca tefsir metni varken görünüyor ("bulunamadı" ve "yakında eklenecek"
+ekranlarında yok), metinle birlikte DOM'a yazılıyor ve panel kapanınca
+metinle birlikte kaldırılıyor. Metne dokunmuyor: veri ve metin aynı kalıyor,
+atıf ayrı bir kardeş öğe. Gösterilen sürüm ("V1.0.0"), QuranEnc'in çeviri
+sayfasında bu çeviri için yazan sürümdür; elimizdeki kopyanın tam olarak o
 sürüm olduğu doğrulanmadı (`VERI_KAYNAKLARI.md`, bölüm 5). Atıf, ayet panelinin
 canlı bölgesinde (`aria-live="polite"`) metinle birlikte yazıldığı için ekran
 okuyucu duyurusuna karışıyor; gerçek bir ekran okuyucuyla nasıl okunduğu
@@ -4560,11 +4569,12 @@ denemede uydurma adresler kullanıldı).
 Mimari rehber eklendikten sonra 1 mutasyon daha denendi ve yakalandı (rehberde
 sızan e-posta adresi -- denemede uydurma bir adres kullanıldı).
 
-**Tefsir atfı da sınanıyor.** `test/tafsir_atif_test.mjs` (80 kontrol, ≈ 7-9
-sn): kredi verisi (kaynak adı `QuranEnc.com`, `https://quranenc.com` altında
-adres, sürüm numarası) ve üretilen satır (görünen cümle; bağlantının
+**Tefsir atfı da sınanıyor.** `test/tafsir_atif_test.mjs` (88 kontrol, ≈ 7-10
+sn): kredi verisi (çeviri adı ve dili, kaynak adı `QuranEnc.com`,
+`https://quranenc.com` altında adres, sürüm numarası; tam beş anahtar) ve
+üretilen satır (görünen cümle birebir; iki öğe ve dört düğüm; bağlantının
 `target`/`rel` öznitelikleri ve başka hiçbir öznitelik taşımaması, yani
-saklanmamış ve klavyeyle erişilebilir olması; kopya dönmesi; değerlerin
+saklanmamış ve klavyeyle erişilebilir olması; kopya dönmesi; beş alanın
 kaçışlanması); ayet panelinde verideki 6236 ayetin hepsi için içerik "metin +
 atıf" (metin yoksa "bulunamadı", atıfsız), 1739 farklı metnin hepsinde atıf
 DOM'da üst düzey son kardeş ve atıf çıkarılınca kalan DOM metnin kendi
@@ -4591,7 +4601,9 @@ notun altına, başka bir bölüme ya da bir düğmenin içine konması; tıklam
 iptal eden işleyici; kapanınca silinmeyen atıf; altı çizgisi kalkan bağlantı,
 gizlenen, çok açık renkli ya da 10 px atıf, odak halkasının kalkması; koddaki
 sürüm ya da adresin belgelerden ayrışması, belgelerde "atıf yok" cümlelerinin
-geri gelmesi, "doğrulanmadı" notunun silinmesi.
+geri gelmesi, "doğrulanmadı" notunun silinmesi. Satır Yama 39'da QuranEnc'in
+kalıbına getirilirken 146 mutasyon daha denendi (aşağıda, "Sa'dî tefsirinin
+atıf satırı da aynı kalıpta").
 
 **Elle test föyü de sınanıyor.** [`TEST_FOYU.md`](TEST_FOYU.md) gerçek cihazda
 elle koşulan bir belge olduğu için kodla ve bu belgedeki kontrol listeleriyle
@@ -5099,6 +5111,58 @@ orijinalle bayt bayt aynı; `?lang=en` ile ayet paneli (fare tıklamasıyla 1:1;
 Inheritance konu penceresi; satır 1:1'de sırasıyla 3, 2 ve 1 satıra yayılıyor);
 konsol temiz.
 
+**Sa'dî tefsirinin atıf satırı da aynı kalıpta.** Proje sahibi 2026-12-21'de
+Sa'dî satırının da İngilizce meal satırıyla aynı biçime getirilmesini istedi.
+Eski satır "Türkçe çeviri: QuranEnc.com (Kur'an-ı Kerim Ansiklopedisi), sürüm
+V1.0.0." idi; şimdi
+"الترجمة التركية - تفسير السعدي · Kaynak: QuranEnc.com · Sürüm V1.0.0"
+("QuranEnc.com" çevirinin QuranEnc sayfasına bağlanıyor, "Kaynak: " etiketi ve
+sürüm bağlantının dışında). Sözcükleri proje sahibi ayrıca onaylamadı: "aynı
+biçim" talimatından çıkardığım bir öneri ve İngilizce satırdan üç farkı var.
+Ad Arapça, çünkü QuranEnc'in çeviri sayfasının başlığı ve ana başlığı bu
+(başka ad vermiyor; satırda `<bdi lang="ar">` içinde duruyor). Yayıncı adı yok,
+çünkü QuranEnc bu çeviri için bir yayıncı ya da çevirmen adı vermiyor
+(İngilizce satırdaki "Noor International Center" gibi bir ad burada yok).
+Etiketler Türkçe ("Kaynak", "Sürüm"), çünkü tefsir bölümü şimdilik yalnızca
+Türkçe; QuranEnc'in sayfaları "Source" ve "Version" yazıyor, bu farkın kabul
+edilip edilmediği QuranEnc'e sorulacak (`VERI_KAYNAKLARI.md`, açık iş 2).
+`credit` alanları `name`, `nameLang`, `source`, `url` ve `version` oldu
+(`description` kalktı). Sürüm QuranEnc'in çeviri sayfasında "Version V1.0.0
+Last update 27/07/2026" olarak yazıyor (2026-12-21'de yeniden okundu); bu
+çeviri QuranEnc'in API listesinde yok, o yüzden sürümün tek kaynağı sayfa.
+`test/tafsir_atif_test.mjs` 88 kontrole çıktı (+8): satırın `textContent`'i
+yazılı sabitle ve kredi alanlarından kurulan cümleyle aynı; dört düğüm (ad,
+" · Kaynak: ", bağlantı, " · Sürüm V1.0.0") ve tam iki U+00B7 ayracı; `<bdi>`
+yalnız `lang="ar"` taşıyor; bağlantı metni yalnız "QuranEnc.com"; ad,
+QuranEnc'in yayımladığı ad ve yalnız Arapça harf, boşluk ve tireden oluşuyor;
+kredi tam beş anahtar taşıyor; eski sözcükler (`Türkçe çeviri:`, `Ansiklopedisi`, parantez,
+küçük harfli `sürüm`) yok; beş alanın hepsi kaçışlanıyor. `lisans_test.mjs` 152
+kontrole çıktı (+13): belgelerdeki satır, üç fark, Türkçe etiketler, alan listesi,
+açık iş 2 ve eski cümlenin artık satır olarak verilmemesi. 146 mutasyon
+denendi (betik depoda yok; taban olan dokuz test önce temiz geçti): 138 bozucu
+değişikliğin hepsi yakalandı (90'ı `tafsir_atif_test.mjs`'te: ad, dil, kaynak,
+adres ve sürüm değerleri, fazladan alanlar, kopya vermeyen kredi, ayraçlar,
+etiketler, `<bdi>` ve bağlantı öznitelikleri, kaçışlar; 47'si
+`lisans_test.mjs`'te, 1'i `readme_en_test.mjs`'te: belge cümleleri), 4 zararsız
+değişiklik testi bozmadı, 4'ü bilgi amaçlıydı (anahtar sırasının değişmesi,
+"Üç fark var" sayısı ve `VERI_KAYNAKLARI.md` başlığındaki tarih pinli değil;
+`lang="ar"`ın veriden okunmak yerine sabit yazılması çıktıyı değiştirmediği
+halde yakalandı, çünkü test `nameLang`'ın kaçışlandığını kaynakta arıyor).
+Mutasyon iki belge boşluğu gösterdi ve kapatıldı: `GELISTIRICI.md`'deki kredi
+alanları listesi ve `VERI_KAYNAKLARI.md`'de bu çevirinin API listesinde
+"yok" denmesi sabitlenmemişti (ikincisinde yalnız "API listesinde" sözcüğü
+aranıyordu). Gerçek tarayıcıda da denendi (Playwright ile Chromium; değişmemiş
+orijinal site ve yamalı çalışma kopyası iki yerel sunucuda; betik depoda yok;
+34 denetim): 6236 ayetin tefsir metni orijinalle bayt bayt aynı (SHA-256);
+ayet paneli (1:1, 2:255, 4:12) orijinalden yalnız atıf paragrafıyla ayrılıyor;
+fare tıklamasıyla açılan 1:1 panelinde satır harfi harfine yukarıdaki gibi, tek
+tane, metnin altında son öğe, bağlantının erişilebilir adı "QuranEnc.com",
+Arapça ad sağdan sola çiziliyor (ilk sözcük satırın sağında); Türkçe aramada
+("sabır") "Tefsir (Sa'dî)" bölümünün başında aynı tek satır; `?lang=en` ile de
+aynı satır (tefsir bölümü hâlâ Türkçe); yatay taşma yok (320, 390 ve 1280 px;
+satır 320 ve 390'da üç, 1280'de iki satıra yayılıyor); konsol temiz. Gerçek
+bir ekran okuyucuyla Arapça adın nasıl okunduğu denenmedi.
+
 **İngilizce Sure Bilgisi de sınanıyor.** `test/surahinfo_en_test.mjs` (136
 kontrol, ≈ 10 sn) `data/surah-info-en.json`'un, `js/surahinfo.js`'in dile göre
 yüklemesinin, `js/surah-names.js`'in ve Sure Bilgisi penceresinin iki dilde
@@ -5394,8 +5458,11 @@ doğrulanamadı. Öncelik sırası (ayrıntı `VERI_KAYNAKLARI.md`, "Açık işl
 2. Sa'dî tefsiri (`data/tafsir-saadi.json`): QUL kopyasını QuranEnc metniyle
    karşılaştırıp atıfta gösterilen sürümün (V1.0.0) kopyayla aynı olduğunu
    doğrulamak, çevirmenin ya da yayıncının adını bulmak, arama özetleri dahil
-   bu kullanımın ek izin gerektirip gerektirmediğini QuranEnc'e sormak; QuranEnc'in İngilizce meal için 2026-12-14'te istediği atıf biçimi (çeviri adı
-   QuranEnc'te yayımlandığı gibi, "Source: QuranEnc.com" ve sürüm numarası yanında) Türkçe satır için de geçerliyse satırı buna göre düzeltmek.
+   bu kullanımın ek izin gerektirip gerektirmediğini QuranEnc'e sormak ve aynı
+   mesajda Türkçe satırdaki etiketlerin ("Kaynak", "Sürüm"; QuranEnc'in
+   İngilizce meal için istediği "Source: QuranEnc.com" yerine) kabul edilip
+   edilmediğini sormak. Atıf satırı QuranEnc'in 2026-12-14 tarihli yanıtındaki
+   kalıba getirildi.
 3. Tematik konular (Clear Quran kaynaklı): izin durumunu belirlemek.
 4. Eûzü klipleri (`audio/euzu*.mp3`, etiketlerinde VerseByVerseQuran.com):
    kullanım koşullarını öğrenmek.
