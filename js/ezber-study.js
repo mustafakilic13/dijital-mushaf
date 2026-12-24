@@ -8,6 +8,7 @@
 import { announce } from "./announce.js";
 import { syncAyahNav } from "./ayah-nav.js";
 import { ayahRawWords } from "./ayah-panel.js";
+import { t } from "./i18n.js";
 import { ayahPage, wordIdToAyah } from "./lookup.js";
 import { showPage } from "./page.js";
 import { recitationAudioUrl, stopPlayback } from "./playback.js";
@@ -111,7 +112,7 @@ function ezberBuildUnits(mode, surah, ayah) {
   return units;
 }
 
-// Turkish gloss for the real word at `wordId`, falling back to the
+// Gloss (in the interface language) for the real word at `wordId`, falling back to the
 // nearest earlier word's gloss the same way the word-meal panel's own
 // card-grouping does (see wordmeal.js's header comment) -- for Yaz's 💡
 // hint, which only ever needs one word's text, not the whole ayah's
@@ -194,7 +195,8 @@ async function ezberStudyGoToAyah(ayahNum) {
   // How many steps to go: Oku -> words, Yaz -> letters (a base letter + its marks is one step). showPage's own
   // "Sayfa N, ... M. ayet" anonsu hemen önce yazıldı; ikisi aynı ~50 ms penceresinde TEK metinde birleşiyor
   // (bkz. announce).
-  announce(`Bu ayette ${es.units.length} ${es.mode === "oku" ? "kelime" : "harf"} var`, "ezber-ayet");
+  const n = es.units.length;
+  announce(es.mode === "oku" ? t("ezber.say.words", { n }) : t("ezber.say.letters", { n }), "ezber-ayet");
 }
 
 let ezberStudyAudioGuard = 0;
@@ -236,13 +238,14 @@ function ezberStudyPlayAyahThenAdvance() {
 }
 
 // Ekran okuyucu satırı: Oku'da az önce açılan kelime. `index` 1'den başlar, `total` ayetin kelime
-// sayısı, `gloss` kelimenin Türkçe karşılığı ("" = veri yok). Bilerek YALNIZCA Türkçe: #nav-announcer
-// tek dilli bir canlı bölge; Arapça kelimenin kendisi, açıldığı anda sayfanın metin katmanında (lang="ar")
-// erişilebilirlik ağacına giriyor (kapağı kalkınca syncEzberTextLayer gizlemeyi kaldırır) -- açılmamışlar girmiyor.
+// sayısı, `gloss` kelimenin arayüz dilindeki karşılığı ("" = veri yok). Bilerek YALNIZCA arayüz dilinde:
+// #nav-announcer tek dilli bir canlı bölge; Arapça kelimenin kendisi, açıldığı anda sayfanın metin katmanında
+// (lang="ar") erişilebilirlik ağacına giriyor (kapağı kalkınca syncEzberTextLayer gizlemeyi kaldırır) --
+// açılmamışlar girmiyor.
 function ezberRevealAnnouncement(index, total, gloss) {
-  let text = `${index}. kelime`;
+  let text = t("ezber.say.word", { n: index });
   if (gloss) text += `: ${gloss}`;
-  if (index >= total) text += ". Ayet tamamlandı";
+  if (index >= total) text += `. ${t("ezber.say.versedone")}`;
   return text;
 }
 
@@ -287,10 +290,16 @@ function onEzberStudyTap(hit) {
 // while keyboard-focused, see its CSS). Before it, revealing a word needed a tap on the page's <svg>,
 // which has nothing a keyboard can reach.
 function setupEzberReveal() {
+  setEzberButton(false); // düğmenin metni index.html'de Türkçe duruyor: açılışta arayüz dilinde yazılır
   els.ezberReveal.addEventListener("click", () => ezberRevealNextWord());
 }
 
-// A brief (matches eski-uygulama's own ~1.5s) Turkish-gloss tooltip over
+// Alt çubuktaki Ezber düğmesinin metni: çalışma sürerken "Bitir", değilse "Ezber" (arayüz dilinde).
+function setEzberButton(active) {
+  els.ezberBtn.textContent = active ? t("ezber.button.finish") : t("ezber.button");
+}
+
+// A brief (matches eski-uygulama's own ~1.5s) gloss tooltip (in the interface language) over
 // a just-revealed word, drawn straight into the SVG (own <g>, appended
 // after -- so on top of -- the cover layer) rather than an absolutely
 // positioned HTML element, so it needs no SVG-to-screen coordinate
@@ -340,8 +349,8 @@ async function startEzberStudy(mode, surah, from, to) {
   }
   state.ezberStudy = { mode, surah, from, to, currentAyah: from, units: [], revealedCount: 0, expectedPage: null };
   syncAyahNav(); // Ezber çalışırken ayet gezgini gizli (orada ayete dokunmak kelime açmak demek, panel değil)
-  els.ezberBtn.textContent = "Bitir";
-  announce(mode === "yaz" ? "Yaz çalışması başladı" : "Oku çalışması başladı", "ezber-oturum");
+  setEzberButton(true);
+  announce(mode === "yaz" ? t("ezber.say.start.yaz") : t("ezber.say.start.oku"), "ezber-oturum");
   if (mode === "yaz") {
     els.ezberReveal.hidden = true;
     els.yazKeyboard.hidden = false;
@@ -394,18 +403,18 @@ function endEzberStudy() {
   els.ezberReveal.hidden = true;
   state.ezberStudy = null;
   syncAyahNav(); // gezgin yeniden görünsün
-  els.ezberBtn.textContent = "Ezber";
+  setEzberButton(false);
   if (focusInSession) els.ezberBtn.focus();
-  announce("Ezber çalışması bitti", "ezber-oturum");
+  announce(t("ezber.say.end"), "ezber-oturum");
 }
 
-// Ekran okuyucu satırı: Yaz'da basılan harf eşleşti. Oku'daki gibi YALNIZCA Türkçe (bkz. ezberRevealAnnouncement);
+// Ekran okuyucu satırı: Yaz'da basılan harf eşleşti. Oku'daki gibi YALNIZCA arayüz dilinde (bkz. ezberRevealAnnouncement);
 // harfin kendisi söylenmiyor: kullanıcı az önce bastığı tuşun adını zaten duydu. Ayetin son harfi aynı zamanda
-// kelimenin de sonu olduğundan "Ayet tamamlandı" ağır basıyor.
+// kelimenin de sonu olduğundan ayet tamamlandı iletisi ağır basıyor.
 function ezberYazAnnouncement(wordDone, ayahDone) {
-  if (ayahDone) return "Doğru. Ayet tamamlandı";
-  if (wordDone) return "Doğru. Kelime tamamlandı";
-  return "Doğru";
+  if (ayahDone) return t("ezber.say.right.verse");
+  if (wordDone) return t("ezber.say.right.word");
+  return t("ezber.say.right");
 }
 
 // Yaz: a keyboard key was pressed (see setupEzberYazKeyboard -- the on-screen keys AND, with an Arabic layout, the
@@ -419,7 +428,7 @@ function handleEzberYazKeyPress(pressedChar) {
   const target = es.units[es.revealedCount];
   if (!target) return;
   if (ezberBaseChar(pressedChar) !== target.baseChar) {
-    announce("Bu harf değil", "ezber-harf");
+    announce(t("ezber.say.wrong"), "ezber-harf");
     return;
   }
 
@@ -430,7 +439,7 @@ function handleEzberYazKeyPress(pressedChar) {
   if (ayahDone) ezberStudyPlayAyahThenAdvance();
 }
 
-// Yaz: 💡 toggles the current (still-hidden) unit's word's Turkish gloss,
+// Yaz: 💡 toggles the current (still-hidden) unit's word's gloss (in the interface language),
 // shown as plain text above the keyboard rather than as an SVG tooltip --
 // eski-uygulama's hint is similarly a persistent toggle, not a timed
 // flash like Oku's per-word reveal tooltip, since here it's requested,
@@ -440,16 +449,16 @@ function toggleEzberYazHint() {
   if (!es || es.mode !== "yaz") return;
   if (!els.yazHintText.hidden) {
     els.yazHintText.hidden = true;
-    announce("İpucu kapatıldı", "ezber-ipucu");
+    announce(t("ezber.say.hintclosed"), "ezber-ipucu");
     return;
   }
   const target = es.units[es.revealedCount];
   if (!target) return;
   const gloss = ezberWordMealText(es.surah, es.currentAyah, target.wordId);
-  els.yazHintText.textContent = gloss || "(anlam bulunamadı)";
+  els.yazHintText.textContent = gloss || t("ezber.hint.none");
   els.yazHintText.hidden = false;
   // Metin canlı bölge olmayan bir <p>'ye yazılıyor (yeni canlı bölge eklenmedi): ekran okuyucu bilsin diye ayrıca duyuruluyor.
-  announce(`İpucu: ${gloss || "anlam bulunamadı"}`, "ezber-ipucu");
+  announce(t("ezber.say.hint", { meaning: gloss || t("ezber.say.nomeaning") }), "ezber-ipucu");
 }
 
 // Sits the keyboard directly above the bottombar's own real, rendered

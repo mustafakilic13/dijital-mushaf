@@ -72,6 +72,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { JSDOM } from "jsdom";
 import { tabbablesIn } from "../js/modal-odak.js";
+import { setLang, t } from "../js/i18n.js";
 import { appSource } from "./uygulama_kaynagi.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -200,7 +201,7 @@ function fnSource(name) {
   return null;
 }
 const ANNOUNCE_BLOCK = /\/\/ <announce>([\s\S]*?)\/\/ <\/announce>/.exec(appSource);
-const NAMES = ["ezberRevealAnnouncement", "ezberRevealNextWord", "onEzberStudyTap", "setupEzberReveal", "ezberStudyGoToAyah", "ezberStudyPlayAyahThenAdvance", "startEzberStudy", "endEzberStudy", "ezberBaseChar", "ezberYazAnnouncement", "handleEzberYazKeyPress", "toggleEzberYazHint", "onEzberYazPhysicalKey", "onEzberYazKeyboardKeydown", "setupEzberYazKeyboard"];
+const NAMES = ["ezberRevealAnnouncement", "ezberRevealNextWord", "onEzberStudyTap", "setupEzberReveal", "setEzberButton", "ezberStudyGoToAyah", "ezberStudyPlayAyahThenAdvance", "startEzberStudy", "endEzberStudy", "ezberBaseChar", "ezberYazAnnouncement", "handleEzberYazKeyPress", "toggleEzberYazHint", "onEzberYazPhysicalKey", "onEzberYazKeyboardKeydown", "setupEzberYazKeyboard"];
 const SRCS = Object.fromEntries(NAMES.map((n) => [n, fnSource(n)]));
 // Modül düzeyindeki iki sabit: harf eşleştirme tablosu ve fiziksel tuş deseni (kaynaktan aynen çıkarılıyor).
 const BASE_MAP_SRC = /const ARABIC_BASE_MAP = \{[\s\S]*?\n\};/.exec(appSource);
@@ -268,7 +269,7 @@ function makeHarness({ mode = "oku", glosses = {}, wordIds = [10, 11, 12], mealR
   // ezberRevealNextWord -> ezberStudyPlayAyahThenAdvance -> audio.play() zincirinin tamamı sınanıyor.
   const body = `${ANNOUNCE_BLOCK[1]}\nlet ezberStudyAudioGuard = 0;\n${BASE_MAP_SRC[0]}\n${PHYS_RE_SRC[0]}\n${NAMES.map((n) => SRCS[n]).join("\n")}\nreturn { announce, announceNavigation, ${NAMES.join(", ")} };`;
   const consoleStub = { warn: (...a) => calls.warn.push(a.join(" ")), log() {}, error() {} };
-  const api = new Function("state", "els", "document", "window", "console", ...STUB_NAMES, body)(state, els, d, dom.window, consoleStub, ...STUB_NAMES.map((n) => stubs[n]));
+  const api = new Function("state", "els", "document", "window", "console", "t", ...STUB_NAMES, body)(state, els, d, dom.window, consoleStub, t, ...STUB_NAMES.map((n) => stubs[n]));
   return { dom, d, els, state, calls, stubs, api, audio, setReady: (v) => { ready = v; } };
 }
 const live = (h) => h.els.navAnnouncer.textContent;
@@ -889,6 +890,59 @@ if (NAMES.every((n) => SRCS[n]) && ANNOUNCE_BLOCK) {
   check("ezber-study.js: setupEzberYazKeyboard klavyenin 'keydown'ına onEzberYazKeyboardKeydown'ı, document'in 'keydown'ına onEzberYazPhysicalKey'i bağlıyor", /els\.yazKeyboard\.addEventListener\("keydown", onEzberYazKeyboardKeydown\)/.test(setupYaz) && /document\.addEventListener\("keydown", onEzberYazPhysicalKey\)/.test(setupYaz));
   check("app.js: main() setupEzberYazKeyboard()'ı çağırıyor (dinleyiciler bağlanıyor)", /setupEzberReveal\(\);\s*setupEzberYazKeyboard\(\);/.test(appSource));
   check("ezber-study.js: harf eşleştirmenin TEK uygulaması handleEzberYazKeyPress: ekran tuşu (click) da fiziksel tuş da onu çağırıyor, eşleştirmeyi kendileri yapmıyor", /handleEzberYazKeyPress\(key\.dataset\.char\)/.test(setupYaz) && /handleEzberYazKeyPress\(ch\)/.test(SRCS.onEzberYazPhysicalKey || "") && !/ezberBaseChar/.test(setupYaz) && !/ezberBaseChar/.test(SRCS.onEzberYazPhysicalKey || ""));
+}
+// -- İngilizce arayüz (?lang=en): aynı işlevler, dil değiştirilmiş -------------------------------------------
+// Beklenen metin tablodan (t(), dil "en"): çevirmen İngilizce bir ifadeyi düzeltince test kırılmaz (Türkçe beklentiler yukarıda
+// yazılı). Karşılık metni (gloss) veriden gelir (wordmeal.js dile göre dosya seçer), burada sahte veri veriliyor. Konum duyurusu
+// ("Sayfa 1, ...") henüz Türkçe (ayrı bir adım): bu yüzden birleşik duyuruda yalnız baş ve son denetleniyor.
+if (NAMES.every((n) => SRCS[n]) && ANNOUNCE_BLOCK) {
+  setLang("en", { persist: false });
+  const yaz = () => {
+    const h = makeHarness({ mode: "yaz", units: [{ wordId: 10, unitIndex: 0, baseChar: "ب" }, { wordId: 10, unitIndex: 1, baseChar: "س" }, { wordId: 11, unitIndex: 0, baseChar: "ا" }], glosses: { 10: "In the name" } });
+    h.api.setupEzberYazKeyboard();
+    h.els.yazKeyboard.hidden = false;
+    h.key = (ch) => h.els.yazKeyboard.querySelector(`.yaz-key[data-char="${ch}"]`);
+    h.hintKey = h.els.yazKeyboard.querySelector(".yaz-key[data-hint]");
+    return h;
+  };
+  {
+    const { api } = makeHarness();
+    const f = api.ezberRevealAnnouncement;
+    check("İngilizce: Oku kelime duyurusu ezber.say.word, karşılık ': ...', son kelimede '. ' + ezber.say.versedone", f(1, 4, "In the name") === `${t("ezber.say.word", { n: 1 })}: In the name` && f(2, 4, "") === t("ezber.say.word", { n: 2 }) && f(4, 4, "the Merciful") === `${t("ezber.say.word", { n: 4 })}: the Merciful. ${t("ezber.say.versedone")}`);
+    const g = api.ezberYazAnnouncement;
+    check("İngilizce: Yaz harf duyurusu ezber.say.right / .right.word / .right.verse", g(false, false) === t("ezber.say.right") && g(true, false) === t("ezber.say.right.word") && g(true, true) === t("ezber.say.right.verse") && g(false, true) === t("ezber.say.right.verse"));
+  }
+  for (const [mode, started, counted] of [["oku", "ezber.say.start.oku", "ezber.say.words"], ["yaz", "ezber.say.start.yaz", "ezber.say.letters"]]) {
+    const h = makeHarness();
+    h.state.ezberStudy = null;
+    h.api.setupEzberReveal();
+    check(`İngilizce (${mode}): kurulumda Ezber düğmesi ezber.button (index.html'de Türkçe "Ezber")`, h.els.ezberBtn.textContent === t("ezber.button"));
+    await h.api.startEzberStudy(mode, 1, 1, 2);
+    await sleep(90);
+    check(`İngilizce (${mode}): çalışırken düğme ezber.button.finish; duyuru ${started} ile başlayıp ${counted} ile bitiyor`, h.els.ezberBtn.textContent === t("ezber.button.finish") && live(h).startsWith(`${t(started)}. `) && live(h).endsWith(`. ${t(counted, { n: 4 })}`));
+    h.api.endEzberStudy();
+    await sleep(90);
+    check(`İngilizce (${mode}): bitince düğme ezber.button, duyuru ezber.say.end`, h.els.ezberBtn.textContent === t("ezber.button") && live(h) === t("ezber.say.end"));
+  }
+  {
+    const h = yaz();
+    h.key("ت").click();
+    await sleep(90);
+    check("İngilizce: yanlış harf -> ezber.say.wrong", live(h) === t("ezber.say.wrong"));
+    h.hintKey.click();
+    await sleep(90);
+    check("İngilizce: ipucu metni karşılık, duyuru ezber.say.hint", h.els.yazHintText.textContent === "In the name" && live(h) === t("ezber.say.hint", { meaning: "In the name" }));
+    h.hintKey.click();
+    await sleep(90);
+    check("İngilizce: ipucu kapanınca ezber.say.hintclosed", h.els.yazHintText.hidden === true && live(h) === t("ezber.say.hintclosed"));
+    for (const ch of "بس") h.api.handleEzberYazKeyPress(ch);
+    await sleep(90);
+    check("İngilizce: kelime sonunda ezber.say.right.word", live(h) === t("ezber.say.right.word"));
+    h.hintKey.click();
+    await sleep(90);
+    check("İngilizce: karşılık yoksa metin ezber.hint.none, duyuru ezber.say.hint + ezber.say.nomeaning", h.els.yazHintText.textContent === t("ezber.hint.none") && live(h) === t("ezber.say.hint", { meaning: t("ezber.say.nomeaning") }));
+  }
+  setLang("tr", { persist: false });
 }
 {
   // Duyuru TEK dilli bir canlı bölgeye yazılıyor (Arapça için lang="ar" parçası yok): Türkçe karşılıklarda Arapça harf bulunmamalı.

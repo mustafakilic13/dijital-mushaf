@@ -42,6 +42,9 @@ import { JSDOM, VirtualConsole } from "jsdom";
 import { createModalFocus, tabbablesIn } from "../js/modal-odak.js";
 import { setupTablist } from "../js/sekme-gezintisi.js";
 import { setupListNav, syncListStop, listRows } from "../js/liste-gezintisi.js";
+import { setLang, t as translate } from "../js/i18n.js";
+import { STRINGS_EN } from "../js/strings-en.js";
+import { surahName } from "../js/surah-names.js";
 import { appSource } from "./uygulama_kaynagi.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -127,7 +130,7 @@ if (!BLOCK || !(MODAL_START > 0 && MODAL_END > MODAL_START) || !RECITERS_SRC || 
   process.exit(1);
 }
 
-const RECITERS = new Function(`${RECITERS_SRC}\nreturn RECITERS;`)();
+const RECITERS = new Function("t", `${RECITERS_SRC}\nreturn RECITERS;`)(translate); // label bir getter: etiket okunduğu andaki arayüz dilinde
 const RECITER_KEYS = Object.keys(RECITERS);
 {
   const src = BLOCK[1];
@@ -204,6 +207,13 @@ const norm = (el) =>
     check(`index.html: ${k} seçici: role=group, tabindex=-1, adı başlığa bağlı ('${title}'), Geri düğmesi 'Geri dön', liste .modal-list`, p.getAttribute("role") === "group" && p.getAttribute("tabindex") === "-1" && p.getAttribute("aria-labelledby") === `ezber-${k}-picker-title` && D.getElementById(`ezber-${k}-picker-title`).textContent.trim() === title && back.tagName === "BUTTON" && back.getAttribute("aria-label") === "Geri dön" && p.contains(back) && D.getElementById(`ezber-${k}-picker-list`).classList.contains("modal-list"));
   }
   check("index.html: Kârî varsayılanları RECITERS'ın ilk kârîsiyle tutarlı (gizli giriş 'husary', düğme metni etiketi)", RECITER_KEYS[0] === "husary" && D.getElementById("ezber-dinle-reciter").value === "husary" && D.getElementById("ezber-dinle-reciter-btn-text").textContent.trim() === RECITERS.husary.label);
+  check("Kârî etiketi arayüz dilinde (getter): Türkçede eskisi gibi, İngilizcede İngilizce tablodan", (() => {
+    const tr = RECITER_KEYS.map((k) => RECITERS[k].label).join("|");
+    setLang("en", { persist: false });
+    const en = RECITER_KEYS.map((k) => RECITERS[k].label).join("|");
+    setLang("tr", { persist: false });
+    return tr === "Husarî (Mücevved)|Abdülbâsıt Abdüssamed (Mücevved)" && en === RECITER_KEYS.map((k) => STRINGS_EN[`reciter.${k}`]).join("|");
+  })());
   check("index.html: iki seçicinin gizli girişleri .ezber-field içinde ve formun içinde (Sure ve Kârî değeri aynı yerde)", D.getElementById("ezber-dinle-form").contains(D.getElementById("ezber-dinle-reciter")) && D.getElementById("ezber-dinle-form").contains(D.getElementById("ezber-dinle-surah")));
 }
 
@@ -283,7 +293,7 @@ function makeEnv({ saved = null } = {}) {
   const api = new Function(
     "els", "state", "document", "localStorage", "createModalFocus", "setupTablist", "setupListNav", "syncListStop", "listRows", "requestAnimationFrame", "setTimeout",
     "closeAllAyahGrids", "closeSurahInfoDetail", "resetTopicsModal", "switchJuzTab",
-    "startEzberPlayback", "startEzberOku", "startEzberYaz", "endEzberStudy",
+    "startEzberPlayback", "startEzberOku", "startEzberYaz", "endEzberStudy", "t", "surahName",
     code
   )(
     els, state, d, win.localStorage, createModalFocus, setupTablist, setupListNav, syncListStop, listRows,
@@ -293,7 +303,9 @@ function makeEnv({ saved = null } = {}) {
     (...a) => calls.push(["startEzberPlayback", ...a]),
     (...a) => calls.push(["startEzberOku", ...a]),
     (...a) => calls.push(["startEzberYaz", ...a]),
-    () => calls.push(["endEzberStudy"])
+    () => calls.push(["endEzberStudy"]),
+    translate,
+    surahName
   );
   api.setupEzberModal();
   const $ = (id) => d.getElementById(id);
@@ -781,6 +793,26 @@ function runRandom(seed, steps) {
   }
   check(`rastgele dizi: 24 tohum x 140 işlem (açma, sekme, iki seçici, Geri, satır seçimi, Uygula, kapatma) bağımsız modelle uyuşuyor (${total} işlem, ${allFails.length} sapma)${allFails.length ? " -- " + allFails.slice(0, 3).join(" | ") : ""}`, allFails.length === 0);
 }
+
+// İngilizce arayüz (?lang=en): sure adı ve ayet sayısı, kârî adları İngilizce; beklenen metin tablodan (t(), dil "en"),
+// Türkçe beklentiler yukarıda yazılı
+setLang("en", { persist: false });
+{
+  const h = makeEnv();
+  const EN = Object.fromEntries(RECITER_KEYS.map((k) => [k, translate(`reciter.${k}`)]));
+  const surahRows = [...h.$("ezber-surah-picker-list").children];
+  check("İngilizce: Sure listesi 114 satır, 'İngilizce ad · ezber.picker.verses'", surahRows.length === 114 && surahRows.every((r, i) => r.querySelector(".modal-item-sub").textContent === `${surahs[String(i + 1)].nameSimple} · ${translate("ezber.picker.verses", { n: surahs[String(i + 1)].versesCount })}`));
+  check("İngilizce: Kârî listesi reciter.* adlarıyla (sırayla)", [...h.$("ezber-reciter-picker-list").children].map((r) => r.textContent.trim()).join("|") === RECITER_KEYS.map((k) => EN[k]).join("|"));
+  h.openEzber();
+  check("İngilizce: açılışta Kârî düğmesi reciter.husary, Sure düğmesi 'N. İngilizce ad'", h.$("ezber-dinle-reciter-btn-text").textContent === EN.husary && h.$("ezber-dinle-surah-btn-text").textContent === `${h.$("ezber-dinle-surah").value}. ${surahs[h.$("ezber-dinle-surah").value].nameSimple}`);
+  h.press(h.$("ezber-dinle-reciter-btn"));
+  h.press(h.row("reciter", "abdulsamad"));
+  check("İngilizce: ikinci kârî seçilince düğme reciter.abdulsamad, gizli giriş 'abdulsamad' (değer dile bağlı değil)", h.$("ezber-dinle-reciter-btn-text").textContent === EN.abdulsamad && h.$("ezber-dinle-reciter").value === "abdulsamad");
+  h.press(h.$("ezber-dinle-surah-btn"));
+  h.press(h.row("surah", "36"));
+  check(`İngilizce: sure seçilince düğme '36. ${surahs["36"].nameSimple}'`, h.$("ezber-dinle-surah-btn-text").textContent === `36. ${surahs["36"].nameSimple}`);
+}
+setLang("tr", { persist: false });
 
 check(`jsdom'da olay dinleyicilerinde yakalanmamış hata yok (${jsdomErrors.length}${jsdomErrors.length ? ": " + jsdomErrors.slice(0, 2).join(" | ") : ""})`, jsdomErrors.length === 0);
 

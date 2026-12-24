@@ -7,11 +7,13 @@
 
 import { startEzberPlayback } from "./ezber-play.js";
 import { endEzberStudy, startEzberOku, startEzberYaz } from "./ezber-study.js";
+import { t } from "./i18n.js";
 import { listRows, setupListNav } from "./liste-gezintisi.js";
 import { closeModal, modalFocus, openModal, setActiveModalItem } from "./modals.js";
 import { RECITERS } from "./playback.js";
 import { setupTablist } from "./sekme-gezintisi.js";
 import { els, state } from "./state.js";
+import { surahName } from "./surah-names.js";
 
 // ---------------------------------------------------------------------
 // Ezber modal: Dinle / Oku / Yaz. All three share the same Sure picker
@@ -102,7 +104,7 @@ function clearEzberRangeError(target) {
 function setEzberSurah(target, surahNum, { autofillRange = false } = {}) {
   const info = state.surahs[String(surahNum)];
   document.getElementById(`ezber-${target}-surah`).value = surahNum;
-  document.getElementById(`ezber-${target}-surah-btn-text`).textContent = `${surahNum}. ${info.nameTurkish}`;
+  document.getElementById(`ezber-${target}-surah-btn-text`).textContent = `${surahNum}. ${surahName(info)}`;
   if (autofillRange) {
     const fromEl = document.getElementById(`ezber-${target}-from`);
     const toEl = document.getElementById(`ezber-${target}-to`);
@@ -130,7 +132,7 @@ function populateEzberSurahPickerList() {
       <span class="modal-item-num">${i}</span>
       <span class="modal-item-main">
         <span class="modal-item-arabic" lang="ar">${info.nameArabic}</span>
-        <span class="modal-item-sub">${info.nameTurkish} · ${info.versesCount} ayet</span>
+        <span class="modal-item-sub">${surahName(info)} · ${t("ezber.picker.verses", { n: info.versesCount })}</span>
       </span>`;
     frag.appendChild(btn);
   }
@@ -207,9 +209,9 @@ function readEzberRange(target, formEl) {
 
   toEl.setCustomValidity("");
   if (from > to) {
-    toEl.setCustomValidity("Bitiş ayeti, başlangıç ayetinden küçük olamaz.");
+    toEl.setCustomValidity(t("ezber.range.order"));
   } else if (versesCount && (from < 1 || to > versesCount)) {
-    toEl.setCustomValidity(`Bu sure ${versesCount} ayetten oluşuyor.`);
+    toEl.setCustomValidity(t("ezber.range.count", { n: versesCount }));
   }
   if (!formEl.reportValidity()) return null;
   return { surah, from, to };

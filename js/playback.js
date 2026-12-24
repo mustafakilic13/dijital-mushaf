@@ -7,6 +7,7 @@
 
 import { loadJSON } from "./data-load.js";
 import { ezberAdvance } from "./ezber-play.js";
+import { getLang, t } from "./i18n.js";
 import { ayahBounds, ayahPage, pageFirstAyah } from "./lookup.js";
 import { showPage, updateWordHighlight } from "./page.js";
 import { els, state } from "./state.js";
@@ -24,16 +25,21 @@ import { els, state } from "./state.js";
 // reciter whose word-timing data has been built into data/. introLocal
 // is the isti'adha clip played before 1:1 (see introAudioFor); every
 // other surah's besmele is just reciter's own 1:1 recitation (see below),
-// so only the isti'adha itself needs its own per-reciter local file.
+// so only the isti'adha itself needs its own per-reciter local file. `label` is the reciter's name in the
+// interface language: a getter, so that it is read when it is shown and not when this module is loaded.
 const RECITERS = {
   husary: {
-    label: "Husarî (Mücevved)",
+    get label() {
+      return t("reciter.husary");
+    },
     cdnSlug: "husaryMujawwad",
     introLocal: "audio/euzuhusari.mp3",
     dataFile: "data/recitation-husary-mujawwad.json",
   },
   abdulsamad: {
-    label: "Abdülbâsıt Abdüssamed (Mücevved)",
+    get label() {
+      return t("reciter.abdulsamad");
+    },
     cdnSlug: "abdulBasitMujawwad",
     introLocal: "audio/euzuabdulsamad.mp3",
     dataFile: "data/recitation-abdulsamad-mujawwad.json",
@@ -209,9 +215,9 @@ function advancePlayback() {
 }
 
 // Oynat düğmesinin erişilebilir adı iki parçanın birleşimidir (aria-labelledby="play-btn-action
-// play-btn-label", araya boşlukla): önce görünmez (.sr-only) Türkçe EYLEM -- #play-btn-action,
-// boştayken "Oynat", çalarken "Duraklat" -- sonra ekranda görünen etiket -- #play-btn-label, hem
-// Arapça ibare ("بسم الله…", "صدق الله العظيم") hem Türkçe durum metni ("Yükleniyor…") taşır. Ad
+// play-btn-label", araya boşlukla): önce görünmez (.sr-only) EYLEM -- #play-btn-action,
+// boştayken "Oynat", çalarken "Duraklat" (arayüz dilinde) -- sonra ekranda görünen etiket -- #play-btn-label, hem
+// Arapça ibare ("بسم الله…", "صدق الله العظيم") hem arayüz dilinde durum metni ("Yükleniyor…") taşır. Ad
 // görünen metni içerdiği için (WCAG 2.5.3) etiket addan çıkarılmıyor. Ekran okuyucunun sesi `lang`e
 // göre seçildiğinden etiketin metni ve dili HER ZAMAN birlikte değişmeli -- etiketi yalnızca
 // burası yazar (test/erisilebilirlik_test.mjs bunu denetler).
@@ -227,7 +233,7 @@ function setPlayLabel(text, lang) {
 // düğmesi, basılı" gibi çelişkili okur (ARIA APG: etiketi değişen düğmede aria-pressed olmaz).
 function setPlayActive(active) {
   els.playBtn.classList.toggle("playing", active);
-  els.playBtnAction.textContent = active ? "Duraklat" : "Oynat";
+  els.playBtnAction.textContent = active ? t("play.pause") : t("play.play");
 }
 
 async function startPlayback() {
@@ -240,7 +246,7 @@ async function startPlayback() {
   setPlayActive(true);
 
   if (!state.recitationCache.husary) {
-    setPlayLabel("Yükleniyor…", "tr");
+    setPlayLabel(t("common.loading"), getLang());
     try {
       await loadRecitationData("husary");
     } catch (err) {
@@ -274,6 +280,7 @@ function stopPlayback() {
 }
 
 function setupPlayback() {
+  setPlayActive(false); // düğmenin eylem sözcüğü index.html'de Türkçe duruyor: açılışta arayüz dilinde yazılır
   state.playback.audio = new Audio();
   state.playback.audio.addEventListener("ended", onPlaybackAudioEnded);
   state.playback.audio.addEventListener("error", onPlaybackAudioError);

@@ -53,6 +53,7 @@ import { JSDOM, VirtualConsole } from "jsdom";
 import axeCore from "axe-core";
 import { LineRenderer } from "../js/render.js";
 import { renderWordMealCardsHTML } from "../js/wordmeal.js";
+import { getLang, setLang, t } from "../js/i18n.js";
 import { appSource } from "./uygulama_kaynagi.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -573,10 +574,13 @@ const ARABIC_LETTER_RE = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]
     check('setPlayLabel: metin ve dil birlikte yazılıyor (Arapça ibare → "ar")', labelEls.playBtnLabel.textContent === "بسم الله الرحمن الرحيم" && labelEls.playBtnLabel.lang === "ar");
   }
   const labelCalls = [...appSource.matchAll(/setPlayLabel\(\s*"([^"]+)"\s*,\s*"([a-z]+)"\s*\)/g)];
-  check(`uygulama modülleri: ${labelCalls.length} setPlayLabel çağrısı bulundu`, labelCalls.length >= 4);
+  check(`uygulama modülleri: ${labelCalls.length} sabit metinli setPlayLabel çağrısı bulundu (hepsi Arapça ibare)`, labelCalls.length === 3);
   for (const [, text, lang] of labelCalls) {
-    check(`setPlayLabel("${text}", "${lang}"): dil metne uyuyor (Arapça harf varsa "ar", yoksa "tr")`, lang === (ARABIC_LETTER_RE.test(text) ? "ar" : "tr"));
+    check(`setPlayLabel("${text}", "${lang}"): dil metne uyuyor (Arapça harf varsa "ar")`, ARABIC_LETTER_RE.test(text) && lang === "ar");
   }
+  // Arayüz dilindeki durum metni t() ile gelir; dili de etkin dil (getLang): metin ile lang birbirinden kopamaz.
+  const otherCalls = [...appSource.matchAll(/(?<!function )setPlayLabel\((?!\s*")[^;]*\);/g)].map((m) => m[0]);
+  check(`uygulama modülleri: sabit metinli olmayan tek setPlayLabel çağrısı setPlayLabel(t("common.loading"), getLang()) (bulunan: ${otherCalls.join(" ") || "yok"})`, otherCalls.length === 1 && otherCalls[0] === 'setPlayLabel(t("common.loading"), getLang());');
 
   // (d) Veriden gelen / yardımcıyla üretilen parçalar. markArabicSpans'in kendi birim testi ve veri taraması
   // test/topics_test.mjs'te; burada yalnızca topics-modal.js'e BAĞLI olduğuna (ham ${topic.description} enjeksiyonu kalmadığına) bakılıyor.
@@ -646,9 +650,9 @@ playName: {
   check("playback.js: setPlayLabel ve setPlayActive bulundu", !!setPlayLabelSrc2 && !!setPlayActiveSrc);
   if (setPlayLabelSrc2 && setPlayActiveSrc) {
     const els = { playBtn: btn, playBtnAction: actionEl, playBtnLabel: labelEl };
-    const { setPlayLabel, setPlayActive } = new Function("els", `${setPlayLabelSrc2[0]}\n${setPlayActiveSrc[0]}\nreturn { setPlayLabel, setPlayActive };`)(els);
+    const { setPlayLabel, setPlayActive } = new Function("els", "t", `${setPlayLabelSrc2[0]}\n${setPlayActiveSrc[0]}\nreturn { setPlayLabel, setPlayActive };`)(els, t);
     const states = [
-      ["startPlayback, veri yüklenirken", () => { setPlayActive(true); setPlayLabel("Yükleniyor…", "tr"); }, "Duraklat", "Yükleniyor…", "tr", true],
+      ["startPlayback, veri yüklenirken", () => { setPlayActive(true); setPlayLabel(t("common.loading"), getLang()); }, "Duraklat", "Yükleniyor…", "tr", true],
       ["startPlayback, veri geldi, çalıyor", () => setPlayLabel(SADAKA, "ar"), "Duraklat", SADAKA, "ar", true],
       ["stopPlayback", () => { setPlayActive(false); setPlayLabel(BESMELE, "ar"); }, "Oynat", BESMELE, "ar", false],
       ["startEzberPlayback (Ezber > Dinle)", () => { setPlayActive(true); setPlayLabel(SADAKA, "ar"); }, "Duraklat", SADAKA, "ar", true],
@@ -663,22 +667,35 @@ playName: {
       check(`${what}: etiketin dili metne uyuyor ("${lang}")`, labelEl.getAttribute("lang") === lang);
       check(`${what}: aria-pressed yok, .playing ${playing ? "var" : "yok"}`, !btn.hasAttribute("aria-pressed") && btn.classList.contains("playing") === playing);
     }
+    // İngilizce arayüz (?lang=en): eylem ve durum metni İngilizce tablodan (çevirmen ifadeyi düzeltince test kırılmaz), Arapça ibare aynı
+    setLang("en", { persist: false });
+    for (const [what, run, want, lang] of [
+      ["İngilizce, boşta", () => { setPlayActive(false); setPlayLabel(BESMELE, "ar"); }, () => `${t("play.play")} ${BESMELE}`, "ar"],
+      ["İngilizce, veri yüklenirken", () => { setPlayActive(true); setPlayLabel(t("common.loading"), getLang()); }, () => `${t("play.pause")} ${t("common.loading")}`, "en"],
+      ["İngilizce, çalarken", () => setPlayLabel(SADAKA, "ar"), () => `${t("play.pause")} ${SADAKA}`, "ar"],
+    ]) {
+      run();
+      const name = accessibleName(btn);
+      check(`${what}: ad "${want()}" (hesaplanan: "${name}"), etiketin dili "${lang}"`, name === want() && labelEl.getAttribute("lang") === lang);
+    }
+    setLang("tr", { persist: false });
   }
 
   // (c) Kaynak: eylem sözcüğü ve .playing TEK yerden yazılıyor; üç çağrı noktası + tıklama işleyicisiyle tutarlı
   check("uygulama modülleri: .playing sınıfı yalnızca setPlayActive içinde yazılıyor (ad ile görünüm ayrışmasın)", (appSource.match(/playBtn\.classList\.(?:add|remove|toggle)\(/g) || []).length === 1 && /function setPlayActive\(active\) \{[\s\S]*?playBtn\.classList\.toggle\("playing", active\)/.test(appSource));
   check("uygulama modülleri: eylem sözcüğü (#play-btn-action) yalnızca setPlayActive içinde yazılıyor", (appSource.match(/els\.playBtnAction\.textContent\s*=/g) || []).length === 1);
-  check('playback.js: setPlayActive eylemi "Duraklat"/"Oynat" olarak yazıyor', /els\.playBtnAction\.textContent = active \? "Duraklat" : "Oynat";/.test(appSource));
+  check('playback.js: setPlayActive eylemi play.pause / play.play ("Duraklat" / "Oynat") olarak yazıyor', /els\.playBtnAction\.textContent = active \? t\("play\.pause"\) : t\("play\.play"\);/.test(appSource));
   check("uygulama modülleri: düğmeye hiçbir yerde aria-pressed yazılmıyor", !/playBtn\.(?:setAttribute|toggleAttribute|removeAttribute)\(\s*["']aria-pressed/.test(appSource));
   const startFn = /async function startPlayback\(\) \{[\s\S]*?\n\}\n/.exec(appSource);
   const stopFn = /function stopPlayback\(\) \{[\s\S]*?\n\}\n/.exec(appSource);
   const ezberFn = /async function startEzberPlayback\([^)]*\) \{[\s\S]*?\n\}\n/.exec(appSource);
   check("playback.js ve ezber-play.js: startPlayback / stopPlayback / startEzberPlayback bulundu", !!startFn && !!stopFn && !!ezberFn);
-  check("startPlayback: setPlayActive(true) İLK await'ten ÖNCE (veri yüklenirken de çalıyor sayılır: ad 'Duraklat Yükleniyor…', ikinci dokunuş durdurur)", !!startFn && startFn[0].includes("setPlayActive(true)") && startFn[0].includes("await ") && startFn[0].indexOf("setPlayActive(true)") < startFn[0].indexOf("await ") && startFn[0].indexOf("setPlayActive(true)") < startFn[0].indexOf('setPlayLabel("Yükleniyor…"'));
+  check("startPlayback: setPlayActive(true) İLK await'ten ÖNCE (veri yüklenirken de çalıyor sayılır: ad 'Duraklat Yükleniyor…', ikinci dokunuş durdurur)", !!startFn && startFn[0].includes("setPlayActive(true)") && startFn[0].includes("await ") && startFn[0].indexOf("setPlayActive(true)") < startFn[0].indexOf("await ") && startFn[0].indexOf("setPlayActive(true)") < startFn[0].indexOf('setPlayLabel(t("common.loading")'));
   check('state.js: els.playBtnAction, index.html\'deki #play-btn-action\'ı bulacak şekilde tanımlı (yoksa setPlayActive ilk durdurmada null.textContent ile çöker)', /\bplayBtnAction: document\.getElementById\("play-btn-action"\),/.test(appSource) && html.includes('id="play-btn-action"'));
   check("stopPlayback: setPlayActive(false) ve besmele etiketi", !!stopFn && /setPlayActive\(false\)/.test(stopFn[0]) && /setPlayLabel\("بسم الله الرحمن الرحيم", "ar"\)/.test(stopFn[0]));
   check("startEzberPlayback: setPlayActive(true)", !!ezberFn && /setPlayActive\(true\)/.test(ezberFn[0]));
-  check("uygulama modülleri: setPlayActive tam 3 yerden çağrılıyor (başlat, durdur, Ezber başlat)", (appSource.match(/setPlayActive\(/g) || []).length === 4); // 3 çağrı + 1 tanım
+  check("uygulama modülleri: setPlayActive tam 4 yerden çağrılıyor (başlat, durdur, Ezber başlat, kurulumda arayüz dilinde yazmak için)", (appSource.match(/setPlayActive\(/g) || []).length === 5); // 4 çağrı + 1 tanım
+  check("setupPlayback: ilk işi setPlayActive(false) (index.html'deki Türkçe \"Oynat\" açılışta arayüz dilinde yazılsın)", /function setupPlayback\(\) \{\s*setPlayActive\(false\);/.test(appSource));
   check("tıklama işleyicisi: çalıyorsa durdur, değilse başlat (ad 'Duraklat' iken düğme gerçekten durduruyor)", /els\.playBtn\.addEventListener\("click", \(\) => \{\s*if \(state\.playback\.active\) stopPlayback\(\);\s*else startPlayback\(\);\s*\}\);/.test(appSource));
 }
 

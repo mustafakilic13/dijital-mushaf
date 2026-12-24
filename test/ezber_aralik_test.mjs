@@ -35,6 +35,8 @@ import { JSDOM, VirtualConsole } from "jsdom";
 import { createModalFocus } from "../js/modal-odak.js";
 import { setupTablist } from "../js/sekme-gezintisi.js";
 import { setupListNav, syncListStop, listRows } from "../js/liste-gezintisi.js";
+import { setLang, t as translate } from "../js/i18n.js";
+import { surahName } from "../js/surah-names.js";
 import { appSource } from "./uygulama_kaynagi.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -125,7 +127,7 @@ const TABS = ["dinle", "oku", "yaz"];
   const surahFn = bodyOf(BLOCK[1], "setEzberSurah");
   check("ezber-modal.js: setEzberSurah (autofillRange) iletiyi clearEzberRangeError ile siliyor (aralığı sıfırlayan dalda)", surahFn !== null && /if \(autofillRange\) \{[\s\S]*clearEzberRangeError\(target\);[\s\S]*\}/.test(surahFn) && !/setCustomValidity/.test(surahFn));
   const rer = bodyOf(appSource, "readEzberRange");
-  check("ezber-modal.js: readEzberRange iletiyi her çağrıda baştan hesaplıyor (önce siliyor, sonra yalnızca Bitiş alanına yazıyor) ve iletiyi başka yerde silmiyor", rer !== null && /toEl\.setCustomValidity\(""\);\s*if \(from > to\) \{\s*toEl\.setCustomValidity\("Bitiş ayeti, başlangıç ayetinden küçük olamaz\."\);\s*\} else if \(versesCount && \(from < 1 \|\| to > versesCount\)\) \{\s*toEl\.setCustomValidity\(`Bu sure \$\{versesCount\} ayetten oluşuyor\.`\);\s*\}/.test(rer) && !/fromEl\.setCustomValidity/.test(rer));
+  check("ezber-modal.js: readEzberRange iletiyi her çağrıda baştan hesaplıyor (önce siliyor, sonra yalnızca Bitiş alanına yazıyor) ve iletiyi başka yerde silmiyor", rer !== null && /toEl\.setCustomValidity\(""\);\s*if \(from > to\) \{\s*toEl\.setCustomValidity\(t\("ezber\.range\.order"\)\);\s*\} else if \(versesCount && \(from < 1 \|\| to > versesCount\)\) \{\s*toEl\.setCustomValidity\(t\("ezber\.range\.count", \{ n: versesCount \}\)\);\s*\}/.test(rer) && !/fromEl\.setCustomValidity/.test(rer));
   check("uygulama modülleri: setCustomValidity yalnızca 5 yerde (yardımcıda 2 silme, readEzberRange'de 1 silme + 2 yazma): başka bir yerde yazılan ileti temizlenmeyebilir", (appCode.match(/setCustomValidity\(/g) || []).length === 5);
   const setup = SW.setupEzberModal.replace(/^\s*\/\/.*$/gm, ""); // yorum satırları sayıma karışmasın
   check("ezber-modal.js: Başlangıç ve Bitiş alanlarının `input` olayı (3 sekme x 2 alan, tek döngü) clearEzberRangeError(target) çağırıyor", /for \(const target of EZBER_TABS\) \{\s*for \(const field of \["from", "to"\]\) \{\s*document\.getElementById\(`ezber-\$\{target\}-\$\{field\}`\)\.addEventListener\("input", \(\) => clearEzberRangeError\(target\)\);\s*\}\s*\}/.test(setup) && (setup.match(/clearEzberRangeError/g) || []).length === 2);
@@ -190,7 +192,7 @@ function makeEnv({ saved = null, selectedAyah = null } = {}) {
   const api = new Function(
     "els", "state", "document", "localStorage", "createModalFocus", "setupTablist", "setupListNav", "syncListStop", "listRows", "requestAnimationFrame", "setTimeout",
     "closeAllAyahGrids", "closeSurahInfoDetail", "resetTopicsModal", "switchJuzTab",
-    "startEzberPlayback", "startEzberOku", "startEzberYaz", "endEzberStudy",
+    "startEzberPlayback", "startEzberOku", "startEzberYaz", "endEzberStudy", "t", "surahName",
     code
   )(
     els, state, d, win.localStorage, createModalFocus, setupTablist, setupListNav, syncListStop, listRows,
@@ -200,7 +202,9 @@ function makeEnv({ saved = null, selectedAyah = null } = {}) {
     (...a) => calls.push(["startEzberPlayback", ...a]),
     (...a) => calls.push(["startEzberOku", ...a]),
     (...a) => calls.push(["startEzberYaz", ...a]),
-    () => calls.push(["endEzberStudy"])
+    () => calls.push(["endEzberStudy"]),
+    translate,
+    surahName
   );
   api.setupEzberModal();
   const $ = (id) => d.getElementById(id);
@@ -633,6 +637,24 @@ for (const t of TABS) {
   }
   check(`rastgele dizi: 24 tohum x 140 işlem (yaz, gönder, sure seç, sekme, kapat, yeniden aç) bağımsız modelle uyuşuyor (${total} işlem, ${bad} sapma)${firstBad ? " -- " + firstBad : ""}`, total === 24 * 140 && bad === 0);
 }
+
+// 3z) İngilizce arayüz (?lang=en): iletiler tablodan (t(), dil "en"), sure adı İngilizce; Türkçe beklentiler yukarıda yazılı
+setLang("en", { persist: false });
+for (const t of TABS) {
+  const h = makeEnv();
+  h.openEzber();
+  if (t !== "dinle") h.tab(t);
+  h.type(t, "from", 5);
+  h.type(t, "to", 2);
+  h.submit(t);
+  check(`İngilizce (${t}): 5-2 -> ezber.range.order`, h.started(t).length === 0 && h.err(t).to && h.err(t).msg === translate("ezber.range.order"));
+  h.type(t, "from", 1);
+  h.type(t, "to", 999);
+  h.submit(t);
+  check(`İngilizce (${t}): 1-999 -> ezber.range.count (${surahs["3"].versesCount})`, h.started(t).length === 0 && h.err(t).to && h.err(t).msg === translate("ezber.range.count", { n: surahs["3"].versesCount }));
+  check(`İngilizce (${t}): Sure düğmesi İngilizce adı gösteriyor ('3. ${surahs["3"].nameSimple}')`, h.$(`ezber-${t}-surah-btn-text`).textContent === `3. ${surahs["3"].nameSimple}`);
+}
+setLang("tr", { persist: false });
 
 check(`jsdom'da olay dinleyicilerinde yakalanmamış hata yok (${jsdomErrors.length}${jsdomErrors.length ? ": " + jsdomErrors.slice(0, 2).join(" | ") : ""})`, jsdomErrors.length === 0);
 

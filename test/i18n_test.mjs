@@ -93,11 +93,11 @@ const TEXT_ATTRS = ["aria-label", "title", "placeholder", "alt"]; // işaretsiz 
 const I18N_ATTRS = ["aria-label", "title", "placeholder", "content"]; // i18n.js'in çevirebildiği öznitelikler
 const KNOWN_MARKS = ["data-i18n", ...I18N_ATTRS.map((a) => `data-i18n-${a}`)];
 
-// Metni JS tarafından sonradan yazılan öğeler: o yazma dönüşünce (t() çağrısına) kadar işaretsiz ve Türkçe kalırlar. Her satır
+// Metni JS'in yazdığı öğeler: index.html'de işaretsiz (data-i18n yok) ve Türkçe dururlar, modül arayüz dilinde yazar (t()/surahName). Her satır
 // [kimlik, yazan modül, yazma satırını tanıyan desen]; desen kodda bulunmazsa (taşındı/silindi) listeden de çıkarılmalı.
 const JS_MANAGED = [
-  ["ezber-btn", "ezber-study.js", /els\.ezberBtn\.textContent = "Bitir";/], // "Ezber" <-> "Bitir" (startEzberStudy / endEzberStudy)
-  ["play-btn-action", "playback.js", /els\.playBtnAction\.textContent = active \? "Duraklat" : "Oynat";/],
+  ["ezber-btn", "ezber-study.js", /els\.ezberBtn\.textContent = active \? t\("ezber\.button\.finish"\) : t\("ezber\.button"\);/], // "Ezber" <-> "Bitir" (setEzberButton)
+  ["play-btn-action", "playback.js", /els\.playBtnAction\.textContent = active \? t\("play\.pause"\) : t\("play\.play"\);/],
   ["surah-info-modal-title", "surahinfo-modal.js", /els\.surahInfoTitle\.textContent = .*t\("info\.title"\);/],
   ["topics-modal-title", "topics-modal.js", /els\.topicsModalTitle\.textContent = .*t\("topics\.title"\);/],
   ["ezber-dinle-surah-btn-text", "ezber-modal.js", /getElementById\(`ezber-\$\{target\}-surah-btn-text`\)\.textContent = /],
@@ -490,6 +490,12 @@ const textMarked = [...D.querySelectorAll("[data-i18n]")];
   const devSection = sectionOf(dev, "## Arayüz dili");
   const devWant = ["js/i18n.js", "js/strings-tr.js", "js/strings-en.js", "test/i18n_test.mjs", "data-i18n", "initLanguage", "setupLangSwitch", "AUTO_DETECT", "?lang=en", "mushaf:langchange", "JS_MANAGED"];
   check(`GELISTIRICI.md: "## Arayüz dili" bölümü var ve ${devWant.join(", ")} anılıyor (eksik: ${devWant.filter((x) => !devSection.includes(x)).join(", ") || "yok"})`, devSection !== "" && devWant.every((x) => devSection.includes(x)));
+  // Bölüm "t() kullanan modüller"i sayıyla ve adlarıyla söylüyor: koda bakılıp doğrulanır (yeni bir modül t() alınca belge de güncellensin).
+  const tUsers = fs.readdirSync(path.join(ROOT, "js")).filter((f) => f.endsWith(".js") && f !== "i18n.js" && !/^strings-/.test(f) && /(?<![\w.$])t\(/.test(read("js", f).replace(/^\s*\/\/.*$/gm, ""))).sort();
+  const TR_NUMBER = { 6: "altı", 7: "yedi", 8: "sekiz", 9: "dokuz", 10: "on", 11: "on bir", 12: "on iki" };
+  const flatSection = devSection.replace(/\s+/g, " ");
+  const tMissing = tUsers.filter((f) => !flatSection.includes(`js/${f}`));
+  check(`GELISTIRICI.md "Arayüz dili": t() çağıran ${tUsers.length} modülün sayısı ("Şimdilik ${TR_NUMBER[tUsers.length]} modül \`t()\` kullanıyor") ve adları doğru (eksik ad: ${tMissing.join(", ") || "yok"})`, tMissing.length === 0 && flatSection.includes(`Şimdilik ${TR_NUMBER[tUsers.length]} modül \`t()\` kullanıyor`));
   const ids = JS_MANAGED.map(([id]) => `#${id.replace(/^ezber-(dinle|oku|yaz)-(surah|reciter)-btn-text$/, "ezber-{dinle,oku,yaz}-$2-btn-text")}`);
   const unnamed = uniq(JS_MANAGED.map(([id]) => id)).filter((id) => !devSection.includes(`#${id}`) && !(/^ezber-(dinle|oku|yaz)-surah-btn-text$/.test(id) && devSection.includes("#ezber-{dinle,oku,yaz}-surah-btn-text")) && !(id === "ezber-dinle-reciter-btn-text" && devSection.includes("#ezber-dinle-reciter-btn-text")));
   check(`GELISTIRICI.md "Arayüz dili": JS yönetimli sekiz öğenin hepsi anılıyor (anılmayan: ${unnamed.join(", ") || "yok"}; liste ${ids.length} satır)`, unnamed.length === 0 && JS_MANAGED.length === 8 && /[Ss]ekiz öğe/.test(devSection));

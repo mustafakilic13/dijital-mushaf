@@ -49,6 +49,8 @@ import * as listeModulu from "../js/liste-gezintisi.js";
 import { setupGridNav, syncGridStop } from "../js/izgara-gezintisi.js";
 import { createModalFocus, tabbablesIn } from "../js/modal-odak.js";
 import { setupTablist } from "../js/sekme-gezintisi.js";
+import { t as translate } from "../js/i18n.js";
+import { surahName } from "../js/surah-names.js";
 import { appSource, appImportedNames } from "./uygulama_kaynagi.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -131,7 +133,7 @@ if (!extracted) {
   process.exit(1);
 }
 const CODE = Object.fromEntries(Object.entries(FN).map(([k, v]) => [k, strip(v)]));
-const RECITER_KEYS = Object.keys(new Function(`${RECITERS_SRC}\nreturn RECITERS;`)());
+const RECITER_KEYS = Object.keys(new Function(`${RECITERS_SRC}\nreturn RECITERS;`)()); // etiket getter: burada okunmuyor, yalnız anahtarlar
 
 // -- (1) Kaynak ----------------------------------------------------------------------------------------------------
 check("liste-gezintisi.js: PAGE_STEP, targetCell, listRows, setupListNav, syncListStop dışa aktarılıyor (başka dışa aktarım yok)", Object.keys(listeModulu).sort().join() === "PAGE_STEP,listRows,setupListNav,syncListStop,targetCell" && typeof targetCell === "function" && typeof listRows === "function" && typeof setupListNav === "function" && typeof syncListStop === "function");
@@ -310,14 +312,14 @@ function makeEnv({ surah = CURRENT.surah } = {}) {
   const api = new Function(
     "els", "state", "document", "localStorage", "createModalFocus", "setupTablist", "setupListNav", "syncListStop", "listRows", "setupGridNav", "syncGridStop", "requestAnimationFrame", "setTimeout",
     "closeSurahInfoDetail", "resetTopicsModal", "goToAyah", "goToSurah", "goToJuzNum", "goToHizbNum", "goToRubNum", "goToManzilNum", "goToPage",
-    "currentJuzNumber", "currentHizbNumber", "currentRubNumber", "currentManzilNumber", "closeWordMeal", "startEzberPlayback", "startEzberOku", "startEzberYaz", "endEzberStudy",
+    "currentJuzNumber", "currentHizbNumber", "currentRubNumber", "currentManzilNumber", "closeWordMeal", "startEzberPlayback", "startEzberOku", "startEzberYaz", "endEzberStudy", "t", "surahName",
     code
   )(
     els, state, d, win.localStorage, createModalFocus, setupTablist, setupListNav, syncListStop, listRows, setupGridNav, syncGridStop,
     () => {}, // requestAnimationFrame: açılış animasyonu sınıfları bu testin konusu değil
     (fn) => timers.push(fn),
     () => {}, () => {}, rec("goToAyah"), rec("goToSurah"), rec("goToJuzNum"), rec("goToHizbNum"), rec("goToRubNum"), rec("goToManzilNum"), rec("goToPage"),
-    () => cur.juz, () => cur.hizb, () => cur.rub, () => cur.manzil, rec("closeWordMeal"), rec("startEzberPlayback"), rec("startEzberOku"), rec("startEzberYaz"), rec("endEzberStudy")
+    () => cur.juz, () => cur.hizb, () => cur.rub, () => cur.manzil, rec("closeWordMeal"), rec("startEzberPlayback"), rec("startEzberOku"), rec("startEzberYaz"), rec("endEzberStudy"), translate, surahName
   );
   api.setupModals();
   api.setupEzberModal();
