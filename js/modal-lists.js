@@ -1,14 +1,18 @@
 // modal-lists.js -- Sure ve Cüz/Hizb/Rub/Menzil modallarının listeleri: sure satırları ve (tembel kurulan) ayet düğmesi ızgarası,
-// birim listeleri, Cüz modalının sekmeleri ve etkin ayet düğmesinin işaretlenmesi.
+// birim listeleri, Cüz modalının sekmeleri ve etkin ayet düğmesinin işaretlenmesi. Satır metinleri ve düğme adları arayüz dilindedir
+// (t() ve surahName); listeler kurulumda bir kez doldurulur (ayet ızgaraları ilk açılışta).
 
+import { t } from "./i18n.js";
 import { syncGridStop } from "./izgara-gezintisi.js";
 import { surahLabel } from "./lookup.js";
 import { els, state } from "./state.js";
+import { surahName } from "./surah-names.js";
 
 function populateSurahList() {
   const frag = document.createDocumentFragment();
   for (let i = 1; i <= 114; i++) {
     const info = state.surahs[String(i)];
+    const name = surahName(info);
 
     const wrapper = document.createElement("div");
     wrapper.className = "surah-row-wrapper";
@@ -25,14 +29,14 @@ function populateSurahList() {
       <span class="modal-item-num">${i}</span>
       <span class="modal-item-main">
         <span class="modal-item-arabic" lang="ar">${info.nameArabic}</span>
-        <span class="modal-item-sub">${info.nameTurkish} · ${info.versesCount} ayet</span>
+        <span class="modal-item-sub">${name} · ${t("common.versecount", { n: info.versesCount })}</span>
       </span>`;
 
     const expandBtn = document.createElement("button");
     expandBtn.type = "button";
     expandBtn.className = "surah-expand-btn";
     expandBtn.dataset.surah = i;
-    expandBtn.setAttribute("aria-label", `${info.nameTurkish} ayetlerini listele`);
+    expandBtn.setAttribute("aria-label", t("list.surah.expand", { name }));
     expandBtn.setAttribute("aria-expanded", "false");
     expandBtn.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
@@ -46,7 +50,7 @@ function populateSurahList() {
     // Izgara rolsüz ve adsız bir <div> idi (erişilebilirlik ağacında yok sayılıyordu); rolsüz <div>'de aria-label geçersiz, o
     // yüzden role="group" ile birlikte. 114 ızgaranın hepsine baştan yazılıyor: açılış/kapanışta ayrıca bir iş gerekmiyor.
     ayahGrid.setAttribute("role", "group");
-    ayahGrid.setAttribute("aria-label", `${info.nameTurkish} Suresi ayetleri`);
+    ayahGrid.setAttribute("aria-label", t("list.surah.grid", { name }));
     ayahGrid.hidden = true;
 
     wrapper.appendChild(row);
@@ -73,6 +77,7 @@ function toggleAyahGrid(surahNum, gridEl, expandBtn) {
 
   if (!gridEl.dataset.built) {
     const info = state.surahs[String(surahNum)];
+    const name = surahName(info);
     const frag = document.createDocumentFragment();
     for (let a = 1; a <= info.versesCount; a++) {
       const chip = document.createElement("button");
@@ -81,7 +86,8 @@ function toggleAyahGrid(surahNum, gridEl, expandBtn) {
       chip.textContent = a;
       // Görünen metin yalnızca sayı: ekran okuyucu düğmeyi "3, düğme" diye okuyordu (hangi sure?). Ad, ayet
       // gezgininin düğmeleriyle aynı biçimde ve görünen sayıyı içeriyor (WCAG 2.5.3, ad görünen etiketi kapsasın).
-      chip.setAttribute("aria-label", `${info.nameTurkish} Suresi, ${a}. ayet`);
+      // Gezgin henüz yalnız Türkçe yazıyor; arayüz diline geçince aynı anahtarı (common.ayahname) kullanacak.
+      chip.setAttribute("aria-label", t("common.ayahname", { name, n: a }));
       chip.dataset.surah = surahNum;
       chip.dataset.ayah = a;
       frag.appendChild(chip);
@@ -169,7 +175,7 @@ function populateUnitList(listEl, map, count, datasetAttr) {
       <span class="modal-item-num">${n}</span>
       <span class="modal-item-main">
         <span class="modal-item-arabic" lang="ar">${surahLabel(surahNum).replace(/^\d+\.\s*/, "")}</span>
-        <span class="modal-item-sub">${surahNum}:${ayahNum}'den başlar · sayfa ${page ?? "?"}</span>
+        <span class="modal-item-sub">${t("list.unit.start", { key: `${surahNum}:${ayahNum}`, page: page ?? "?" })}</span>
       </span>`;
     frag.appendChild(btn);
   }

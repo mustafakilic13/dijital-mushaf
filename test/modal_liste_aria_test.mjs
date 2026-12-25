@@ -58,7 +58,8 @@ import { JSDOM, VirtualConsole } from "jsdom";
 import axeCore from "axe-core";
 import { syncListStop } from "../js/liste-gezintisi.js";
 import { syncGridStop } from "../js/izgara-gezintisi.js";
-import { t as translate } from "../js/i18n.js";
+import { setLang, t as translate } from "../js/i18n.js";
+import { STRINGS_TR } from "../js/strings-tr.js";
 import { surahName } from "../js/surah-names.js";
 import { appSource } from "./uygulama_kaynagi.mjs";
 
@@ -142,9 +143,9 @@ check("modal-lists.js: syncAyahGridHighlight: başka surenin ızgarasındaki etk
   const writers = (appCode.match(/classList\.(?:toggle|add|remove)\("active"/g) || []).length;
   check(`uygulama modülleri: .active sınıfını yazan yer 4 (3'ü liste satırı/ayet düğmesi: her biri aria-current ile birlikte; 4.'sü tefsir sekmesi: aria-expanded ile): yeni bir yazıcı eklenirse aria-current'ı atlamasın, bu test de güncellensin (bulunan: ${writers})`, writers === 4);
 }
-check("modal-lists.js: ayet düğmesinin adı `${info.nameTurkish} Suresi, ${a}. ayet` (toggleAyahGrid, düğme oluşturulurken)", /chip\.setAttribute\("aria-label", `\$\{info\.nameTurkish\} Suresi, \$\{a\}\. ayet`\);/.test(CODE.toggleAyahGrid));
-check("js/ayet-gezgini.js: ayet düğmelerinin adı aynı biçimde (`<Sure> Suresi, <N>. ayet`): iki ayet düğmesi ailesi aynı okunuyor", /makeButton\(AYAH_CLASS, `\$\{hooks\.surahName\(surah\)\} Suresi, \$\{ayah\}\. ayet`/.test(gezginCode));
-check('modal-lists.js: populateSurahList: her .ayah-grid role="group" ve aria-label=`${info.nameTurkish} Suresi ayetleri` ile oluşturuluyor (adlı grup: rolsüz <div>\'de aria-label geçersiz olurdu)', /ayahGrid\.setAttribute\("role", "group"\);/.test(CODE.populateSurahList) && /ayahGrid\.setAttribute\("aria-label", `\$\{info\.nameTurkish\} Suresi ayetleri`\);/.test(CODE.populateSurahList));
+check('modal-lists.js: ayet düğmesinin adı t("common.ayahname", { name, n: a }), ad surahName(info) (toggleAyahGrid, düğme oluşturulurken)', /const name = surahName\(info\);/.test(CODE.toggleAyahGrid) && /chip\.setAttribute\("aria-label", t\("common\.ayahname", \{ name, n: a \}\)\);/.test(CODE.toggleAyahGrid));
+check("js/ayet-gezgini.js: ayet düğmelerinin adı aynı biçimde (`<Sure> Suresi, <N>. ayet`): iki ayet düğmesi ailesi (Türkçede) aynı okunuyor", /makeButton\(AYAH_CLASS, `\$\{hooks\.surahName\(surah\)\} Suresi, \$\{ayah\}\. ayet`/.test(gezginCode) && STRINGS_TR["common.ayahname"] === "{name} Suresi, {n}. ayet");
+check('modal-lists.js: populateSurahList: her .ayah-grid role="group" ve aria-label=t("list.surah.grid", { name }) ile oluşturuluyor (adlı grup: rolsüz <div>\'de aria-label geçersiz olurdu)', /const name = surahName\(info\);/.test(CODE.populateSurahList) && /ayahGrid\.setAttribute\("role", "group"\);/.test(CODE.populateSurahList) && /ayahGrid\.setAttribute\("aria-label", t\("list\.surah\.grid", \{ name \}\)\);/.test(CODE.populateSurahList));
 check('uygulama modülleri: ızgara tek yerde oluşturuluyor (className = "ayah-grid" bir kez) ve role="group" uygulamada tek yerde yazılıyor: grup özniteliklerini atlayan ikinci bir yol yok', (appCode.match(/className = "ayah-grid"/g) || []).length === 1 && (appCode.match(/setAttribute\("role", "group"\)/g) || []).length === 1);
 
 // -- (2) index.html + CSS --------------------------------------------------------------------------------------
@@ -648,6 +649,63 @@ for (const spec of LISTS) {
   const groupNodes = (id) => passNodes(id).filter((n) => /class="ayah-grid"/.test(n.html) && /role="group"/.test(n.html) && /aria-label="[^"]+ Suresi ayetleri"/.test(n.html));
   const groupCounts = ["aria-roles", "aria-allowed-attr", "aria-valid-attr-value"].map((id) => groupNodes(id).length);
   check(`axe-core: 114 ızgara grubunun (role="group" + aria-label) hepsi taramaya girdi ve aria-roles, aria-allowed-attr, aria-valid-attr-value kurallarından geçti (bulunan: ${groupCounts.join(", ")})`, groupCounts.every((n) => n === 114));
+}
+
+// (4) Satır metinleri ve düğme adları iki dilde. Türkçe beklenen metin burada yazılı (tablo sessizce değişirse yakalanır), İngilizce beklenen
+// metin tablodan (t()) ve veriden (nameSimple), çevirmen bir ifadeyi düzeltince test kırılmaz. Listeler kurulumda (makeEnv), ayet ızgaraları ilk
+// açılışta doldurulduğu için her dil ayrı ortamda kuruluyor.
+{
+  const UNITS = [["juz", "juzList", 30], ["hizb", "hizbList", 60], ["rub", "rubList", 240], ["manzil", "manzilList", 7]];
+  const all = Array.from({ length: 114 }, (_, i) => i + 1);
+  const subs = (el) => [...el.querySelectorAll(".modal-item")].map((r) => r.querySelector(".modal-item-sub").textContent);
+  const labelsOf = (els) => els.map((e) => e.getAttribute("aria-label"));
+  const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+  const diff = (a, b) => a.findIndex((v, i) => v !== b[i]);
+  const unit = (n, i) => unitData[n][String(i)];
+  const read = () => {
+    const env = makeEnv();
+    for (const s of [3, 114]) env.toggle(s);
+    const holder = env.d.createElement("div"); // verisinde sayfası olmayan bir birim: "sayfa ?"
+    env.api.populateUnitList(holder, { 1: { firstVerseKey: "3:4" } }, 1, "juz");
+    return {
+      env,
+      rows: subs(env.els.surahList),
+      expand: labelsOf([...env.els.surahList.querySelectorAll(".surah-expand-btn")]),
+      groups: labelsOf(env.grids),
+      chips: Object.fromEntries([3, 114].map((s) => [s, labelsOf([...env.grid(s).querySelectorAll(".ayah-chip")])])),
+      units: Object.fromEntries(UNITS.map(([n, key]) => [n, subs(env.els[key])])),
+      missing: subs(holder)[0],
+    };
+  };
+
+  const tr = read();
+  const trExpect = {
+    rows: all.map((s) => `${surahs[String(s)].nameTurkish} · ${versesOf(s)} ayet`),
+    expand: all.map((s) => `${surahs[String(s)].nameTurkish} ayetlerini listele`),
+    groups: all.map((s) => `${surahs[String(s)].nameTurkish} Suresi ayetleri`),
+  };
+  for (const [key, want] of Object.entries(trExpect)) check(`Türkçe: Sure listesinde ${key} metinleri yazıldığı gibi (ilk sapma: ${diff(tr[key], want)})`, same(tr[key], want));
+  check("Türkçe: ayet düğmeleri (3, 114) '<Sure> Suresi, <N>. ayet'", [3, 114].every((s) => same(tr.chips[s], Array.from({ length: versesOf(s) }, (_, i) => `${surahs[String(s)].nameTurkish} Suresi, ${i + 1}. ayet`))));
+  check("Türkçe: Cüz/Hizb/Rub/Menzil satırları \"<sûre:ayet>'den başlar · sayfa <n>\" (hepsi)", UNITS.every(([n, , count]) => same(tr.units[n], Array.from({ length: count }, (_, i) => `${unit(n, i + 1).firstVerseKey}'den başlar · sayfa ${unit(n, i + 1).page}`))));
+  check("Türkçe: sayfası bilinmeyen birim 'sayfa ?' yazıyor", tr.missing === "3:4'den başlar · sayfa ?");
+
+  setLang("en", { persist: false });
+  const en = read();
+  const enExpect = {
+    rows: all.map((s) => `${surahs[String(s)].nameSimple} · ${translate("common.versecount", { n: versesOf(s) })}`),
+    expand: all.map((s) => translate("list.surah.expand", { name: surahs[String(s)].nameSimple })),
+    groups: all.map((s) => translate("list.surah.grid", { name: surahs[String(s)].nameSimple })),
+  };
+  for (const [key, want] of Object.entries(enExpect)) check(`İngilizce: Sure listesinde ${key} metinleri İngilizce ad ve tablodan (ilk sapma: ${diff(en[key], want)})`, same(en[key], want));
+  check("İngilizce: ayet düğmeleri (3, 114) common.ayahname, İngilizce adla", [3, 114].every((s) => same(en.chips[s], Array.from({ length: versesOf(s) }, (_, i) => translate("common.ayahname", { name: surahs[String(s)].nameSimple, n: i + 1 })))));
+  check("İngilizce: Cüz/Hizb/Rub/Menzil satırları list.unit.start, veriden sûre:ayet ve sayfa (hepsi)", UNITS.every(([n, , count]) => same(en.units[n], Array.from({ length: count }, (_, i) => translate("list.unit.start", { key: unit(n, i + 1).firstVerseKey, page: unit(n, i + 1).page })))));
+  check("İngilizce: sayfası bilinmeyen birim de list.unit.start ile '?'", en.missing === translate("list.unit.start", { key: "3:4", page: "?" }));
+  {
+    const written = [...en.rows, ...en.expand, ...en.groups, ...en.chips[3], ...en.chips[114], ...UNITS.flatMap(([n]) => en.units[n]), en.missing];
+    const left = written.filter((v) => /ayet|Suresi|sayfa|başlar|listele/i.test(v));
+    check(`İngilizce: yazılan ${written.length} metnin hiçbirinde Türkçe sözcük kalmadı (ör. ${JSON.stringify(left.slice(0, 3))})`, written.length > 800 && left.length === 0);
+  }
+  setLang("tr", { persist: false });
 }
 
 check(`jsdom'da olay dinleyicilerinde yakalanmamış hata yok (${jsdomErrors.length}${jsdomErrors.length ? ": " + jsdomErrors.slice(0, 2).join(" | ") : ""})`, jsdomErrors.length === 0);

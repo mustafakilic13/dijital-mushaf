@@ -75,12 +75,19 @@ export const STRINGS_EN = {
   "common.gotosurah": "Go to Surah in the Mushaf",
   "common.loading": "Loading…",
   "common.loadfailed": "Could not load. Please try again.",
+  "common.versecount": "{n} verses",
+  "common.ayahname": "Surah {name}, verse {n}",
 
   // Picker windows
   "pick.surah": "Select Surah",
   "pick.juz": "Select Juz",
   "pick.page": "Go to Page",
   "pick.reciter": "Select Reciter",
+
+  // Rows and button names that a module writes in the Surah and Juz windows (js/modal-lists.js)
+  "list.surah.expand": "List the verses of {name}",
+  "list.surah.grid": "Verses of Surah {name}",
+  "list.unit.start": "Starts at {key} · page {page}",
 
   // Go to Page
   "page.dec": "Decrease page number",
@@ -112,7 +119,6 @@ export const STRINGS_EN = {
   // Memorization and Play: the texts that modules write at run time (buttons, picker line, validation, screen reader announcements)
   "ezber.button": "Memorize",
   "ezber.button.finish": "Finish",
-  "ezber.picker.verses": "{n} verses",
   "ezber.range.order": "The end verse cannot be before the start verse.",
   "ezber.range.count": "This surah has {n} verses.",
   "ezber.say.words": "Words in this verse: {n}",

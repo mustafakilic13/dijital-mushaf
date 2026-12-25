@@ -801,7 +801,7 @@ setLang("en", { persist: false });
   const h = makeEnv();
   const EN = Object.fromEntries(RECITER_KEYS.map((k) => [k, translate(`reciter.${k}`)]));
   const surahRows = [...h.$("ezber-surah-picker-list").children];
-  check("İngilizce: Sure listesi 114 satır, 'İngilizce ad · ezber.picker.verses'", surahRows.length === 114 && surahRows.every((r, i) => r.querySelector(".modal-item-sub").textContent === `${surahs[String(i + 1)].nameSimple} · ${translate("ezber.picker.verses", { n: surahs[String(i + 1)].versesCount })}`));
+  check("İngilizce: Sure listesi 114 satır, 'İngilizce ad · common.versecount'", surahRows.length === 114 && surahRows.every((r, i) => r.querySelector(".modal-item-sub").textContent === `${surahs[String(i + 1)].nameSimple} · ${translate("common.versecount", { n: surahs[String(i + 1)].versesCount })}`));
   check("İngilizce: Kârî listesi reciter.* adlarıyla (sırayla)", [...h.$("ezber-reciter-picker-list").children].map((r) => r.textContent.trim()).join("|") === RECITER_KEYS.map((k) => EN[k]).join("|"));
   h.openEzber();
   check("İngilizce: açılışta Kârî düğmesi reciter.husary, Sure düğmesi 'N. İngilizce ad'", h.$("ezber-dinle-reciter-btn-text").textContent === EN.husary && h.$("ezber-dinle-surah-btn-text").textContent === `${h.$("ezber-dinle-surah").value}. ${surahs[h.$("ezber-dinle-surah").value].nameSimple}`);

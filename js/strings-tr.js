@@ -77,12 +77,19 @@ export const STRINGS_TR = {
   "common.gotosurah": "Mushaf'a Sureye Git",
   "common.loading": "Yükleniyor…",
   "common.loadfailed": "Yüklenemedi, lütfen tekrar deneyin.",
+  "common.versecount": "{n} ayet",
+  "common.ayahname": "{name} Suresi, {n}. ayet",
 
   // Seçim pencereleri
   "pick.surah": "Sure Seç",
   "pick.juz": "Cüz Seç",
   "pick.page": "Sayfaya Git",
   "pick.reciter": "Kârî Seç",
+
+  // Sure ve cüz pencerelerinin modülün yazdığı satırları ve düğme adları (js/modal-lists.js)
+  "list.surah.expand": "{name} ayetlerini listele",
+  "list.surah.grid": "{name} Suresi ayetleri",
+  "list.unit.start": "{key}'den başlar · sayfa {page}",
 
   // Sayfaya Git
   "page.dec": "Bir önceki sayfa",
@@ -114,7 +121,6 @@ export const STRINGS_TR = {
   // Ezber ve Oynat: modüllerin çalışma anında yazdığı metinler (düğmeler, seçici satırı, doğrulama, ekran okuyucu duyuruları)
   "ezber.button": "Ezber",
   "ezber.button.finish": "Bitir",
-  "ezber.picker.verses": "{n} ayet",
   "ezber.range.order": "Bitiş ayeti, başlangıç ayetinden küçük olamaz.",
   "ezber.range.count": "Bu sure {n} ayetten oluşuyor.",
   "ezber.say.words": "Bu ayette {n} kelime var",

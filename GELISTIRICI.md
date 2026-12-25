@@ -234,14 +234,15 @@ Türkçenin kopyası olmaz (iki dilde de aynı yazılan "Hizb", "Rub" gibi birka
 `topics.related`, `topics.children`, `topics.verses`, `topics.noverses` ve ortak `common.gotoverse`), meal'in üç metnini (`meal.label`,
 `meal.empty`, `meal.notes`), Sure Bilgisi penceresinin on bir metnini (`info.title`, `info.verses`, `info.place`, `info.place.makkah`,
 `info.place.madinah`, `info.notfound`, `info.surahlabel`, `info.surahlabel.unknown` ve ortak `common.gotosurah`, `common.loading`,
-`common.loadfailed`) ve Ezber ile Oynat'ın yirmi dört metnini (`ezber.button`, `ezber.button.finish`, `ezber.picker.verses`,
+`common.loadfailed`), Ezber ile Oynat'ın yirmi üç metnini (`ezber.button`, `ezber.button.finish`,
 `ezber.range.order`, `ezber.range.count`, on dört `ezber.say.*` duyurusu, `ezber.hint.none`, `play.play`, `play.pause`, `reciter.husary`,
-`reciter.abdulsamad`) kapsıyor (toplam 140).
+`reciter.abdulsamad`) ve sure ile cüz pencerelerinin beş metnini (`list.surah.expand`, `list.surah.grid`, `list.unit.start` ve ortak
+`common.versecount`, `common.ayahname`; ayet sayısını Ezber'in Sure seçicisi de kullanır) kapsıyor (toplam 144).
 
 **Çalışma anında yazılan metin: `t()`.** Ekrana Türkçe bir dizgi yazan modül onu `t("anahtar", { ad: değer })` ile yazar. Anahtar sırayla etkin
 dilin tablosunda, Türkçe tabloda, en sonunda anahtarın kendisi olarak çözülür: eksik bir İngilizce metin Türkçe görünür, eksik anahtar ekranda
 anahtar olarak görünür (ikisini de test yayına çıkmadan yakalar). Dil değişince `document` üzerinde `mushaf:langchange` olayı (`detail.lang`)
-gönderilir; ekranda duran bir görünüm kendini yeniden çizmek için bunu dinler. Şimdilik dokuz modül `t()` kullanıyor: `js/wordmeal.js` (boş kart iletisi,
+gönderilir; ekranda duran bir görünüm kendini yeniden çizmek için bunu dinler. Şimdilik on modül `t()` kullanıyor: `js/wordmeal.js` (boş kart iletisi,
 `wordmeal.empty`), `js/meal.js` (boş meal iletisi `meal.empty` ve dipnot listesinin adı `meal.notes`), `js/ayah-panel.js` (panelin "Kelime Meali"
 bölüm etiketi `wordmeal.label`, "Meal" bölüm etiketi `meal.label`, konu etiketi satırının adı `topics.label` ve "Yükleniyor…" iletisi `common.loading` (`loadingHTML()`; konu ve Sure Bilgisi
 pencereleri de kullanır),
@@ -251,9 +252,11 @@ pencereleri de kullanır),
 `unit.juz`, boş durum ve hata iletileri `info.notfound` / `common.loadfailed`, bağlantı etiketleri `info.surahlabel` / `info.surahlabel.unknown`, düğmeler
 `common.gotosurah` / `common.gotoverse`), `js/playback.js` (Oynat düğmesinin eylem sözcüğü `play.play` / `play.pause`, "Yükleniyor…" düğme metni
 `common.loading` ve kârî adları `reciter.*`: `RECITERS[…].label` bir getter'dır, ad okunduğu andaki dilde gelir), `js/ezber-modal.js` (Sure seçici
-satırının ayet sayısı `ezber.picker.verses`, aralık hata iletileri `ezber.range.*`) ve `js/ezber-study.js` (Ezber düğmesi `ezber.button` /
-`ezber.button.finish`, Oku / Yaz'ın ekran okuyucu duyuruları `ezber.say.*`, karşılığı olmayan ipucu `ezber.hint.none`). Sure adını `js/surah-names.js`'in `surahName(kayıt, dil)` işlevi arayüz dilinde verir (İngilizce:
-`data/surahs.json`'daki `nameSimple`, "Al-Fatihah"; Türkçe: `nameTurkish`, "Fâtiha"); Konu Fihristi ve Sure Bilgisi pencereleri ile Ezber
+satırının ayet sayısı `common.versecount`, aralık hata iletileri `ezber.range.*`), `js/ezber-study.js` (Ezber düğmesi `ezber.button` /
+`ezber.button.finish`, Oku / Yaz'ın ekran okuyucu duyuruları `ezber.say.*`, karşılığı olmayan ipucu `ezber.hint.none`) ve `js/modal-lists.js`
+(Sure penceresinin satırındaki ayet sayısı `common.versecount`, "ayetlerini listele" düğmesi `list.surah.expand`, ayet ızgarasının adı
+`list.surah.grid`, ayet düğmelerinin adı `common.ayahname`, Cüz / Hizb / Rub / Menzil satırları `list.unit.start`). Sure adını `js/surah-names.js`'in `surahName(kayıt, dil)` işlevi arayüz dilinde verir (İngilizce:
+`data/surahs.json`'daki `nameSimple`, "Al-Fatihah"; Türkçe: `nameTurkish`, "Fâtiha"); Konu Fihristi, Sure Bilgisi ve Sure pencereleri ile Ezber
 seçicileri onu kullanır. `getLang()`'i ayrıca
 `js/ayah-panel.js` (konu etiketlerinin sıralaması: `localeCompare(…, dil)`) ve `js/arama.js` (aramanın popüler konu çipleri: `popularTopics`)
 doğrudan okuyor. Öteki modüllerin geçişi ayrı yamalarda, kümeler hâlinde yapılacak.
@@ -343,10 +346,12 @@ popüler konu çipleri İngilizcedir; Türkçe arayüzün değişmemesi. İngili
 pencerenin başlığı, bağlantı etiketleri, ayet satırları ve konu penceresinin ayet listesi) `surahName` ile arayüz dilindedir. Ezber ve Oynat (24
 anahtar): `?lang=en` ile alt çubuktaki Oynat ("Play" / "Pause") ve Ezber ("Memorize" / "Finish") düğmeleri, sesli okumanın "Loading…" düğme
 metni, kârî adları, Ezber seçicilerindeki sure adları ve ayet sayıları, aralık hata iletileri, Oku / Yaz'ın ekran okuyucu duyuruları ve ipucu
+İngilizcedir; Türkçe metinler değişmedi. Sure ve cüz pencereleri (5 anahtar): `?lang=en` ile sure satırları (İngilizce ad ve "7 verses"), ayet
+listesini açan düğmenin, ayet ızgarasının ve ayet düğmelerinin adları, Cüz / Hizb / Rub / Menzil satırları ("Starts at 2:142 · page 22")
 İngilizcedir; Türkçe metinler değişmedi. Yok: dil düğmesi;
-modüllerin yazdığı öteki metinler (sure ve cüz pencerelerinin satır metinleri ve düğme adları, ayet gezgini, ekran okuyucunun konum
+modüllerin yazdığı öteki metinler (ayet gezgini, ekran okuyucunun konum
 anonsları, hata iletileri, ayet panelinin öteki etiketleri, arama penceresinin kendi metinleri) -- İngilizcede Türkçe görünürler; öteki veri (tefsir)
-Türkçe; arama mealde yalnız Türkçe dosyada arar ve Türkçe meal gösterir; öteki yerlerdeki sure adları (sure ve cüz listeleri, arama, ayet
+Türkçe; arama mealde yalnız Türkçe dosyada arar ve Türkçe meal gösterir; öteki yerlerdeki sure adları (arama, ayet
 gezgini, ayet panelinin başlığı, ekran okuyucu anonsları) Türkçe ("Fâtiha"); tarayıcı dilinden otomatik seçim; İngilizce metinlerin bir insan tarafından
 gözden geçirilmesi.
 
@@ -355,23 +360,25 @@ yükleniyor…") olabilir (`<script type="module">` ertelenir ve uygulama modül
 ölçülmedi. (2) Gerçek Chromium'da denendi (aşağıda, "Testler ve CI"): servis worker kurulduktan sonra çevrimdışıyken `/?lang=en` açılıyor ve
 İngilizce; Firefox ve Safari denenmedi. (3) `test/i18n_test.mjs` mantığı ve tutarlılığı sınar; İngilizce metnin kalitesini (anlam, ton, terim
 seçimi) ve gerçek ekran okuyucudaki okunuşunu sınayamaz: İngilizce metni bir insan okumalı. (4) Dil yalnız açılışta seçildiği için (dil düğmesi yok)
-dile bağlı altı yer çalışma anındaki bir dil değişimini işlemez: açık ayet paneli kendini yeniden çizmez (kartlar ve konu etiketleri eski dilde kalır), açık
+dile bağlı yedi yer çalışma anındaki bir dil değişimini işlemez: açık ayet paneli kendini yeniden çizmez (kartlar ve konu etiketleri eski dilde kalır), açık
 konu penceresi kendini yeniden çizmez (başlık ve metinler eski dilde kalır; içinde bir çipe tıklamak, yeni dilin konu dosyası yüklenmemişse
 "Konu bulunamadı." gösterir), açık Sure Bilgisi penceresi kendini yeniden çizmez (başlık, istatistik şeridi ve metin eski dilde kalır) ve arama
 penceresi kelime meali ile konu dizinlerini ilk kullanımdaki dille
 bir kez kurar (`js/arama.js`, `lazy`), Ezber'in seçici listeleri kurulumda bir kez doldurulur (seçici düğme metinleri yeni bir seçime kadar eski
-dilde kalır) ve Oynat ile Ezber düğmeleri ancak bir sonraki durum değişiminde yeniden yazılır; çalışma anında dili değiştirecek bir öğe henüz yok
-(`setLang`'i yalnız açılışta `initLanguage` ve testler çağırıyor). Dil düğmesini ekleyen yama `mushaf:langchange` olayını bu altı yer için de
+dilde kalır), sure ve cüz pencerelerinin listeleri de kurulumda bir kez doldurulur (ayet ızgaraları ilk açılışta: kurulmuş ızgara eski dilde kalır)
+ve Oynat ile Ezber düğmeleri ancak bir sonraki durum değişiminde yeniden yazılır; çalışma anında dili değiştirecek bir öğe henüz yok
+(`setLang`'i yalnız açılışta `initLanguage` ve testler çağırıyor). Dil düğmesini ekleyen yama `mushaf:langchange` olayını bu yedi yer için de
 dinlemeli (ya da sayfayı yeniden yüklemeli). (5) İngilizce kartların etiketi ("Word by Word") ve
 konu etiketleri ("Topics") İngilizce, ama panelin öteki etiketi ("Tefsir") ve arama penceresinin kendi metinleri
 Türkçe: İngilizce kullanıcı karışık bir ekran görür. Ekran okuyucu da karışık duyar: Ezber Oku / Yaz duyurusu İngilizce, aynı anda birleşen konum
-duyurusu ("Sayfa 1, Fâtiha Suresi, 1. ayet") henüz Türkçe (canlı bölgede `lang` yok: İngilizce sayfada İngilizce sesle okunur). Öteki metin
+duyurusu ("Sayfa 1, Fâtiha Suresi, 1. ayet") henüz Türkçe (canlı bölgede `lang` yok: İngilizce sayfada İngilizce sesle okunur); Sure
+penceresinin ayet düğmeleri İngilizce, ayet gezginininkiler henüz Türkçe. Öteki metin
 kümelerinin yamalarında kapanacak. (6) İngilizce kelime meali verisinin kaynağı ve
 izni doğrulanamadı (`VERI_KAYNAKLARI.md`, bölüm 4). (7) İngilizce Sure Bilgisi metni (`data/surah-info-en.json`) QUL'un kendi metni: bir insan tarafından gözden geçirilmedi, kaynağın iki başlık hatası
 (22. ve 101. sure) dışında değiştirilmedi ve QUL'un tutarsızlıklarını taşıyor; yazarı ve izni doğrulanamadı, metin Mevdûdî'nin sure girişleriyle
 örtüşüyor (`VERI_KAYNAKLARI.md`, bölüm 7; açık işler, madde 1). 13. surenin metnindeki "/13/34-48" bağlantısı surenin sonunu (43. ayet) aşıyor; uygulama
-ayet listesini son ayette keser. Sure adları Sure Bilgisi ve Konu Fihristi pencereleri ile Ezber seçicilerinde arayüz dilinde (`surahName`); sure ve cüz listelerinde,
-aramada, ayet gezgininde, ayet panelinin başlığında ve ekran okuyucu anonslarında hâlâ Türkçe ("Fâtiha"). (8) İngilizce
+ayet listesini son ayette keser. Sure adları Sure Bilgisi, Konu Fihristi ve Sure pencereleri ile Ezber seçicilerinde arayüz dilinde (`surahName`); aramada, ayet gezgininde,
+ayet panelinin başlığında ve ekran okuyucu anonslarında hâlâ Türkçe ("Fâtiha"). (8) İngilizce
 konu metni QUL'un kendi İngilizce ihracatı: bir insan tarafından gözden geçirilmedi, adlardaki fazla boşluk dışında değiştirilmedi ve QUL'un yazım
 hataları bilerek bırakıldı ("Issac", "Muhammd"; konu 2314 "Job the Baptist (ﷺ)" adını taşıyor, Türkçe dosyada Eyyub); kaynağı ve izni doğrulanamadı,
 tematik konuların İngilizce adları Clear Quran'a ait olabilir (`VERI_KAYNAKLARI.md`, bölüm 6; açık işler, madde 3 ve 12). (9) Bazı adlardaki özel
@@ -4075,7 +4082,7 @@ test/sayfa_ok_tuslari_test.mjs      Sayfa çevirme okları: yalnızca düz Sol/S
 test/sekme_gezintisi_test.mjs     Sekme listeleri (Cüz, Ezber): ok tuşu gezintisi, tek Tab durağı, tabindex/aria-selected tutarlılığı, sayfa çevirmeyle çakışmama, rastgele diziler (jsdom)
 test/ezber_secici_test.mjs       Ezber Sure ve Kârî seçicileri: ortak yapı, odak (giriş, Geri, satır seçimi, kapanış), etkin satırın ortalanması, Oku/Yaz'da seçici açıkken kapatma, rastgele diziler (jsdom)
 test/ezber_aralik_test.mjs       Ezber aralık alanları: geçersiz aralıktan sonra uyarı siliniyor (alan düzenlenince, modal açılınca, Sure seçilince), sekme başına kapsam, rastgele diziler (jsdom)
-test/modal_liste_aria_test.mjs     Modal listeleri (Sure, Cüz, Ezber seçicileri): etkin satır/ayet düğmesi aria-current, ayet düğmesi adı "<Sure> Suresi, <N>. ayet", ayet ızgarasının role="group" + adı ("<Sure> Suresi ayetleri"), Ezber düğmelerinde aria-haspopup yok, rastgele diziler, axe-core (jsdom)
+test/modal_liste_aria_test.mjs     Modal listeleri (Sure, Cüz, Ezber seçicileri): etkin satır/ayet düğmesi aria-current, ayet düğmesi adı "<Sure> Suresi, <N>. ayet", ayet ızgarasının role="group" + adı ("<Sure> Suresi ayetleri"), Ezber düğmelerinde aria-haspopup yok, rastgele diziler, axe-core (jsdom); satır metinleri ve düğme adları iki dilde
 test/liste_gezintisi_test.mjs      Modal listelerinde ok tuşu gezintisi ve tek Tab durağı: saf targetCell (tüm küçük matrisler x model), GERÇEK kablolama (Sure, Cüz, Ezber seçicileri), rastgele diziler x model (jsdom)
 test/izgara_gezintisi_test.mjs     Ayet düğmeleri ızgarası: CSS'ten türetilen düzen modeli (Chromium satır uzunluklarıyla doğrulanmış), saf targetChip (tüm küçük yerleşimler x model), GERÇEK kablolama (Bakara, Fâtiha), rastgele diziler x model (jsdom)
 test/uygulama_kaynagi.mjs         Testlerin ortak yardımcısı (test değil): uygulama modüllerinin birleşik kaynağı appSource, moduleSource, importedNames (bkz. "Modül haritası")
@@ -4765,6 +4772,14 @@ ekranda Ezber düğmesinin köşesinde 38 pikselde en çok 8/255'lik kenar yumu�
 farkı var (nedeni düğme metninin açılışta yeniden yazılması; yazım kaldırılınca
 fark sıfırlanıyor; gözle görünmüyor). `?lang=en` İngilizce, 320 px'te taşma yok,
 konsol temiz.
+
+**Sure ve cüz pencerelerinin metinleri de iki dilde sınanıyor.** `test/modal_liste_aria_test.mjs`, Sure penceresinin satır metinlerini,
+ayet listesini açan düğmenin, ayet ızgaralarının ve ayet düğmelerinin adlarını ve Cüz / Hizb / Rub / Menzil satırlarını her dil için ayrı
+bir ortamda kurup okuyor: Türkçe beklenen metin testte yazılı, İngilizce beklenen metin tablodan (`t()`) ve veriden (`nameSimple`);
+sayfası bilinmeyen birim ("sayfa ?") ve İngilizcede Türkçe sözcük kalmadığı da sınanıyor. 51 mutasyon denendi (betik depoda yok): 42 bozucu
+değişikliğin hepsi yakalandı, 9 zararsız değişiklik (5'i İngilizce ifadenin düzeltilmesi) testi bozmadı. Gerçek Chromium'da (38 kontrol)
+Türkçe metinler ve erişilebilirlik ağacı eski sürümle birebir, 390 ve 1280 px'te pencere görüntüleri piksel olarak aynı çıktı; `?lang=en`
+İngilizce, 320 px'te taşma yok, konsol temiz.
 
 **Dile göre veri ve İngilizce kelime meali de sınanıyor.**
 `test/lang_data_test.mjs` (63 kontrol, ≈ 0,5 sn; Node, sahte `fetch`) "Dile göre
@@ -5542,21 +5557,22 @@ doğrulanamadı. Öncelik sırası (ayrıntı `VERI_KAYNAKLARI.md`, "Açık işl
 
 Altyapı, `index.html`'in sabit metinleri, kelime meali (etiket ve veri), Konu Fihristi (metinler ve veri), meal (etiket, dipnot ve veri) ve Sure Bilgisi (metinler, sure adları ve veri) tamam (bkz. "Arayüz dili"); İngilizceyi tamamlamak için sıra (her adım ayrı yama):
 
-1. Modüllerin çalışma anında yazdığı metinleri `t()`'ye geçirmek, kümeler hâlinde (Konu Fihristi penceresi, ayet panelinin konu satırı, Sure Bilgisi penceresi ile Ezber ve Oynat TAMAM;
-   sırada: sure ve cüz pencerelerinin satır metinleri, ayet panelinin öteki etiketleri, arama penceresi, ekran okuyucu anonsları,
-   hata iletileri; sure adı yazan yerler `nameTurkish` yerine `surahName`'e geçer); geçen her öğe `JS_MANAGED` listesinden çıkar (metni her açılışta değişen
+1. Modüllerin çalışma anında yazdığı metinleri `t()`'ye geçirmek, kümeler hâlinde (Konu Fihristi penceresi, ayet panelinin konu satırı, Sure Bilgisi penceresi, Ezber ve Oynat ile sure ve cüz pencereleri TAMAM;
+   sırada: ayet adı yazan yerler (ayet panelinin başlığı, ayet gezgini, ekran okuyucunun konum anonsları), ayet panelinin öteki etiketleri,
+   arama penceresi, hata iletileri; sure adı yazan yerler `nameTurkish` yerine `surahName`'e geçer); geçen her öğe `JS_MANAGED` listesinden çıkar (metni her açılışta değişen
    öğeler, `#topics-modal-title` ve `#surah-info-modal-title` gibi, `t()` kullansa da
    listede kalır). Kaynağı düzenli ifadeyle okuyan testlerin (Ezber seçici, liste gezintisi...) dizgi beklentileri aynı yamada güncellenir.
 2. Dil düğmesi: yeri (üst çubuk, altbilgi ya da ayarlar penceresi) ve klavye / ekran okuyucu davranışı kararlaştırılacak; Tab sırası
    testleri yeni durağa göre güncellenir. Düğmeyle birlikte çalışma anında dil değişimi de işlenmeli: açık ayet paneli, arama dizini, Ezber'in
-   seçici listeleri ve Oynat / Ezber düğmeleri (bkz. "Arayüz dili", "Bilinen sınırlar" 4).
+   seçici listeleri, sure ve cüz pencerelerinin listeleri ile Oynat / Ezber düğmeleri (bkz. "Arayüz dili", "Bilinen sınırlar" 4).
 3. İngilizce veri: kelime meali TAMAM (`data/word-meal-en.json`; kaynak ve izin durumu `VERI_KAYNAKLARI.md`'de "Kısmen doğrulandı"); Konu Fihristi
    TAMAM (`data/topics-en.json`, QUL'un kendi İngilizce metni; `VERI_KAYNAKLARI.md`'de "Kısmen doğrulandı", yazım hataları ve haklar açık iş 12);
    meal TAMAM (`data/meal-en.json`; QuranEnc.com `english_saheeh`, Saheeh International; QuranEnc'in koşullarıyla: metne dokunulmadı, yayıncı ve
    QuranEnc anılıyor, sürüm gösteriliyor, atıf satırı QuranEnc'in istediği biçimde; `VERI_KAYNAKLARI.md`'de "Kısmen doğrulandı", "V1.1.3" etiketi, çevirmen adı ve bildirilen farklar açık iş 13; konu ve Sure
    Bilgisi pencerelerinin ayet listelerindeki meal de İngilizce oldu); Sure Bilgisi TAMAM (`data/surah-info-en.json`, QUL'un kendi İngilizce metni;
    `VERI_KAYNAKLARI.md`'de "Doğrulanamadı", Mevdûdî örtüşmesi açık iş 1; pencerenin metinleri `t()`'de, sure adları `surahName`'de).
-   Sırada ilk iş: madde 1'in sıradaki kümesi (sure, cüz, hizb, rub ve menzil listelerinin modülün yazdığı metinleri, `js/modal-lists.js`).
+   Sırada ilk iş: madde 1'in sıradaki kümesi (ayet adı yazan yerler: `js/ayah-panel.js`'in panel başlığı, `js/ayet-gezgini.js` ve
+   `js/ayah-nav.js`'in gezgin düğmeleri, `js/announce.js`'in konum anonsu; `common.ayahname` ortak).
    Tefsir (Sa'dî) şimdilik yalnız Türkçe; tefsir Kur'an'ı anlamanın birinci aracı
    olduğundan bu İngilizce kullanıcı için yeterli sayılmaz: İngilizce tefsir eklenmeden `AUTO_DETECT` açılmaz (madde 5). Kaynak seçildi (proje
    sahibinin kararı): Tazkirul Quran (QUL'dan; yayıncısı CPS International / Goodword). Kararlaştırılan ilkeler: QUL'daki metin değiştirilmeden

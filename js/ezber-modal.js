@@ -132,7 +132,7 @@ function populateEzberSurahPickerList() {
       <span class="modal-item-num">${i}</span>
       <span class="modal-item-main">
         <span class="modal-item-arabic" lang="ar">${info.nameArabic}</span>
-        <span class="modal-item-sub">${surahName(info)} · ${t("ezber.picker.verses", { n: info.versesCount })}</span>
+        <span class="modal-item-sub">${surahName(info)} · ${t("common.versecount", { n: info.versesCount })}</span>
       </span>`;
     frag.appendChild(btn);
   }
