@@ -22,6 +22,10 @@
 // DOM'a bağlı tek yer createAyahNav(); uygulamada yalnızca js/ayah-nav.js'teki syncAyahNav (showPage/openWordMeal/
 // closeWordMeal'dan çağrılıyor) sync() çağırıyor. Saf yardımcılar da dışa aktarılıyor ki jsdom'da sınanabilsin
 // (bkz. test/ayet_gezgini_test.mjs).
+//
+// Düğme adları arayüz dilindedir (t()); sure adını çağıran verir (hooks.surahName).
+
+import { getLang, t } from "./i18n.js";
 
 const SURAH_CLASS = "ayah-nav-surah";
 const AYAH_CLASS = "ayah-nav-item";
@@ -77,7 +81,7 @@ function focusVisible(el) {
 
 // doc: belge; root: <nav id="ayah-nav"> (içinde .ayah-nav-surahs ve .ayah-nav-ayahs listeleri);
 // hooks: {
-//   surahName(n)             -> sure numarasının Türkçe adı,
+//   surahName(n)             -> sure numarasının arayüz dilindeki adı,
 //   onSelect({surah, ayah})  -> ok tuşlarıyla bu ayete geçildi (seçimi uygula: showPage),
 //   onActivate({surah, ayah})-> Enter/Space/tıklama: ayet panelini aç/kapat,
 //   onOpenSurahInfo(surah)   -> Sure Bilgisi modalını aç,
@@ -110,12 +114,12 @@ export function createAyahNav(doc, root, hooks) {
     surahList.innerHTML = "";
     ayahList.innerHTML = "";
     surahItems = surahs.map((surah) => {
-      const { li, el } = makeButton(SURAH_CLASS, `${hooks.surahName(surah)} Suresi hakkında bilgi`, { surah });
+      const { li, el } = makeButton(SURAH_CLASS, t("ayahnav.surah", { name: hooks.surahName(surah) }), { surah });
       surahList.appendChild(li);
       return { surah, el };
     });
     items = ayahs.map(({ surah, ayah }) => {
-      const { li, el } = makeButton(AYAH_CLASS, `${hooks.surahName(surah)} Suresi, ${ayah}. ayet`, { surah, ayah });
+      const { li, el } = makeButton(AYAH_CLASS, t("common.ayahname", { name: hooks.surahName(surah), n: ayah }), { surah, ayah });
       ayahList.appendChild(li);
       return { surah, ayah, el };
     });
@@ -153,8 +157,8 @@ export function createAyahNav(doc, root, hooks) {
   // "surah"): ayet halkası yalnızca ayet düğmesine odak varken çizilir, sure başlığı düğmesindeyken sayfada iki
   // halka birden (başlıkta ve vurguda) görünmesin.
   function setMarker(el) {
-    const t = el ? targetOf(el) : null;
-    if (t && focusVisible(el)) root.setAttribute("data-kbd", t.kind);
+    const target = el ? targetOf(el) : null;
+    if (target && focusVisible(el)) root.setAttribute("data-kbd", target.kind);
     else root.removeAttribute("data-kbd");
   }
 
@@ -174,15 +178,15 @@ export function createAyahNav(doc, root, hooks) {
 
   function onKeydown(e) {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    const t = e.target && e.target.closest ? e.target.closest("button") : null;
-    if (!t || !root.contains(t)) return;
+    const btn = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!btn || !root.contains(btn)) return;
     // Enter basılı tutulunca tarayıcı click'i tekrarlar: panel saniyede onlarca kez açılıp kapanmasın.
     if (e.key === "Enter" && e.repeat) {
       e.preventDefault();
       return;
     }
-    if (!t.classList.contains(AYAH_CLASS)) return;
-    const from = items.findIndex((it) => it.el === t);
+    if (!btn.classList.contains(AYAH_CLASS)) return;
+    const from = items.findIndex((it) => it.el === btn);
     if (from < 0) return;
     let to;
     if (e.key === "ArrowDown") to = from + 1;
@@ -196,17 +200,17 @@ export function createAyahNav(doc, root, hooks) {
   }
 
   function onClick(e) {
-    const t = targetOf(e.target);
-    if (!t) return;
-    if (t.kind === "surah") hooks.onOpenSurahInfo(t.surah);
-    else hooks.onActivate({ surah: t.surah, ayah: t.ayah });
+    const target = targetOf(e.target);
+    if (!target) return;
+    if (target.kind === "surah") hooks.onOpenSurahInfo(target.surah);
+    else hooks.onActivate({ surah: target.surah, ayah: target.ayah });
   }
 
   function onFocusin(e) {
-    const t = targetOf(e.target);
-    if (!t) return;
+    const target = targetOf(e.target);
+    if (!target) return;
     setMarker(e.target);
-    notify(t);
+    notify(target);
   }
 
   function onFocusout(e) {
@@ -238,7 +242,8 @@ export function createAyahNav(doc, root, hooks) {
       const hadFocus = hasFocus();
       const focusedSurah = hadFocus && active.classList.contains(SURAH_CLASS) ? Number(active.dataset.surah) : null;
 
-      const key = `${ayahs.map((a) => `${a.surah}:${a.ayah}`).join(",")}|${surahs.join(",")}`;
+      // Dil de anahtarda: arayüz dili değiştiyse bir sonraki eşitleme düğme adlarını yeni dilde kurar.
+      const key = `${getLang()}|${ayahs.map((a) => `${a.surah}:${a.ayah}`).join(",")}|${surahs.join(",")}`;
       const rebuilt = key !== lastKey;
       if (rebuilt) {
         rebuild(ayahs, surahs);

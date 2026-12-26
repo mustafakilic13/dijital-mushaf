@@ -1,6 +1,8 @@
 // announce.js -- ekran okuyucu anonsları için tek canlı bölge (#nav-announcer).
 
+import { t } from "./i18n.js";
 import { els, state } from "./state.js";
+import { surahName } from "./surah-names.js";
 
 // Ekran okuyucu anonsları için TEK canlı bölge: #nav-announcer. Sayfa/ayet her
 // değiştiğinde (goToPage/goToSurah/goToAyah/goToJuz vb. -- hepsi showPage'e
@@ -43,9 +45,8 @@ function announce(text, key) {
 
 function announceNavigation() {
   const { surah, ayah } = state.selectedAyah;
-  const surahInfo = state.surahs[String(surah)];
-  const surahName = surahInfo ? surahInfo.nameTurkish : "";
-  announce(`Sayfa ${state.currentPage}, ${surahName} Suresi, ${ayah}. ayet`, "nav");
+  const name = surahName(state.surahs[String(surah)]); // bilinmeyen surede boş ad
+  announce(t("nav.location", { page: state.currentPage, name, n: ayah }), "nav");
 }
 // </announce>
 

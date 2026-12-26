@@ -7,9 +7,9 @@
 // it is), so a title and the sentences below it do not always match letter for letter.
 //
 // A standalone library module (test/uygulama_kaynagi.mjs LIBRARY_MODULES): it reads only the record it is given and the
-// language i18n.js keeps, so test/surahinfo_en_test.mjs imports it in Node. Modules that still write
-// `info.nameTurkish` themselves (the search, the announcements, the ayah navigator, the ayah panel) move to this one
-// with their own texts, as the interface language is rolled out module by module (GELISTIRICI.md "Arayüz dili").
+// language i18n.js keeps, so test/surahinfo_en_test.mjs imports it in Node. The search (js/arama.js) still
+// writes `info.nameTurkish` itself; it moves to this one with its own texts, as the interface language is rolled out module
+// by module (GELISTIRICI.md "Arayüz dili").
 
 import { getLang } from "./i18n.js";
 

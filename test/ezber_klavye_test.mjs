@@ -73,6 +73,7 @@ import { fileURLToPath } from "url";
 import { JSDOM } from "jsdom";
 import { tabbablesIn } from "../js/modal-odak.js";
 import { setLang, t } from "../js/i18n.js";
+import { surahName } from "../js/surah-names.js";
 import { appSource } from "./uygulama_kaynagi.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -269,7 +270,7 @@ function makeHarness({ mode = "oku", glosses = {}, wordIds = [10, 11, 12], mealR
   // ezberRevealNextWord -> ezberStudyPlayAyahThenAdvance -> audio.play() zincirinin tamamı sınanıyor.
   const body = `${ANNOUNCE_BLOCK[1]}\nlet ezberStudyAudioGuard = 0;\n${BASE_MAP_SRC[0]}\n${PHYS_RE_SRC[0]}\n${NAMES.map((n) => SRCS[n]).join("\n")}\nreturn { announce, announceNavigation, ${NAMES.join(", ")} };`;
   const consoleStub = { warn: (...a) => calls.warn.push(a.join(" ")), log() {}, error() {} };
-  const api = new Function("state", "els", "document", "window", "console", "t", ...STUB_NAMES, body)(state, els, d, dom.window, consoleStub, t, ...STUB_NAMES.map((n) => stubs[n]));
+  const api = new Function("state", "els", "document", "window", "console", "t", "surahName", ...STUB_NAMES, body)(state, els, d, dom.window, consoleStub, t, surahName, ...STUB_NAMES.map((n) => stubs[n]));
   return { dom, d, els, state, calls, stubs, api, audio, setReady: (v) => { ready = v; } };
 }
 const live = (h) => h.els.navAnnouncer.textContent;

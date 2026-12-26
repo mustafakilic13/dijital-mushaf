@@ -30,6 +30,8 @@ import { fileURLToPath } from "url";
 import { JSDOM } from "jsdom";
 import axeCore from "axe-core";
 import { createAyahNav, ayahsOnPage, surahsOfSvg, revealDelta } from "../js/ayet-gezgini.js";
+import { setLang, t } from "../js/i18n.js";
+import { surahName as nameOfSurah } from "../js/surah-names.js";
 import { appSource, appImportedNames } from "./uygulama_kaynagi.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -294,8 +296,10 @@ const tabbableCount = (nav) => itemsOf(nav).filter((b) => b.getAttribute("tabind
   check("ayet düğmesine tıklama/Enter/Space -> onActivate {1,5}", calls.activate.length === 1 && calls.activate[0].surah === 1 && calls.activate[0].ayah === 5);
   h.click();
   check("sure başlığı düğmesine tıklama/Enter -> onOpenSurahInfo(1)", calls.info.length === 1 && calls.info[0] === 1);
+  const errors = []; // dinleyicide atılan istisna testi durdurmaz, pencereye "error" olarak düşer
+  d.defaultView.addEventListener("error", (ev) => errors.push(ev.message));
   nav.click();
-  check("gezginin kendisine/boşluğuna tıklama hiçbir şey tetiklemiyor", calls.activate.length === 1 && calls.info.length === 1);
+  check("gezginin kendisine/boşluğuna tıklama hiçbir şey tetiklemiyor, hata da vermiyor", calls.activate.length === 1 && calls.info.length === 1 && errors.length === 0);
 }
 
 {
@@ -394,6 +398,23 @@ const tabbableCount = (nav) => itemsOf(nav).filter((b) => b.getAttribute("tabind
   check("sync: odak gezgin dışındayken bildirim YOK (zaten null)", calls.focus.length === k);
 }
 
+{
+  // arayüz dili: düğme adları t() ile yazılır; dil değişince bir sonraki eşitleme (liste aynı olsa da) yeni dilde kurar
+  const { nav, api } = make();
+  const sync = () => api.sync({ ayahs: FATIHA, surahs: [1], selected: { surah: 1, ayah: 3 } });
+  sync();
+  const trItems = itemsOf(nav);
+  setLang("en", { persist: false });
+  sync();
+  const enItems = itemsOf(nav);
+  const header = nav.querySelector(".ayah-nav-surah");
+  check("sync: dil değişince düğmeler yeniden kuruluyor; adları tablodan (common.ayahname, ayahnav.surah)", enItems.length === 7 && enItems[0] !== trItems[0] && enItems.every((b, i) => labelOf(b) === t("common.ayahname", { name: "Fâtiha", n: i + 1 }) && !labelOf(b).includes("Suresi")) && labelOf(header) === t("ayahnav.surah", { name: "Fâtiha" }) && !labelOf(header).includes("Suresi"));
+  check("sync: dil değişiminden sonra da tek Tab durağı seçili ayette", tabbableCount(nav) === 1 && enItems[2].getAttribute("tabindex") === "0" && enItems[2].getAttribute("aria-current") === "true");
+  setLang("tr", { persist: false });
+  sync();
+  check("sync: Türkçeye dönünce adlar yine Türkçe", itemsOf(nav).every((b, i) => labelOf(b) === `Fâtiha Suresi, ${i + 1}. ayet`) && labelOf(nav.querySelector(".ayah-nav-surah")) === "Fâtiha Suresi hakkında bilgi");
+}
+
 // -- (5) ayah-nav.js <ayah-nav> bloğu, gerçek denetleyiciyle ---------------------------------------------------------
 const BLOCK = /\/\/ <ayah-nav>([\s\S]*?)\/\/ <\/ayah-nav>/.exec(appSource);
 check("ayah-nav.js: <ayah-nav> ... </ayah-nav> bloğu bulundu", !!BLOCK);
@@ -421,7 +442,7 @@ function makeWiring() {
     currentPage: 23, // 1 DEĞİL: showPage'e sabit 1 geçilirse yakalansın
     selectedAyah: { surah: 1, ayah: 3 },
     ezberStudy: null,
-    surahs: { 1: { nameTurkish: "Fâtiha" }, 2: { nameTurkish: "Bakara" } },
+    surahs: { 1: { nameTurkish: "Fâtiha", nameSimple: "Al-Fatihah" }, 2: { nameTurkish: "Bakara", nameSimple: "Al-Baqarah" } },
     currentPageSvg: svg,
     currentPageSegments: [seg(1, 1), seg(2, 2), seg(3, 3), seg(3, 4), seg(4, 4), seg(5, 5), seg(6, 6), seg(7, 7)],
     wordMeal: { open: false, ayah: null, panelEl: null },
@@ -442,9 +463,9 @@ function makeWiring() {
     return timers.length;
   };
   const api = new Function(
-    "state", "els", "document", "createAyahNav", "ayahsOnPage", "surahsOfSvg", "revealDelta", "showPage", "openSurahInfo", "onAyahTextClick", "setTimeout",
+    "state", "els", "document", "createAyahNav", "ayahsOnPage", "surahsOfSvg", "revealDelta", "showPage", "openSurahInfo", "onAyahTextClick", "setTimeout", "surahName",
     `${BLOCK[1]}\nreturn { ayahNav, syncAyahNav, markAyahNavFocus, activateAyahFromNav, focusWordMealPanel, revealRects, surahNameOf };`
-  )(state, els, d, createAyahNav, ayahsOnPage, surahsOfSvg, revealDelta, showPage, openSurahInfo, onAyahTextClick, fakeSetTimeout);
+  )(state, els, d, createAyahNav, ayahsOnPage, surahsOfSvg, revealDelta, showPage, openSurahInfo, onAyahTextClick, fakeSetTimeout, nameOfSurah);
   const addPanel = () => {
     const panel = d.createElement("div");
     panel.className = "word-meal-panel";
@@ -456,6 +477,15 @@ function makeWiring() {
 }
 
 if (BLOCK) {
+  {
+    // İngilizce arayüz: ayah-nav.js sure adını surahName ile (nameSimple) veriyor
+    setLang("en", { persist: false });
+    const w = makeWiring();
+    w.api.syncAyahNav();
+    const items = itemsOf(w.els.ayahNav);
+    check("syncAyahNav (İngilizce): sade sure adı (Al-Fatihah) ve tablodaki kalıplar", items.length === 7 && labelOf(items[0]) === t("common.ayahname", { name: "Al-Fatihah", n: 1 }) && labelOf(w.els.ayahNav.querySelector(".ayah-nav-surah")) === t("ayahnav.surah", { name: "Al-Fatihah" }));
+    setLang("tr", { persist: false });
+  }
   {
     const w = makeWiring();
     w.api.syncAyahNav();

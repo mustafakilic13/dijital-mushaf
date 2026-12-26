@@ -9,6 +9,7 @@ import { onAyahTextClick } from "./ayah-panel.js";
 import { ayahsOnPage, createAyahNav, revealDelta, surahsOfSvg } from "./ayet-gezgini.js";
 import { showPage } from "./page.js";
 import { els, state } from "./state.js";
+import { surahName } from "./surah-names.js";
 import { openSurahInfo } from "./surahinfo-modal.js";
 
 // ---------------------------------------------------------------------
@@ -21,7 +22,7 @@ import { openSurahInfo } from "./surahinfo-modal.js";
 // <ayah-nav>
 function surahNameOf(n) {
   const info = state.surahs[String(n)];
-  return info ? info.nameTurkish : String(n);
+  return info ? surahName(info) : String(n);
 }
 
 const ayahNav = createAyahNav(document, els.ayahNav, {

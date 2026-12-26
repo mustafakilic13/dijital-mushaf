@@ -54,6 +54,7 @@ import axeCore from "axe-core";
 import { LineRenderer } from "../js/render.js";
 import { renderWordMealCardsHTML } from "../js/wordmeal.js";
 import { getLang, setLang, t } from "../js/i18n.js";
+import { surahName } from "../js/surah-names.js";
 import { appSource } from "./uygulama_kaynagi.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -151,7 +152,7 @@ check("announce.js: <announce> ... </announce> bloğu (announce + announceNaviga
 function makeAnnounce(state) {
   const els = { navAnnouncer: { textContent: "" } };
   // Blok kendi modül-düzeyi durumunu (bekleyen anonslar + zamanlayıcı) taşıdığından her çağrıda TAZE bir örnek kuruluyor.
-  const api = new Function("state", "els", `${ANNOUNCE_BLOCK[1]}\nreturn { announce, announceNavigation };`)(state, els);
+  const api = new Function("state", "els", "t", "surahName", `${ANNOUNCE_BLOCK[1]}\nreturn { announce, announceNavigation };`)(state, els, t, surahName);
   return { fn: api.announceNavigation, announce: api.announce, els };
 }
 {
@@ -188,6 +189,16 @@ function makeAnnounce(state) {
   fn();
   await sleep(120);
   check("olmayan sure numarasında ÇÖKMÜYOR, boş ada düşüyor", els.navAnnouncer.textContent === "Sayfa 1,  Suresi, 1. ayet");
+}
+{
+  // İngilizce arayüz: anons tablodan (çevirmen ifadeyi düzeltince test kırılmaz), sure adı sade yazımla (Al-Baqarah)
+  setLang("en", { persist: false });
+  const { fn, els } = makeAnnounce({ currentPage: 46, selectedAyah: { surah: 2, ayah: 142 }, surahs });
+  fn();
+  await sleep(120);
+  const said = els.navAnnouncer.textContent;
+  check(`İngilizcede konum anonsu: tablodaki nav.location ve nameSimple (${said})`, surahs["2"].nameSimple === "Al-Baqarah" && said === t("nav.location", { page: 46, name: "Al-Baqarah", n: 142 }) && !said.includes("Suresi") && !said.includes("Sayfa"));
+  setLang("tr", { persist: false });
 }
 {
   // Bir ayete dokununca AYNI senkron turda hem showPage'in "nav" anonsu hem panelin "panel" anonsu gelir:
@@ -246,8 +257,8 @@ check("goToUnitNum da showPage'e çıkıyor (goToJuz/Hizb/Rub/Manzil'in ortak yo
   const closeFn = /function closeWordMeal\(\) \{[\s\S]*?\n\}\n/.exec(appSource);
   check("ayah-panel.js: openWordMealStructure ve closeWordMeal bulundu", !!openFn && !!closeFn);
   check("openWordMealStructure: panel GÖVDESİ (.word-meal-body) kendi canlı bölgesi (aria-live=polite)", /state\.wordMeal\.bodyEl\.setAttribute\("aria-live", "polite"\)/.test(openFn[0]));
-  check("openWordMealStructure: panel açılışı #nav-announcer üzerinden duyuruluyor ('<ref> detayı açıldı')", /announce\(`\$\{refText\} detayı açıldı`, "panel"\)/.test(openFn[0]));
-  check("closeWordMeal: panel kapanışı #nav-announcer üzerinden duyuruluyor ('Ayet detayı kapatıldı')", /announce\("Ayet detayı kapatıldı", "panel"\)/.test(closeFn[0]));
+  check("openWordMealStructure: panel açılışı #nav-announcer üzerinden duyuruluyor ('<ref> detayı açıldı')", /announce\(t\("panel\.opened", \{ ref: refText \}\), "panel"\)/.test(openFn[0]));
+  check("closeWordMeal: panel kapanışı #nav-announcer üzerinden duyuruluyor ('Ayet detayı kapatıldı')", /announce\(t\("panel\.closed"\), "panel"\)/.test(closeFn[0]));
   check("uygulama modülleri hiçbir yerde #page-container'a aria-live atamıyor (sayfa metni yeniden okutulmasın)", !/pageContainer\.setAttribute\(\s*["']aria-live["']/.test(appSource));
   check("canlı bölge panelin sayfa dilimlerine (üst/alt, metin katmanı taşıyan) VERİLMİYOR", !/(topEl|bottomOuterEl|bottomInnerEl|panelEl)\.setAttribute\(\s*["']aria-live["']/.test(appSource));
 }
@@ -307,9 +318,9 @@ check("goToUnitNum da showPage'e çıkıyor (goToJuz/Hizb/Rub/Manzil'in ortak yo
     requestAnimationFrame: (cb) => calls.raf.push(cb),
   };
   const env = new Function(
-    "state", "els", "document", "announce", "layoutPageContainer", "closeWordMeal", "onTafsirTabClick", "openTopicsModal", "requestAnimationFrame",
+    "state", "els", "document", "announce", "layoutPageContainer", "closeWordMeal", "onTafsirTabClick", "openTopicsModal", "requestAnimationFrame", "t",
     `${escSrc}\n${openSrc}\n${mountSrc}\nreturn { openWordMealStructure, mountClosedPage };`
-  )(state, els, d, stubs.announce, stubs.layoutPageContainer, stubs.closeWordMeal, stubs.onTafsirTabClick, stubs.openTopicsModal, stubs.requestAnimationFrame);
+  )(state, els, d, stubs.announce, stubs.layoutPageContainer, stubs.closeWordMeal, stubs.onTafsirTabClick, stubs.openTopicsModal, stubs.requestAnimationFrame, t);
 
   // Erişilebilirlik ağacında GÖRÜNEN: kendisi ya da herhangi bir atası aria-hidden="true" olmayan.
   const exposed = (el) => !el.closest('[aria-hidden="true"]');
@@ -369,6 +380,55 @@ check("goToUnitNum da showPage'e çıkıyor (goToJuz/Hizb/Rub/Manzil'in ortak yo
   // Kaynak: gizleme alt dilim üzerinde ve aria-hidden ile yapılıyor (davranış kontrolleri asıl güvence, bu yalnızca kayıt).
   check('ayah-panel.js: openWordMealStructure alt dilime aria-hidden="true" veriyor', /bottomOuterEl\.setAttribute\(\s*"aria-hidden"\s*,\s*"true"\s*\)/.test(openSrc));
   check("ayah-panel.js ve page-layout.js: üst dilime/panele/#page-container'a aria-hidden verilmiyor", !/(topEl|panelEl|innerEl|svg|els\.pageContainer)\.setAttribute\(\s*["']aria-hidden["']/.test(openSrc + mountSrc));
+}
+
+// -- ayet adı yazan yerler arayüz dilinde: panelin başlığı, adı, kapatma düğmesi ve açılış/kapanış anonsu ------------------
+// Gerçek wordMealRefLabel / openWordMealStructure / closeWordMeal kaynaktan çıkarılıp gerçek surahs.json adlarıyla
+// koşuluyor. Türkçe beklenen metin yazılı (Türkçe arayüz değişmedi); İngilizce beklenen tablodan (t()) gelir.
+{
+  const srcOf = (re) => (re.exec(appSource) || [""])[0];
+  const labelSrc = srcOf(/function wordMealRefLabel\([\s\S]*?\n\}\n/);
+  const openSrc = srcOf(/function openWordMealStructure\([\s\S]*?\n\}\n/);
+  const closeSrc = srcOf(/function closeWordMeal\(\) \{[\s\S]*?\n\}\n/);
+  const escSrc = srcOf(/function escapeHtml\(s\) \{[\s\S]*?\n\}\n/);
+  check("ayah-panel.js: wordMealRefLabel, openWordMealStructure, closeWordMeal bulundu", !!(labelSrc && openSrc && closeSrc && escSrc));
+
+  const run = (ayah) => {
+    const dom = new JSDOM(html, { pretendToBeVisual: true, virtualConsole: new VirtualConsole() });
+    const d = dom.window.document;
+    const svg = d.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const calls = [];
+    const state = { currentPage: 1, surahs, pageCache: new Map([[1, { svg }]]), wordMeal: { open: false, panelEl: null } };
+    const els = { pageContainer: d.getElementById("page-container") };
+    const noop = () => {};
+    const env = new Function(
+      "state", "els", "document", "announce", "layoutPageContainer", "mountClosedPage", "syncAyahNav", "openTopicsModal", "onTafsirTabClick", "requestAnimationFrame", "setTimeout", "t", "surahName",
+      `${escSrc}\n${labelSrc}\n${openSrc}\n${closeSrc}\nreturn { wordMealRefLabel, openWordMealStructure, closeWordMeal };`
+    )(state, els, d, (text, key) => calls.push([text, key]), noop, noop, noop, noop, noop, noop, noop, t, surahName);
+    const ref = env.wordMealRefLabel(ayah);
+    const panel = env.openWordMealStructure("<p>gövde</p>", ref);
+    const result = {
+      ref,
+      label: panel.getAttribute("aria-label"),
+      title: panel.querySelector(".word-meal-title").textContent,
+      close: panel.querySelector(".word-meal-close-btn").getAttribute("aria-label"),
+      calls,
+    };
+    state.wordMeal.open = true;
+    env.closeWordMeal();
+    return result;
+  };
+  const said = (r) => JSON.stringify(r.calls);
+
+  const tr = run({ surah: 2, ayah: 255 });
+  check("Türkçe panel: başlık 'Bakara 255', adı 'Bakara 255 detayı', düğme 'Kapat'", tr.ref === "Bakara 255" && tr.title === "Bakara 255" && tr.label === "Bakara 255 detayı" && tr.close === "Kapat");
+  check(`Türkçe panel anonsları: açılışta ve kapanışta (${said(tr)})`, said(tr) === JSON.stringify([["Bakara 255 detayı açıldı", "panel"], ["Ayet detayı kapatıldı", "panel"]]));
+
+  setLang("en", { persist: false });
+  const en = run({ surah: 2, ayah: 255 });
+  check(`İngilizce panel: sade sure adı ve tablodaki metinler (${en.label} | ${en.close})`, en.ref === "Al-Baqarah 255" && en.title === en.ref && en.label === t("panel.label", { ref: en.ref }) && en.close === t("common.close") && en.label !== tr.label && en.close !== tr.close);
+  check(`İngilizce panel anonsları tablodan (${said(en)})`, said(en) === JSON.stringify([[t("panel.opened", { ref: en.ref }), "panel"], [t("panel.closed"), "panel"]]) && en.calls.every(([text]) => !/detay|kapatıldı|açıldı/.test(text)));
+  setLang("tr", { persist: false });
 }
 
 // -- js/render.js: metin katmanı yapısı kaynak üzerinden -------------------------------------------------

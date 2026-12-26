@@ -163,6 +163,15 @@ export const STRINGS_EN = {
   "search.input": "Search",
   "search.clear": "Clear search",
 
+  // Places that write a verse name: the verse panel title and its announcements (js/ayah-panel.js), the page navigator
+  // (js/ayet-gezgini.js; its verse buttons share common.ayahname) and the location announcement (js/announce.js).
+  // {ref}: the surah name and the verse number, e.g. "Al-Baqarah 255"
+  "ayahnav.surah": "Information about Surah {name}",
+  "nav.location": "Page {page}, Surah {name}, verse {n}",
+  "panel.label": "{ref} details",
+  "panel.opened": "{ref} details opened",
+  "panel.closed": "Verse details closed",
+
   // Verse panel: word by word
   "wordmeal.label": "Word by Word",
   "wordmeal.empty": "No word-by-word translation was found for this verse.",

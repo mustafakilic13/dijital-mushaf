@@ -14,6 +14,7 @@ import { getCachedMealData, getMealNotes, getMealText, isMealDataReady, loadMeal
 import { layoutPageContainer, mountClosedPage } from "./page-layout.js";
 import { showPage } from "./page.js";
 import { els, state } from "./state.js";
+import { surahName } from "./surah-names.js";
 import {
   getCachedTafsirData,
   isTafsirDataReady,
@@ -125,7 +126,7 @@ function ayahRawWordsAnywhere(surah, ayah) {
 
 function wordMealRefLabel(ayah) {
   const info = state.surahs[String(ayah.surah)];
-  const name = info ? info.nameTurkish : ayah.surah;
+  const name = info ? surahName(info) : ayah.surah;
   return `${name} ${ayah.ayah}`;
 }
 
@@ -378,13 +379,13 @@ function openWordMealStructure(bodyHTML, refText) {
   const panelEl = document.createElement("div");
   panelEl.className = "word-meal-panel";
   panelEl.setAttribute("role", "region");
-  panelEl.setAttribute("aria-label", `${refText} detayı`);
+  panelEl.setAttribute("aria-label", t("panel.label", { ref: refText }));
   const innerEl = document.createElement("div");
   innerEl.className = "word-meal-panel-inner";
   innerEl.innerHTML = `
     <div class="word-meal-header">
       <span class="word-meal-title">${escapeHtml(refText)}</span>
-      <button type="button" class="word-meal-close-btn" aria-label="Kapat">
+      <button type="button" class="word-meal-close-btn" aria-label="${escapeHtml(t("common.close"))}">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
     </div>
@@ -445,7 +446,7 @@ function openWordMealStructure(bodyHTML, refText) {
   });
 
   layoutPageContainer();
-  announce(`${refText} detayı açıldı`, "panel");
+  announce(t("panel.opened", { ref: refText }), "panel");
 
   // next frame, so the panel's initial (collapsed) grid-row size isn't
   // collapsed into the same paint as its open size, same reasoning as
@@ -541,7 +542,7 @@ async function openWordMeal(ayah) {
 // robustness pattern as closeModal.
 function closeWordMeal() {
   if (!state.wordMeal.open) return;
-  announce("Ayet detayı kapatıldı", "panel");
+  announce(t("panel.closed"), "panel");
   const panelEl = state.wordMeal.panelEl;
   // Odak panelin içindeyse (Kapat düğmesi, sekme, konu etiketi, panelin kendisi) panel birazdan DOM'dan
   // kalkacak ve odak <body>'ye düşerdi: şimdi, panel hâlâ yerindeyken seçili ayet düğmesine ver.

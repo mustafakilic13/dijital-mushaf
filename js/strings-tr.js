@@ -165,6 +165,14 @@ export const STRINGS_TR = {
   "search.input": "Ara",
   "search.clear": "Aramayı temizle",
 
+  // Ayet adı yazan yerler: ayet paneli başlığı ve duyuruları (js/ayah-panel.js), ayet gezgini (js/ayet-gezgini.js; ayet düğmelerinin
+  // adı ortak common.ayahname), konum anonsu (js/announce.js)
+  "ayahnav.surah": "{name} Suresi hakkında bilgi",
+  "nav.location": "Sayfa {page}, {name} Suresi, {n}. ayet",
+  "panel.label": "{ref} detayı",
+  "panel.opened": "{ref} detayı açıldı",
+  "panel.closed": "Ayet detayı kapatıldı",
+
   // Ayet paneli: kelime meali
   "wordmeal.label": "Kelime Meali",
   "wordmeal.empty": "Bu ayet için kelime meali bulunamadı.",
