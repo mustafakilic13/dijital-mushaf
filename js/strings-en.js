@@ -87,7 +87,8 @@ export const STRINGS_EN = {
   // Rows and button names that a module writes in the Surah and Juz windows (js/modal-lists.js)
   "list.surah.expand": "List the verses of {name}",
   "list.surah.grid": "Verses of Surah {name}",
-  "list.unit.start": "Starts at {key} · page {page}",
+  // {from}: the verse address (Turkish writes it with a suffix, see strings-tr.js)
+  "list.unit.start": "Starts at {from} · page {page}",
 
   // Go to Page
   "page.dec": "Decrease page number",

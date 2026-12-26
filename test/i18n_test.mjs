@@ -16,7 +16,7 @@
 //   (2) index.html: her işaretin anahtarı iki tabloda var, işaretli öğe yalnız metin taşıyor, Türkçe metin = Türkçe tablo, bilinmeyen
 //       data-i18n* yok; işaretsiz Türkçe metin ya da öznitelik KALMADI (yalnız JS_MANAGED listesindeki, metni JS'in yazdığı öğeler;
 //       listedeki her öğenin yazan satırı hâlâ kodda); tablodaki her anahtar kullanılıyor, js/'taki her t("anahtar") tabloda var;
-//   (3) Saf mantık: normalizeLang, detectLang (öncelik: ?lang= > depolanan > tarayıcı dili yalnız AUTO_DETECT açıkken > Türkçe), t()
+//   (3) Saf mantık: withAblative (Türkçe ayrılma eki), normalizeLang, detectLang (öncelik: ?lang= > depolanan > tarayıcı dili yalnız AUTO_DETECT açıkken > Türkçe), t()
 //       (yedek sıra, {ad} doldurma, prototip adları);
 //   (4) DOM'a uygulama (index.html'in kendisi üzerinde): Türkçe uygulamak hiçbir şeyi değiştirmiyor, tr -> en -> tr bayt bayt aynı,
 //       İngilizcede tüm işaretler İngilizce ve kalan Türkçe harf yok, JS yönetimli öğelere dokunulmuyor, harf adı lang'ı dili
@@ -48,6 +48,7 @@ import {
   setLang,
   setupLangSwitch,
   t,
+  withAblative,
 } from "../js/i18n.js";
 import { STRINGS_EN } from "../js/strings-en.js";
 import { STRINGS_TR } from "../js/strings-tr.js";
@@ -320,6 +321,27 @@ const textMarked = [...D.querySelectorAll("[data-i18n]")];
   check("t: geçici anahtarlar silindi, tablolar eski haline döndü", Object.keys(STRINGS_TR).length === TR_KEYS.length && Object.keys(STRINGS_EN).length === EN_KEYS.length);
 }
 
+// ---- 3b. Türkçe ayrılma eki ------------------------------------------------------------------------------------------------
+{
+  // i18n.js eki iki rakam tablosundan seçiyor; burada ayrı bir yoldan sınanıyor: sayının son okunan sözcüğü yazılıp ses kurallarından ek çıkarılıyor.
+  const ONES = ["", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz"];
+  const TENS = ["", "on", "yirmi", "otuz", "kırk", "elli", "altmış", "yetmiş", "seksen", "doksan"];
+  const lastWord = (n) => ONES[n % 10] || TENS[Math.floor(n / 10) % 10] || "yüz";
+  const suffixOf = (word) => {
+    const vowel = [...word].reverse().find((c) => "aeıioöuü".includes(c));
+    return `${"çfhkpsşt".includes(word.at(-1)) ? "t" : "d"}${"aıou".includes(vowel) ? "a" : "e"}n`;
+  };
+  const wrong = [];
+  for (let n = 1; n <= 999; n++) if (withAblative(`s:${n}`, n, "tr") !== `s:${n}'${suffixOf(lastWord(n))}`) wrong.push(n);
+  check(`withAblative: 1..999 sayılarının eki okunuşun ses kurallarıyla aynı (sapan: ${wrong.slice(0, 5).join(", ") || "yok"})`, wrong.length === 0);
+  const samples = [[1, "1'den"], [3, "3'ten"], [6, "6'dan"], [26, "26'dan"], [40, "40'tan"], [60, "60'tan"], [70, "70'ten"], [100, "100'den"], [286, "286'dan"]];
+  check("withAblative: örnekler ('den, 'dan, 'ten, 'tan)", samples.every(([n, want]) => withAblative(n, n, "tr") === want));
+  setLang("en", { doc: null, persist: false });
+  const enDefault = withAblative("2:26", 26);
+  setLang("tr", { doc: null, persist: false });
+  check("withAblative: öteki dillerde ek yok; dil verilmezse etkin dil kullanılır", withAblative("2:26", 26, "en") === "2:26" && withAblative("2:26", 26, "de") === "2:26" && enDefault === "2:26" && withAblative("2:26", 26) === "2:26'dan");
+}
+
 // ---- 4. DOM'a uygulama ---------------------------------------------------------------------------------------------------------
 {
   const doc = freshDoc();
@@ -472,7 +494,7 @@ const textMarked = [...D.querySelectorAll("[data-i18n]")];
   const imports = [...i18nSrc.matchAll(/^import\s*\{[^}]*\}\s*from\s*"\.\/([\w.-]+\.js)";/gm)].map((m) => m[1]);
   check(`i18n.js: yalnız iki metin tablosunu içe aktarıyor (kütüphane modülü: uygulama durumuna bağlanmıyor; bulunan: ${imports.join(", ")})`, sameSet(["strings-en.js", "strings-tr.js"], imports));
   check("strings-*.js: hiçbir şey içe aktarmıyor, yalnız tek bir `export const` (varsayılan dışa aktarma yok)", ["strings-tr.js", "strings-en.js"].every((f) => !/^import\b/m.test(read("js", f)) && (read("js", f).match(/^export\b/gm) || []).length === 1 && !/export default/.test(read("js", f))));
-  check("i18n.js: dışa aktarılan adlar test edilenler (SUPPORTED_LANGS, DEFAULT_LANG, AUTO_DETECT, LANG_STORAGE_KEY, LANG_CHANGE_EVENT, normalizeLang, detectLang, t, getLang, applyStaticTexts, setLang, setupLangSwitch, initLanguage)", sameSet(["SUPPORTED_LANGS", "DEFAULT_LANG", "AUTO_DETECT", "LANG_STORAGE_KEY", "LANG_CHANGE_EVENT", "normalizeLang", "detectLang", "t", "getLang", "applyStaticTexts", "setLang", "setupLangSwitch", "initLanguage"], [...i18nSrc.matchAll(/^export (?:const|function) ([A-Za-z_$][\w$]*)/gm)].map((m) => m[1])));
+  check("i18n.js: dışa aktarılan adlar test edilenler (SUPPORTED_LANGS, DEFAULT_LANG, AUTO_DETECT, LANG_STORAGE_KEY, LANG_CHANGE_EVENT, normalizeLang, detectLang, t, getLang, withAblative, applyStaticTexts, setLang, setupLangSwitch, initLanguage)", sameSet(["SUPPORTED_LANGS", "DEFAULT_LANG", "AUTO_DETECT", "LANG_STORAGE_KEY", "LANG_CHANGE_EVENT", "normalizeLang", "detectLang", "t", "getLang", "withAblative", "applyStaticTexts", "setLang", "setupLangSwitch", "initLanguage"], [...i18nSrc.matchAll(/^export (?:const|function) ([A-Za-z_$][\w$]*)/gm)].map((m) => m[1])));
   const arch = read("ARCHITECTURE.md");
   const dev = read("GELISTIRICI.md");
   // Bir belgenin bir bölümü: başlıktan, aynı ya da daha üst düzeydeki sonraki başlığa kadar ("## " bölümü "### " alt başlıklarını içerir).

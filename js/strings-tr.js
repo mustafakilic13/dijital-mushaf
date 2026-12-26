@@ -89,7 +89,8 @@ export const STRINGS_TR = {
   // Sure ve cüz pencerelerinin modülün yazdığı satırları ve düğme adları (js/modal-lists.js)
   "list.surah.expand": "{name} ayetlerini listele",
   "list.surah.grid": "{name} Suresi ayetleri",
-  "list.unit.start": "{key}'den başlar · sayfa {page}",
+  // {from}: ayet adresi, Türkçede ayrılma ekiyle birlikte ("2:26'dan"); ek i18n.js withAblative ile sayıya göre yazılır
+  "list.unit.start": "{from} başlar · sayfa {page}",
 
   // Sayfaya Git
   "page.dec": "Bir önceki sayfa",

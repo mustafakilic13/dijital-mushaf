@@ -2,7 +2,7 @@
 // birim listeleri, Cüz modalının sekmeleri ve etkin ayet düğmesinin işaretlenmesi. Satır metinleri ve düğme adları arayüz dilindedir
 // (t() ve surahName); listeler kurulumda bir kez doldurulur (ayet ızgaraları ilk açılışta).
 
-import { t } from "./i18n.js";
+import { t, withAblative } from "./i18n.js";
 import { syncGridStop } from "./izgara-gezintisi.js";
 import { surahLabel } from "./lookup.js";
 import { els, state } from "./state.js";
@@ -175,7 +175,7 @@ function populateUnitList(listEl, map, count, datasetAttr) {
       <span class="modal-item-num">${n}</span>
       <span class="modal-item-main">
         <span class="modal-item-arabic" lang="ar">${surahLabel(surahNum).replace(/^\d+\.\s*/, "")}</span>
-        <span class="modal-item-sub">${t("list.unit.start", { key: `${surahNum}:${ayahNum}`, page: page ?? "?" })}</span>
+        <span class="modal-item-sub">${t("list.unit.start", { from: withAblative(`${surahNum}:${ayahNum}`, Number(ayahNum)), page: page ?? "?" })}</span>
       </span>`;
     frag.appendChild(btn);
   }

@@ -49,7 +49,7 @@ import * as listeModulu from "../js/liste-gezintisi.js";
 import { setupGridNav, syncGridStop } from "../js/izgara-gezintisi.js";
 import { createModalFocus, tabbablesIn } from "../js/modal-odak.js";
 import { setupTablist } from "../js/sekme-gezintisi.js";
-import { t as translate } from "../js/i18n.js";
+import { t as translate, withAblative } from "../js/i18n.js";
 import { surahName } from "../js/surah-names.js";
 import { appSource, appImportedNames } from "./uygulama_kaynagi.mjs";
 
@@ -312,14 +312,14 @@ function makeEnv({ surah = CURRENT.surah } = {}) {
   const api = new Function(
     "els", "state", "document", "localStorage", "createModalFocus", "setupTablist", "setupListNav", "syncListStop", "listRows", "setupGridNav", "syncGridStop", "requestAnimationFrame", "setTimeout",
     "closeSurahInfoDetail", "resetTopicsModal", "goToAyah", "goToSurah", "goToJuzNum", "goToHizbNum", "goToRubNum", "goToManzilNum", "goToPage",
-    "currentJuzNumber", "currentHizbNumber", "currentRubNumber", "currentManzilNumber", "closeWordMeal", "startEzberPlayback", "startEzberOku", "startEzberYaz", "endEzberStudy", "t", "surahName",
+    "currentJuzNumber", "currentHizbNumber", "currentRubNumber", "currentManzilNumber", "closeWordMeal", "startEzberPlayback", "startEzberOku", "startEzberYaz", "endEzberStudy", "t", "surahName", "withAblative",
     code
   )(
     els, state, d, win.localStorage, createModalFocus, setupTablist, setupListNav, syncListStop, listRows, setupGridNav, syncGridStop,
     () => {}, // requestAnimationFrame: açılış animasyonu sınıfları bu testin konusu değil
     (fn) => timers.push(fn),
     () => {}, () => {}, rec("goToAyah"), rec("goToSurah"), rec("goToJuzNum"), rec("goToHizbNum"), rec("goToRubNum"), rec("goToManzilNum"), rec("goToPage"),
-    () => cur.juz, () => cur.hizb, () => cur.rub, () => cur.manzil, rec("closeWordMeal"), rec("startEzberPlayback"), rec("startEzberOku"), rec("startEzberYaz"), rec("endEzberStudy"), translate, surahName
+    () => cur.juz, () => cur.hizb, () => cur.rub, () => cur.manzil, rec("closeWordMeal"), rec("startEzberPlayback"), rec("startEzberOku"), rec("startEzberYaz"), rec("endEzberStudy"), translate, surahName, withAblative
   );
   api.setupModals();
   api.setupEzberModal();

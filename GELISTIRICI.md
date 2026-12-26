@@ -110,7 +110,7 @@ Bu bölümün kısa bir İngilizce özeti [ARCHITECTURE.md](ARCHITECTURE.md)'de:
   modülün `setup*` işlevini çağırır, ilk sayfayı gösterir; `registerServiceWorker()`.
 - `js/state.js` -- paylaşılan durum `state` ve DOM öğe tablosu `els`. Yaprak modül: hiçbir şey içe aktarmaz.
 - `js/html.js` -- `escapeHtml` (TEK kopya). Yaprak modül.
-- `js/i18n.js` -- arayüz dili (Türkçe / İngilizce): `initLanguage`, `setLang`, `t`, `applyStaticTexts`, `setupLangSwitch` (bkz. "Arayüz dili").
+- `js/i18n.js` -- arayüz dili (Türkçe / İngilizce): `initLanguage`, `setLang`, `t`, `withAblative` (Türkçe ayrılma eki), `applyStaticTexts`, `setupLangSwitch` (bkz. "Arayüz dili").
   Kütüphane modülü: yalnızca iki metin tablosunu içe aktarır.
 - `js/strings-tr.js`, `js/strings-en.js` -- iki dilin metin tabloları (`STRINGS_TR`, `STRINGS_EN`): aynı anahtarlar, aynı sırada. Hiçbir şey içe aktarmazlar.
 - `js/lang-data.js` -- dile göre ayrı JSON dosyası olan içeriğin yükleyicisi: `createLangData({ tr: "...", en: "..." })` `load` / `get` / `isReady` /
@@ -255,7 +255,8 @@ pencereleri de kullanır),
 satırının ayet sayısı `common.versecount`, aralık hata iletileri `ezber.range.*`), `js/ezber-study.js` (Ezber düğmesi `ezber.button` /
 `ezber.button.finish`, Oku / Yaz'ın ekran okuyucu duyuruları `ezber.say.*`, karşılığı olmayan ipucu `ezber.hint.none`) ve `js/modal-lists.js`
 (Sure penceresinin satırındaki ayet sayısı `common.versecount`, "ayetlerini listele" düğmesi `list.surah.expand`, ayet ızgarasının adı
-`list.surah.grid`, ayet düğmelerinin adı `common.ayahname`, Cüz / Hizb / Rub / Menzil satırları `list.unit.start`). Sure adını `js/surah-names.js`'in `surahName(kayıt, dil)` işlevi arayüz dilinde verir (İngilizce:
+`list.surah.grid`, ayet düğmelerinin adı `common.ayahname`, Cüz / Hizb / Rub / Menzil satırları `list.unit.start`; bu metnin `{from}` imine ayet adresi Türkçede ayrılma ekiyle birlikte gelir: `withAblative(metin, sayı)` eki sayının
+okunuşuna göre 'den / 'dan / 'ten / 'tan yazar, öteki dillerde ek yoktur). Sure adını `js/surah-names.js`'in `surahName(kayıt, dil)` işlevi arayüz dilinde verir (İngilizce:
 `data/surahs.json`'daki `nameSimple`, "Al-Fatihah"; Türkçe: `nameTurkish`, "Fâtiha"); Konu Fihristi, Sure Bilgisi ve Sure pencereleri ile Ezber
 seçicileri onu kullanır. `getLang()`'i ayrıca
 `js/ayah-panel.js` (konu etiketlerinin sıralaması: `localeCompare(…, dil)`) ve `js/arama.js` (aramanın popüler konu çipleri: `popularTopics`)
@@ -404,7 +405,8 @@ göstergeler olarak duruyor (`#hizb-btn-value`, `#rub-btn-value`,
 diye gizleniyor). Düğmeye dokununca
 açılan modalde dört sekme var -- Cüz (30), Hizb (60), Rub (240), Menzil (7);
 her satır numarayı, birimin başladığı sureyi ve "S:A'den başlar · sayfa N"
-bilgisini gösteriyor, dokununca o birimin ilk ayeti seçilip sayfasına gidiliyor
+bilgisini gösteriyor (ek ayet numarasının okunuşuna göre değişir: 2:26'dan,
+2:44'ten, 2:60'tan; `js/i18n.js` `withAblative`), dokununca o birimin ilk ayeti seçilip sayfasına gidiliyor
 (`goToJuzNum` / `goToHizbNum` / `goToRubNum` / `goToManzilNum`, hepsi ortak
 `goToUnitNum`'a çıkıyor). Göstergeler seçili ayetin birimini izliyor (henüz
 ayet seçilmemişse sayfanın birimini); modal açılınca geçerli birim her sekmede
@@ -3979,7 +3981,7 @@ js/sekme-gezintisi.js          Sekme listeleri (Cüz, Ezber): Sol/Sağ/Home/End 
 js/liste-gezintisi.js          Modal listeleri (Sure, Cüz/Hizb/Rub/Menzil, Ezber seçicileri): ok tuşu gezintisi + tek Tab durağı (roving tabindex), düz düğmeler (bkz. "Erişilebilirlik")
 js/izgara-gezintisi.js         Sure modalındaki ayet düğmeleri ızgarası: görsel düzene göre iki boyutlu ok tuşu gezintisi + tek Tab durağı (roving tabindex), düz düğmeler (bkz. "Erişilebilirlik")
 js/ayet-gezgini.js              Ayet gezgini: sayfadaki ayet/sure başlığı için görünmez <nav> -- klavye ve ekran okuyucu erişimi (bkz. "Erişilebilirlik")
-js/i18n.js                      Arayüz dili (Türkçe / İngilizce): seçim (initLanguage), t(), index.html'deki data-i18n işaretlerinin uygulanması, dil düğmesi bağlantısı (bkz. "Arayüz dili")
+js/i18n.js                      Arayüz dili (Türkçe / İngilizce): seçim (initLanguage), t(), Türkçe ayrılma eki (withAblative), index.html'deki data-i18n işaretlerinin uygulanması, dil düğmesi bağlantısı (bkz. "Arayüz dili")
 js/strings-tr.js                Türkçe metin tablosu (STRINGS_TR): anahtar -> metin; index.html'deki Türkçe metinle aynı olmak zorunda
 js/strings-en.js                İngilizce metin tablosu (STRINGS_EN): Türkçe tabloyla aynı anahtarlar, aynı sırada
 js/lang-data.js                 Dile göre ayrı JSON dosyası olan içeriğin yükleyicisi: createLangData({ tr, en }) -> load / get / isReady / fileFor; dosya başına önbellek, Türkçe yedek, başarısız indirme önbelleğe girmez (bkz. "Arayüz dili")
@@ -4088,7 +4090,7 @@ test/izgara_gezintisi_test.mjs     Ayet düğmeleri ızgarası: CSS'ten türetil
 test/uygulama_kaynagi.mjs         Testlerin ortak yardımcısı (test değil): uygulama modüllerinin birleşik kaynağı appSource, moduleSource, importedNames (bkz. "Modül haritası")
 test/foy_test.mjs                 Elle test föyünün tutarlılığı: kart yapısı, GELISTIRICI.md'deki ER/PW maddelerinin hepsi kapsanıyor, «...» uygulama metinleri ve `...` başvuruları kodda var, sonuç tablosu boş (Node)
 test/modul_siniri_test.mjs        Modül sınırı: import grafiği, çevrimsel gruptaki her modül İLK modül olarak yüklenebiliyor (jsdom, ayrı süreç), eksik import taraması, tek escapeHtml, app.js yalnızca açılış (Node + jsdom)
-test/i18n_test.mjs                Arayüz dili: iki tablo aynı anahtar / sıra / {ad} imleri, index.html'deki her işaret tabloda ve Türkçe tabloyla aynı, işaretsiz Türkçe metin kalmadı (yalnız JS yönetimli sekiz öğe), dil seçimi önceliği, Türkçe uygulamak DOM'u değiştirmiyor, tr -> en -> tr gidiş-dönüş, setLang / initLanguage / dil düğmesi, bağlantılar (Node + jsdom)
+test/i18n_test.mjs                Arayüz dili: iki tablo aynı anahtar / sıra / {ad} imleri, index.html'deki her işaret tabloda ve Türkçe tabloyla aynı, işaretsiz Türkçe metin kalmadı (yalnız JS yönetimli sekiz öğe), dil seçimi önceliği, Türkçe ayrılma eki, Türkçe uygulamak DOM'u değiştirmiyor, tr -> en -> tr gidiş-dönüş, setLang / initLanguage / dil düğmesi, bağlantılar (Node + jsdom)
 test/lang_data_test.mjs           Dile göre veri yükleme: createLangData sahte ağla (tek indirme, dil başına önbellek, yedek dil, başarısız indirme), wordmeal.js gerçek iki dosyayla, kablolar (Node)
 test/word_meal_en_test.mjs        İngilizce kelime meali verisi: biçim, js/wordmeal.js sözleşmesi (6236 ayet, mushaf.json'a karşı), kartlar, örnekler, betik ve belge tutarlılığı (Node)
 test/meal_en_test.mjs             İngilizce meal: biçim (6236 ayet, dipnot-işaret tutarlılığı), js/meal.js sözleşmesi (dipnot, atıf, Türkçe çıktı değişmedi), ayet paneli ve modallar, arama, betik ve belge tutarlılığı (Node)
@@ -4670,7 +4672,7 @@ yazımın kodda olduğunu) denetlemez. Kullanıcı belgesi iki dile ayrıldıkta
 `README.tr.md`'ye bağlanmayan föy, Türkçe README'de olmayan bir "README: başlık"
 kaynağı).
 
-**Arayüz dili de sınanıyor.** `test/i18n_test.mjs` (100 kontrol, ≈ 1-2 sn; Node
+**Arayüz dili de sınanıyor.** `test/i18n_test.mjs` (103 kontrol, ≈ 1-2 sn; Node
 ve jsdom), "Arayüz dili"nin sessizce bozulabilecek yerlerini bekler: Türkçe
 tablo ile `index.html` ayrışabilir (biri düzeltilir, öteki unutulur) ve "Türkçe
 arayüz değişmedi" sözü yalan olur; biri `index.html`'e işaretsiz bir Türkçe
@@ -4686,7 +4688,9 @@ işaretli öğe yalnız metin taşıyor, Türkçe metin Türkçe tabloyla aynı,
 `data-i18n*` özniteliği yok, işaretsiz Türkçe metin ya da öznitelik kalmadı
 (Arapça ve `JS_MANAGED`'daki sekiz öğe hariç; listedeki her öğenin yazan satırı
 hâlâ kodda), tablodaki her anahtar kullanılıyor, `js/` altındaki her
-`t("anahtar")` çağrısı tabloda var; (3) saf mantık: `normalizeLang` (16 girdi),
+`t("anahtar")` çağrısı tabloda var; (3) saf mantık: `withAblative` (1..999'un
+eki, sayının son okunan sözcüğünden ses kurallarıyla çıkarılan ekle aynı),
+`normalizeLang` (16 girdi),
 `detectLang` (14 durum: öncelik adres > depolanan > tarayıcı > Türkçe), `t()`
 (yedek sırası, `{ad}` doldurma, `$&` gibi dizilerin yorumlanmaması,
 `constructor` gibi prototip adlarının işlev döndürmemesi); (4) DOM'a uygulama,
@@ -4780,6 +4784,21 @@ sayfası bilinmeyen birim ("sayfa ?") ve İngilizcede Türkçe sözcük kalmadı
 değişikliğin hepsi yakalandı, 9 zararsız değişiklik (5'i İngilizce ifadenin düzeltilmesi) testi bozmadı. Gerçek Chromium'da (38 kontrol)
 Türkçe metinler ve erişilebilirlik ağacı eski sürümle birebir, 390 ve 1280 px'te pencere görüntüleri piksel olarak aynı çıktı; `?lang=en`
 İngilizce, 320 px'te taşma yok, konsol temiz.
+
+**Birim satırlarının eki ve yönü de sınanıyor.** Cüz / Hizb / Rub / Menzil
+satırlarında iki eski hata vardı: ek her sayıda "'den" yazılıyordu (337 satırın
+139'unda yanlış) ve Arapça sure adı ayet numarasıyla ekin arasında görünüyordu
+(yön karışması). Eki artık `js/i18n.js` `withAblative` sayının okunuşuna göre
+yazıyor, `.modal-item-arabic` de `unicode-bidi: isolate` ile ayrıldı.
+`test/i18n_test.mjs` 1..999'un ekini sayının son okunan sözcüğünden ayrıca
+hesaplıyor; `test/modal_liste_aria_test.mjs` Rub'un ilk beş satırını yazılı
+metinle bekliyor ve ayırma kuralını `css/style.css`'te denetliyor. 54 mutasyon
+denendi (betik depoda yok): 45 bozucu değişikliğin hepsi yakalandı, 9 zararsız
+ya da davranışı değiştirmeyen değişiklik testi bozmadı. Gerçek Chromium'da
+(64 kontrol) eski sürümde 337 satırın hepsinde ad numara ile ek arasındaydı,
+yenisinde hiçbirinde değil; 390 ve 1280 px'te sure listesi, ayet ızgarası,
+Ezber seçicisi ve arama satırı piksel olarak aynı, İngilizcede hiçbir şey
+değişmedi, 320 px'te taşma yok, konsol temiz.
 
 **Dile göre veri ve İngilizce kelime meali de sınanıyor.**
 `test/lang_data_test.mjs` (63 kontrol, ≈ 0,5 sn; Node, sahte `fetch`) "Dile göre

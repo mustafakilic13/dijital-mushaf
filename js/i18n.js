@@ -93,6 +93,19 @@ export function getLang() {
   return currentLang;
 }
 
+// The Turkish ablative suffix of a number, for "2:26'dan başlar" (starts at 2:26). It follows the last number word read aloud: the units
+// digit when it is not 0 (bir'den, iki'den, üç'ten, dört'ten, beş'ten, altı'dan, yedi'den, sekiz'den, dokuz'dan), else the tens (on'dan,
+// yirmi'den, otuz'dan, kırk'tan, elli'den, altmış'tan, yetmiş'ten, seksen'den, doksan'dan), else yüz'den. `n` is a positive integer.
+// Only Turkish has a suffix: in another language `text` is returned as it is.
+const ABLATIVE_UNITS = ["", "den", "den", "ten", "ten", "ten", "dan", "den", "den", "dan"];
+const ABLATIVE_TENS = ["", "dan", "den", "dan", "tan", "den", "tan", "ten", "den", "dan"];
+
+export function withAblative(text, n, lang = getLang()) {
+  if (lang !== "tr") return String(text);
+  const suffix = n % 10 ? ABLATIVE_UNITS[n % 10] : n % 100 ? ABLATIVE_TENS[(n % 100) / 10] : "den";
+  return `${text}'${suffix}`;
+}
+
 // Writes the texts of index.html (or any subtree) for `lang`. Returns how many texts and attributes it wrote.
 //   - data-i18n elements must hold plain text only; the whitespace around the text that the markup already has is kept.
 //   - An element that carries lang="tr" or lang="en" (the Arabic letter names read out by screen readers) follows the language.

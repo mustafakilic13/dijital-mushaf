@@ -58,7 +58,7 @@ import { JSDOM, VirtualConsole } from "jsdom";
 import axeCore from "axe-core";
 import { syncListStop } from "../js/liste-gezintisi.js";
 import { syncGridStop } from "../js/izgara-gezintisi.js";
-import { setLang, t as translate } from "../js/i18n.js";
+import { setLang, t as translate, withAblative } from "../js/i18n.js";
 import { STRINGS_TR } from "../js/strings-tr.js";
 import { surahName } from "../js/surah-names.js";
 import { appSource } from "./uygulama_kaynagi.mjs";
@@ -162,6 +162,7 @@ check('uygulama modülleri: ızgara tek yerde oluşturuluyor (className = "ayah-
   check('index.html: iki Ezber seçicisi role="group", başlığına aria-labelledby ile bağlı ("Sure Seç, grup": odak açılışta buraya geliyor)', groups.every((g) => g && g.getAttribute("role") === "group" && !!D.getElementById(g.getAttribute("aria-labelledby") || "none")));
 }
 check("css: .modal-item.active ve .ayah-chip.active kuralları duruyor (aria-current görünümün yerine değil, yanına geldi)", /\.modal-item\.active\s*\{/.test(css) && /\.ayah-chip\.active\s*\{/.test(css));
+check("css: .modal-item-arabic yön ayrımlı (unicode-bidi: isolate): arkasından rakamla başlayan alt satır Arapça adın içine karışmıyor", /\.modal-item-arabic\s*\{[^}]*\bunicode-bidi:\s*isolate;[^}]*\}/.test(css.replace(/\/\*[\s\S]*?\*\//g, "")));
 check("css: .ayah-grid[hidden] { display: none; } kuralı duruyor: kapalı ızgara erişilebilirlik ağacında olmamalı (114 ızgaranın hepsi artık adlı grup; kural bozulursa 114 boş \"<Sure> Suresi ayetleri, grup\" duyulurdu)", /\.ayah-grid\[hidden\]\s*\{\s*display:\s*none;?\s*\}/.test(css));
 
 // -- (3) Davranış (jsdom) -------------------------------------------------------------------------------------
@@ -193,7 +194,7 @@ function makeEnv({ selectedAyah = null } = {}) {
   const modalFocus = { enter() {}, restore() {}, remember() {} };
   const code = [SRC.surahLabel, SRC.populateSurahList, SRC.toggleAyahGrid, SRC.closeAllAyahGrids, SRC.setActiveAyahChip, SRC.syncAyahGridHighlight, SRC.populateUnitList, SRC.setActiveModalItem, RECITERS_SRC, BLOCK[1],
     "return { populateSurahList, toggleAyahGrid, setActiveAyahChip, syncAyahGridHighlight, populateUnitList, setActiveModalItem, populateEzberSurahPickerList, populateEzberReciterPickerList, openEzberPicker, closeEzberPicker, setEzberSurah, setEzberReciter };"].join("\n");
-  const api = new Function("els", "state", "document", "modalFocus", "syncListStop", "syncGridStop", "t", "surahName", code)(els, state, d, modalFocus, syncListStop, syncGridStop, translate, surahName);
+  const api = new Function("els", "state", "document", "modalFocus", "syncListStop", "syncGridStop", "t", "surahName", "withAblative", code)(els, state, d, modalFocus, syncListStop, syncGridStop, translate, surahName, withAblative);
   api.populateSurahList();
   api.populateUnitList(els.juzList, state.juz, 30, "juz");
   api.populateUnitList(els.hizbList, state.hizb, 60, "hizb");
@@ -686,8 +687,10 @@ for (const spec of LISTS) {
   };
   for (const [key, want] of Object.entries(trExpect)) check(`Türkçe: Sure listesinde ${key} metinleri yazıldığı gibi (ilk sapma: ${diff(tr[key], want)})`, same(tr[key], want));
   check("Türkçe: ayet düğmeleri (3, 114) '<Sure> Suresi, <N>. ayet'", [3, 114].every((s) => same(tr.chips[s], Array.from({ length: versesOf(s) }, (_, i) => `${surahs[String(s)].nameTurkish} Suresi, ${i + 1}. ayet`))));
-  check("Türkçe: Cüz/Hizb/Rub/Menzil satırları \"<sûre:ayet>'den başlar · sayfa <n>\" (hepsi)", UNITS.every(([n, , count]) => same(tr.units[n], Array.from({ length: count }, (_, i) => `${unit(n, i + 1).firstVerseKey}'den başlar · sayfa ${unit(n, i + 1).page}`))));
-  check("Türkçe: sayfası bilinmeyen birim 'sayfa ?' yazıyor", tr.missing === "3:4'den başlar · sayfa ?");
+  const trStart = (key) => withAblative(key, Number(key.split(":")[1]), "tr");
+  check("Türkçe: Cüz/Hizb/Rub/Menzil satırları \"<sûre:ayet><ek> başlar · sayfa <n>\", ek ayet sayısından (hepsi)", UNITS.every(([n, , count]) => same(tr.units[n], Array.from({ length: count }, (_, i) => `${trStart(unit(n, i + 1).firstVerseKey)} başlar · sayfa ${unit(n, i + 1).page}`))));
+  check("Türkçe: Rub satırlarında dört ek de yazıldığı gibi ('den, 'dan, 'ten, 'tan)", same(tr.units.rub.slice(0, 5), ["1:1'den başlar · sayfa 1", "2:26'dan başlar · sayfa 5", "2:44'ten başlar · sayfa 7", "2:60'tan başlar · sayfa 9", "2:75'ten başlar · sayfa 11"]));
+  check("Türkçe: sayfası bilinmeyen birim 'sayfa ?' yazıyor", tr.missing === "3:4'ten başlar · sayfa ?");
 
   setLang("en", { persist: false });
   const en = read();
@@ -698,8 +701,8 @@ for (const spec of LISTS) {
   };
   for (const [key, want] of Object.entries(enExpect)) check(`İngilizce: Sure listesinde ${key} metinleri İngilizce ad ve tablodan (ilk sapma: ${diff(en[key], want)})`, same(en[key], want));
   check("İngilizce: ayet düğmeleri (3, 114) common.ayahname, İngilizce adla", [3, 114].every((s) => same(en.chips[s], Array.from({ length: versesOf(s) }, (_, i) => translate("common.ayahname", { name: surahs[String(s)].nameSimple, n: i + 1 })))));
-  check("İngilizce: Cüz/Hizb/Rub/Menzil satırları list.unit.start, veriden sûre:ayet ve sayfa (hepsi)", UNITS.every(([n, , count]) => same(en.units[n], Array.from({ length: count }, (_, i) => translate("list.unit.start", { key: unit(n, i + 1).firstVerseKey, page: unit(n, i + 1).page })))));
-  check("İngilizce: sayfası bilinmeyen birim de list.unit.start ile '?'", en.missing === translate("list.unit.start", { key: "3:4", page: "?" }));
+  check("İngilizce: Cüz/Hizb/Rub/Menzil satırları list.unit.start, veriden sûre:ayet ve sayfa (hepsi)", UNITS.every(([n, , count]) => same(en.units[n], Array.from({ length: count }, (_, i) => translate("list.unit.start", { from: unit(n, i + 1).firstVerseKey, page: unit(n, i + 1).page })))));
+  check("İngilizce: sayfası bilinmeyen birim de list.unit.start ile '?'", en.missing === translate("list.unit.start", { from: "3:4", page: "?" }));
   {
     const written = [...en.rows, ...en.expand, ...en.groups, ...en.chips[3], ...en.chips[114], ...UNITS.flatMap(([n]) => en.units[n]), en.missing];
     const left = written.filter((v) => /ayet|Suresi|sayfa|başlar|listele/i.test(v));
