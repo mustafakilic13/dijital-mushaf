@@ -368,9 +368,9 @@ denetimde ne kadar yapılabildiğini kaydeder.
     yayımlandığı gibi, kaynak olarak QuranEnc.com ve sürüm numarası, metnin
     altında. Üç fark var: ad Arapça (QuranEnc bu çeviriyi öyle adlandırıyor),
     yayıncı adı yok (QuranEnc bu çeviri için bir yayıncı ya da çevirmen adı
-    vermiyor) ve etiketler Türkçe ("Kaynak", "Sürüm"; tefsir bölümü şimdilik
-    yalnızca Türkçe; QuranEnc'in sayfaları bu etiketleri İngilizce yazıyor,
-    açık iş 2). Satırı `js/tafsir.js` (`tafsirCreditHTML`) üretir,
+    vermiyor) ve etiketler Türkçe ("Kaynak", "Sürüm"; QuranEnc'in sayfaları bu
+    etiketleri İngilizce yazıyor, açık iş 2; İngilizce arayüzde, `?lang=en`,
+    etiketler de "Source" ve "Version" olur). Satırı `js/tafsir.js` (`tafsirCreditHTML`) üretir,
     `test/tafsir_atif_test.mjs` doğrular. Ayet panelinde metin tamdır ve atıf
     yalnızca metin varken gösterilir; arama sonuçlarında metnin yalnızca bir
     özeti (en çok ~260 karakter, aranan kelime vurgulu) görünür. Bu belgede ve
@@ -662,8 +662,9 @@ copyright information for this resource." diyordu).
    "Source: QuranEnc.com" yerine) kabul edilip edilmediğini sormak;
    QuranEnc'te yeni bir sürüm çıktığında kopyayı ve atıftaki sürümü
    (`js/tafsir.js`) güncellemek. Atıf satırı QuranEnc'in 2026-12-14 tarihli
-   yanıtındaki kalıba getirildi (bölüm 5, "Atıf"); ad, sürüm ya da etiket
-   değişirse `js/tafsir.js`'teki `credit`, iki README, bu belge ve
+   yanıtındaki kalıba getirildi (bölüm 5, "Atıf"); ad ya da sürüm değişirse
+   `js/tafsir.js`'teki `credit`, etiket değişirse dil tabloları
+   (`js/strings-tr.js`, `js/strings-en.js`), ayrıca iki README, bu belge ve
    `test/tafsir_atif_test.mjs` ile `test/lisans_test.mjs` birlikte değiştirilir.
 3. Tematik konular (Clear Quran): izin durumunu belirlemek.
 4. `audio/euzu*.mp3`: VerseByVerseQuran.com koşullarını öğrenmek; gerekirse

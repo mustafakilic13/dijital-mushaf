@@ -181,6 +181,15 @@ export const STRINGS_EN = {
   "meal.empty": "No translation was found for this verse.",
   "meal.notes": "Footnotes",
 
+  // Verse panel: tafsir (js/ayah-panel.js); the source's name on its button and the credit line's labels (js/tafsir.js; the
+  // credit line also shows in the search results). The as-Sa'di text is Turkish, so the English name says so.
+  "tafsir.label": "Tafsir",
+  "tafsir.saadi": "Tafsir al-Sa'di (Turkish)",
+  "tafsir.soon": "{name} will be added soon.",
+  "tafsir.empty": "No tafsir was found for this verse.",
+  "tafsir.credit.source": "Source:",
+  "tafsir.credit.version": "Version {version}",
+
   // Topic Index: verse panel row and topic window
   "topics.label": "Topics",
   "topics.title": "Topic",

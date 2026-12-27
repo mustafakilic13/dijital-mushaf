@@ -12,7 +12,7 @@
 // Satırın kalıbı QuranEnc'in 2026-12-14 tarihli yanıtından (İngilizce meal için; VERI_KAYNAKLARI.md bölüm 3) geliyor: çevirinin adı
 // QuranEnc'te yayımlandığı gibi, kaynak (QuranEnc.com) ve sürüm numarası, metnin yanında; İngilizce meal satırıyla (test/meal_en_test.mjs)
 // aynı kalıp. Sa'dî çevirisinin yayımlanan adı Arapça (çeviri sayfasının başlığı, 2026-12-21'de okundu) ve QuranEnc bir yayıncı ya da
-// çevirmen adı vermiyor; etiketler ("Kaynak", "Sürüm") Türkçe, çünkü tefsir bölümü şimdilik yalnızca Türkçe:
+// çevirmen adı vermiyor; etiketler arayüz dilinde (t(); Türkçede "Kaynak" ve "Sürüm", İngilizcede "Source" ve "Version"):
 //
 //   الترجمة التركية - تفسير السعدي · Kaynak: QuranEnc.com · Sürüm V1.0.0
 //
@@ -24,7 +24,9 @@
 //   (2) panel: ayah-panel.js'ten çıkarılan GERÇEK tafsirContentHTML x GERÇEK tafsir.js x GERÇEK data/tafsir-saadi.json: verideki 6236 ayetin
 //       HEPSİ için içerik == (metin varsa) metin + atıf, (yoksa) "bulunamadı" ve atıf YOK; metin BİR BİT değişmiyor (atıf satırı
 //       çıkarılınca ham metin); 1739 farklı metnin hepsinde atıf DOM'da üst düzey kardeş (açık kalmış bir etikete düşmüyor, metnin
-//       ayrıştırılması değişmiyor); "yakında eklenecek" ve veri yok yollarında atıf yok;
+//       ayrıştırılması değişmiyor); "yakında eklenecek" ve veri yok yollarında atıf yok; İngilizce arayüzde (?lang=en) aynı 1739
+//       metin lang="tr" sarmalayıcısında birebir, atıf dışında; her metin parçasının dili belli (veride işaretsiz Türkçe parçalar
+//       da var: 26:123); etiketler ve iletiler dil tablosundan;
 //   (3) kablolama (kaynak): ayah-panel.js yalnızca tafsirContentHTML'in metin dalında kullanıyor; arama.js yalnızca tefsir bölümüne
 //       veriyor ve bölüm başında (not'tan önce) basıyor; iki dosyadaki kaynak kimliği aynı;
 //   (4) arama: GERÇEK index.html x GERÇEK js/arama.js x GERÇEK meal/konu/tefsir verisi, jsdom'da: tefsir yüklenmeden / yüklenirken /
@@ -43,7 +45,8 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { JSDOM, VirtualConsole } from "jsdom";
-import { tafsirSourceIds, tafsirSourceCredit, tafsirCreditHTML, tafsirSourceLabel, isTafsirSourceAvailable, resolveTafsirText } from "../js/tafsir.js";
+import { tafsirSourceIds, tafsirSourceCredit, tafsirCreditHTML, tafsirSourceLabel, isTafsirSourceAvailable, resolveTafsirText, tafsirTextHTML } from "../js/tafsir.js";
+import { setLang, t } from "../js/i18n.js";
 import { setupArama, DEBOUNCE_MS } from "../js/arama.js";
 import { appSource, appSourceRaw, appImportedNames } from "./uygulama_kaynagi.mjs";
 
@@ -155,9 +158,11 @@ const SENTENCE = CREDIT ? `${CREDIT.name} · Kaynak: ${CREDIT.source} · Sürüm
 
   const credSrc = fnSource(tafsirSource, "tafsirCreditHTML");
   check("tafsir.js: tafsirCreditHTML bulundu", !!credSrc);
-  for (const f of ["url", "name", "nameLang", "source", "version"]) {
+  for (const f of ["url", "name", "nameLang", "source"]) {
     check(`tafsir.js: tafsirCreditHTML credit.${f} değerini escapeHtml'den geçiriyor (HTML'e kaçışsız girmiyor)`, !!credSrc && credSrc.includes(`escapeHtml(credit.${f})`));
   }
+  check("tafsir.js: sürüm numarası (credit.version) etiketiyle t()'den geçip escapeHtml'den geçiyor", !!credSrc && credSrc.includes('escapeHtml(t("tafsir.credit.version", { version: credit.version }))'));
+  check("tafsir.js: 'Kaynak:' etiketi t()'den ve escapeHtml'den geçiyor; işlevde sabit Türkçe etiket kalmadı", !!credSrc && credSrc.includes('escapeHtml(t("tafsir.credit.source"))') && !/Kaynak:|Sürüm/.test(noComments(credSrc)));
   check("tafsir.js: escapeHtml tek bir yerden (./html.js) alınıyor (yeni bir kopya yok)", /import \{ escapeHtml \} from "\.\/html\.js";/.test(tafsirSource) && !/function escapeHtml/.test(tafsirSource));
 }
 
@@ -171,15 +176,17 @@ if (!escSrc || !contentSrc) {
   console.error(`${failures} check(s) failed.`);
   process.exit(1);
 }
-const makeContent = ({ available = (id) => id === "saadi", data = DATA } = {}) =>
+const makeContent = ({ available = (id) => id === "saadi", data = DATA, label = tafsirSourceLabel } = {}) =>
   new Function(
     "isTafsirSourceAvailable",
     "tafsirSourceLabel",
     "getCachedTafsirData",
     "resolveTafsirText",
     "tafsirCreditHTML",
+    "tafsirTextHTML",
+    "t",
     `${escSrc}\n${contentSrc}\nreturn tafsirContentHTML;`
-  )(available, tafsirSourceLabel, () => data, resolveTafsirText, tafsirCreditHTML);
+  )(available, label, () => data, resolveTafsirText, tafsirCreditHTML, tafsirTextHTML, t);
 {
   const content = makeContent();
   // 2.1 verideki HER ayet: metin varsa metin + atıf; yoksa "bulunamadı" (atıfsız)
@@ -236,15 +243,59 @@ const makeContent = ({ available = (id) => id === "saadi", data = DATA } = {}) =
   check("panel: veri henüz yüklenmemişse (önbellek boş) 'bulunamadı' ve atıf YOK", pending === NOT_FOUND_HTML && !pending.includes("QuranEnc"));
   const soon = makeContent({ available: () => false })("saadi", { surah: 2, ayah: 255 });
   check("panel: kaynak henüz yoksa ('yakında eklenecek') atıf YOK", /yakında eklenecek/.test(soon) && !soon.includes("tafsir-kaynak") && !soon.includes("QuranEnc"), soon);
+  const marked = parse(makeContent({ available: () => false, label: () => "<b>x</b>" })("saadi", { surah: 2, ayah: 255 }));
+  check("panel: 'yakında' iletisine giren kaynak adı kaçışlanıyor (işaretleme diye yorumlanmıyor)", !marked.querySelector("b") && marked.textContent === "<b>x</b> yakında eklenecek.", marked.innerHTML);
   const brokenData = makeContent({ data: { "2:255": { text: "" } } })("saadi", { surah: 2, ayah: 255 });
   check("panel: metni boş girdide 'bulunamadı' ve atıf YOK", brokenData === NOT_FOUND_HTML);
+
+  // 2.5 İngilizce arayüz (?lang=en): tefsir metni Türkçe kalıyor ve lang="tr" ile işaretleniyor, atıf sarmalayıcının dışında;
+  // etiketler ve iletiler dil tablosundan (beklenenler tablodan: çevirinin sözcükleri düzeltilince test kırılmasın).
+  setLang("en", { persist: false });
+  {
+    const line = parse(tafsirCreditHTML("saadi")).firstElementChild;
+    const expected = `${CREDIT.name} · ${t("tafsir.credit.source")} ${CREDIT.source} · ${t("tafsir.credit.version", { version: CREDIT.version })}`;
+    check("İngilizce: atıf satırı tablodaki etiketlerle ('Kaynak:' / 'Sürüm' yok), ad, dili ve bağlantı aynı", line.textContent === expected && !/Kaynak:|Sürüm/.test(line.textContent) && line.querySelector("bdi").getAttribute("lang") === "ar" && line.querySelector("a").getAttribute("href") === CREDIT.url, line.textContent);
+    let wrongWrap = 0;
+    let wrongText = 0;
+    let unmarked = 0; // dili belli olmayan metin parçası (atıf satırı dışında)
+    for (const [text, key] of textAnchors) {
+      const [s, a] = key.split(":").map(Number);
+      const full = parse(content("saadi", { surah: s, ayah: a }));
+      const [wrapper, credit] = full.children;
+      if (full.childNodes.length !== 2 || wrapper.tagName !== "DIV" || wrapper.getAttribute("lang") !== "tr" || wrapper.attributes.length !== 1 || !credit.classList.contains("tafsir-kaynak")) wrongWrap++;
+      else if (wrapper.innerHTML !== parse(text).innerHTML) wrongText++;
+      const walker = SCRATCH.createTreeWalker(full, 4 /* NodeFilter.SHOW_TEXT */);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (!n.nodeValue.trim() || n.parentElement.closest(".tafsir-kaynak")) continue;
+        if (!["tr", "ar"].includes(n.parentElement.closest("[lang]")?.getAttribute("lang"))) unmarked++;
+      }
+    }
+    check(`İngilizce: 1739 metnin hepsinde içerik == lang="tr" sarmalayıcısı + atıf, atıf dışında (yanlış: ${wrongWrap})`, textAnchors.size > 0 && wrongWrap === 0);
+    check(`İngilizce: sarmalayıcının içi metnin kendi DOM'uyla birebir aynı (farklı: ${wrongText})`, wrongText === 0);
+    check(`İngilizce: tefsirin her metin parçasının dili belli (tr ya da ar), verinin kendisi söylemese de (26:123'te Türkçe cümleler işaretsiz; dili belli olmayan: ${unmarked})`, unmarked === 0);
+    const missing = content("saadi", { surah: 999, ayah: 1 });
+    check("İngilizce: 'bulunamadı' iletisi tablodan, atıf yok", parse(missing).textContent === t("tafsir.empty") && !missing.includes("tafsir-kaynak") && !missing.includes("QuranEnc"), missing);
+    const soonBox = parse(makeContent({ available: () => false })("saadi", { surah: 2, ayah: 255 }));
+    check("İngilizce: 'yakında' iletisi tablodan, içindeki kaynak adı da İngilizce; atıf yok", soonBox.textContent === t("tafsir.soon", { name: t("tafsir.saadi") }) && !soonBox.querySelector(".tafsir-kaynak"), soonBox.textContent);
+    check("İngilizce: kaynağın adı (sekme düğmesi) tablodan", tafsirSourceLabel("saadi") === t("tafsir.saadi"));
+  }
+  setLang("tr", { persist: false });
+  check("Türkçeye dönünce içerik yine birebir aynı: metin (sarmalayıcısız) + Türkçe atıf", content("saadi", { surah: 2, ayah: 255 }) === text255 + CREDIT_HTML && tafsirCreditHTML("saadi") === CREDIT_HTML && tafsirSourceLabel("saadi") === "Tefsîr-i Sa'dî");
+  check("tafsirTextHTML: kaynağın dilinde (Türkçe arayüz) ve bilinmeyen kaynakta metin olduğu gibi", tafsirTextHTML("saadi", "<p>x</p>") === "<p>x</p>" && tafsirTextHTML("yok", "<p>x</p>") === "<p>x</p>");
+  check(
+    "her kaynağın bir dili var (yeni kaynağa dili de yazılmalı: arayüz dili farklıyken metin işaretlensin)",
+    tafsirSourceIds().every((id) => ["tr", "en"].some((l) => (setLang(l, { persist: false }), tafsirTextHTML(id, "<p>x</p>") !== "<p>x</p>"))),
+    tafsirSourceIds().join()
+  );
+  setLang("tr", { persist: false });
 }
 
 // -- 3. kablolama (kaynak) --------------------------------------------------------------------------------------
 {
   check("uygulama modülleri: tafsirCreditHTML ./tafsir.js'ten alınıyor", appImportedNames("./tafsir.js").includes("tafsirCreditHTML"));
   check("uygulama modülleri: atıf yalnızca iki yerde geçiyor (içe aktarma + tafsirContentHTML'in metin dalı)", (noComments(appSourceRaw).match(/tafsirCreditHTML/g) || []).length === 2);
-  check("ayah-panel.js: tafsirContentHTML atfı yalnızca METİN varken ekliyor (return text ? text + tafsirCreditHTML(sourceId) : bulunamadı)", /return text \? text \+ tafsirCreditHTML\(sourceId\) : `<p class="word-meal-loading">Bu ayet için tefsir bulunamadı\.<\/p>`;/.test(contentSrc || ""));
+  check("ayah-panel.js: tafsirContentHTML atfı yalnızca METİN varken ekliyor (return text ? tafsirTextHTML(sourceId, text) + tafsirCreditHTML(sourceId) : bulunamadı)", /return text \? tafsirTextHTML\(sourceId, text\) \+ tafsirCreditHTML\(sourceId\) : `<p class="word-meal-loading">\$\{escapeHtml\(t\("tafsir\.empty"\)\)\}<\/p>`;/.test(contentSrc || ""));
+  check("uygulama modülleri: metin tafsirTextHTML'den yalnızca bu yolda geçiyor (içe aktarma + tafsirContentHTML'in metin dalı)", appImportedNames("./tafsir.js").includes("tafsirTextHTML") && (noComments(appSourceRaw).match(/tafsirTextHTML/g) || []).length === 2);
   check("uygulama modülleri: atıf .wm-tafsir-content'in DIŞINDA ayrıca yazılmıyor (kapanınca metinle birlikte kalksın)", !/tafsir-kaynak/.test(appSource) && !/wm-tafsir-credit/.test(appSource));
 
   check("arama.js: tafsirCreditHTML ./tafsir.js'ten alınıyor", /import \{[^}]*\btafsirCreditHTML\b[^}]*\} from "\.\/tafsir\.js";/.test(aramaSource));

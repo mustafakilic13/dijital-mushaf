@@ -32,17 +32,22 @@
 // file, per the original design.
 
 import { escapeHtml } from "./html.js";
+import { getLang, t } from "./i18n.js";
 
 const sources = {
   saadi: {
-    label: "Tefsîr-i Sa'dî",
+    // Sekme düğmesindeki ad arayüz dilinde; getter, yani modül yüklenirken değil gösterildiği anda okunur (kârî adları gibi).
+    get label() {
+      return t("tafsir.saadi");
+    },
+    lang: "tr", // metnin dili: arayüz dili farklıysa metin lang özniteliğiyle işaretlenir (tafsirTextHTML)
     file: "data/tafsir-saadi.json",
     // Türkçe metnin kaynağı: QuranEnc.com. QuranEnc şartları: içeriği DEĞİŞTİRMEDEN, yayıncıya ve kaynağa AÇIKÇA atıfla ve
     // yeniden yayımda SÜRÜM numarasını belirterek göstermek (VERI_KAYNAKLARI.md, bölüm 5). QuranEnc'in 2026-12-14 tarihli
     // yanıtı (İngilizce meal için, bölüm 3) atıf biçimini somutlaştırdı: çevirinin adı QuranEnc'te yayımlandığı gibi, kaynak
     // olarak "QuranEnc.com" ve sürüm numarası, metnin yanında. İngilizce meal satırı (js/meal.js ENGLISH_CREDIT) bu kalıpta;
-    // Sa'dî satırının da aynı kalıba getirilmesini proje sahibi 2026-12-21'de istedi. Etiketler ("Kaynak", "Sürüm") Türkçe:
-    // tefsir bölümü şimdilik yalnızca Türkçe; tefsir bölümü dile göre yazılmaya başlayınca etiketler de t()'ye geçer.
+    // Sa'dî satırının da aynı kalıba getirilmesini proje sahibi 2026-12-21'de istedi. Etiketler arayüz dilinde (t()): Türkçede
+    // "Kaynak" ve "Sürüm", İngilizcede QuranEnc'in sayfalarındaki gibi "Source" ve "Version".
     //  - `name`: QuranEnc'in bu çeviri için yayımladığı ad (çeviri sayfasının başlığı ve ana başlığı, 2026-12-21'de okundu):
     //    Arapça, "الترجمة التركية - تفسير السعدي" ("Türkçe çeviri - Sa'dî tefsiri"). `nameLang` bu adın dili: satırda lang
     //    özniteliği olur (ekran okuyucu adı Arapça okusun). QuranEnc bu çeviri için bir yayıncı ya da çevirmen adı vermiyor,
@@ -74,6 +79,16 @@ export function tafsirSourceLabel(id) {
   return sources[id] ? sources[id].label : id;
 }
 
+// The text of source `id` as HTML for display. Its language is the source's (Turkish for as-Sa'di) whatever the interface
+// language is, so under another interface language the whole text is wrapped in lang="…" and a screen reader reads it with
+// that language's voice (WCAG 3.1.2). The data's own lang attributes do not cover all of it: in one entry (26:123) some
+// Turkish sentences sit outside every marked element. Under the source's own language the HTML comes back as it is. The text
+// itself is not changed either way.
+export function tafsirTextHTML(id, html) {
+  const lang = sources[id] && sources[id].lang;
+  return lang && lang !== getLang() ? `<div lang="${escapeHtml(lang)}">${html}</div>` : html;
+}
+
 // Kaynağın atıf bilgisi ({ name, nameLang, source, url, version }); atıfı olmayan/bilinmeyen kaynak için null. Kopya
 // dönüyor: çağıran sabiti değiştiremez.
 export function tafsirSourceCredit(id) {
@@ -88,6 +103,8 @@ export function tafsirSourceCredit(id) {
 //
 //   الترجمة التركية - تفسير السعدي · Kaynak: QuranEnc.com · Sürüm V1.0.0
 //
+// (Türkçe arayüzde; etiketler arayüz dilinde, İngilizcede "Source:" ve "Version".)
+//
 // Ad kendi dilinde işaretli (<bdi lang="ar">: ekran okuyucu Arapça okur; bdi yönü kendi içeriğinden belirler, çevreleyen
 // Türkçe satırın yönü değişmez). "QuranEnc.com" çevirinin QuranEnc sayfasına bağlanır; "Kaynak: " etiketi ve sürüm bağlantının
 // dışında. Bağlantı yeni sekmede açılıyor (rel="noopener noreferrer"): kullanıcı okuduğu ayetin başından ayrılmasın.
@@ -95,9 +112,9 @@ export function tafsirCreditHTML(id) {
   const credit = tafsirSourceCredit(id);
   if (!credit) return "";
   return (
-    `<p class="tafsir-kaynak"><bdi lang="${escapeHtml(credit.nameLang)}">${escapeHtml(credit.name)}</bdi> · Kaynak: ` +
+    `<p class="tafsir-kaynak"><bdi lang="${escapeHtml(credit.nameLang)}">${escapeHtml(credit.name)}</bdi> · ${escapeHtml(t("tafsir.credit.source"))} ` +
     `<a href="${escapeHtml(credit.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(credit.source)}</a> · ` +
-    `Sürüm ${escapeHtml(credit.version)}</p>`
+    `${escapeHtml(t("tafsir.credit.version", { version: credit.version }))}</p>`
   );
 }
 

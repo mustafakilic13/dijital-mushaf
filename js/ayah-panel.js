@@ -24,6 +24,7 @@ import {
   tafsirCreditHTML,
   tafsirSourceIds,
   tafsirSourceLabel,
+  tafsirTextHTML,
 } from "./tafsir.js";
 import { openTopicsModal, topicChipHTML } from "./topics-modal.js";
 import { getTopicsIndex, isTopicsDataReady, loadTopicsData } from "./topics.js";
@@ -202,7 +203,7 @@ function ayahPanelBodyHTML(ayah) {
       ${renderMealHTML(mealText, mealNotes)}
     </div>
     <div class="wm-section">
-      <div class="wm-section-label">Tefsir</div>
+      <div class="wm-section-label">${escapeHtml(t("tafsir.label"))}</div>
       <div class="wm-tafsir-tabs">${tafsirTabsHTML}</div>
       <div class="wm-tafsir-panel">
         <div class="wm-tafsir-panel-inner">
@@ -220,7 +221,7 @@ function loadingHTML() {
 
 function tafsirContentHTML(sourceId, ayah) {
   if (!isTafsirSourceAvailable(sourceId)) {
-    return `<p class="word-meal-loading">${escapeHtml(tafsirSourceLabel(sourceId))} yakında eklenecek.</p>`;
+    return `<p class="word-meal-loading">${escapeHtml(t("tafsir.soon", { name: tafsirSourceLabel(sourceId) }))}</p>`;
   }
   // deliberately NOT escaped -- the source data's own <p>/<div>/<span
   // class="..."> markup (colors, emphasis) is meant to reach the page as
@@ -229,7 +230,7 @@ function tafsirContentHTML(sourceId, ayah) {
   // Kaynağa atıf (QuranEnc.com şartı, bkz. tafsir.js) metnin ALTINA ayrı bir <p> olarak ekleniyor; metin değişmiyor.
   // Yalnızca metin varken: "bulunamadı"/"yakında" ekranlarında gösterilecek bir tefsir yok, atıf da yok. Atıf
   // .wm-tafsir-content'in İÇİNDE, yani panel kapanınca metinle birlikte DOM'dan kalkıyor (clearTafsirContent).
-  return text ? text + tafsirCreditHTML(sourceId) : `<p class="word-meal-loading">Bu ayet için tefsir bulunamadı.</p>`;
+  return text ? tafsirTextHTML(sourceId, text) + tafsirCreditHTML(sourceId) : `<p class="word-meal-loading">${escapeHtml(t("tafsir.empty"))}</p>`;
 }
 
 // Sekme düğmelerinin durumu tek yerden, wm.tafsirActive'den türetiliyor: görünen hâl (.active) ile

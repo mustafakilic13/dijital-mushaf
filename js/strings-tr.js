@@ -182,6 +182,15 @@ export const STRINGS_TR = {
   "meal.empty": "Bu ayet için meal bulunamadı.",
   "meal.notes": "Dipnotlar",
 
+  // Ayet paneli: tefsir (js/ayah-panel.js); kaynağın düğmedeki adı ve atıf satırının etiketleri (js/tafsir.js; atıf satırı arama
+  // sonuçlarında da görünür)
+  "tafsir.label": "Tefsir",
+  "tafsir.saadi": "Tefsîr-i Sa'dî",
+  "tafsir.soon": "{name} yakında eklenecek.",
+  "tafsir.empty": "Bu ayet için tefsir bulunamadı.",
+  "tafsir.credit.source": "Kaynak:",
+  "tafsir.credit.version": "Sürüm {version}",
+
   // Konu Fihristi: ayet paneli satırı ve konu penceresi
   "topics.label": "Konular",
   "topics.title": "Konu",

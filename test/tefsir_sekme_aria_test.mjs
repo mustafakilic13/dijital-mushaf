@@ -34,6 +34,7 @@
 //       duruyor; transitionend ile ve 400 ms yedek zamanlayıcıyla bitince kalkıyor), yeniden açma, ilk açılışta veri bekleme, veri gelirken
 //       kapatma, aynı karede çift tıklama, kapanırken yeniden açma, kapat-aç-kapat (eski kapanışın temizliği yeni kapanışı bozmuyor),
 //       iki kaynak arasında geçiş (aynı anda en çok bir düğme expanded), geçiş sırasında geri dönme; birkaç senaryo GERÇEK zamanlayıcıyla;
+//       İngilizce arayüzde (?lang=en) bölüm adı ve düğme tablodan, metin lang="tr" sarmalayıcısında, atıf satırı dışında;
 //   (3) 50 rastgele (tohumlu) tıklama/zaman/veri dizisi: her adımda aria-expanded == .active == (wm.tafsirActive === id), en çok bir düğme
 //       expanded, "panel açık ama içerik boş" yok; sonunda (her şey bitince) kapalıysa panel kapalı ve metin yok, açıksa panel açık ve metin dolu;
 //   (4) dolu işaretlemenin axe-core yapısal taraması (kapalı ve açık durumda).
@@ -48,8 +49,8 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { JSDOM, VirtualConsole } from "jsdom";
 import axeCore from "axe-core";
-import { tafsirSourceIds, tafsirSourceLabel, isTafsirSourceAvailable, resolveTafsirText, tafsirCreditHTML } from "../js/tafsir.js";
-import { t } from "../js/i18n.js";
+import { tafsirSourceIds, tafsirSourceLabel, isTafsirSourceAvailable, resolveTafsirText, tafsirCreditHTML, tafsirTextHTML } from "../js/tafsir.js";
+import { setLang, t } from "../js/i18n.js";
 import { appSource } from "./uygulama_kaynagi.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -142,7 +143,7 @@ check("veri: beklenen içerik atıf satırını da taşıyor (QuranEnc.com)", EX
 
 const DEP_NAMES = [
   "state", "console", "setTimeout", "requestAnimationFrame",
-  "tafsirSourceIds", "tafsirSourceLabel", "isTafsirSourceAvailable", "isTafsirDataReady", "getCachedTafsirData", "loadTafsirData", "resolveTafsirText", "tafsirCreditHTML",
+  "tafsirSourceIds", "tafsirSourceLabel", "isTafsirSourceAvailable", "isTafsirDataReady", "getCachedTafsirData", "loadTafsirData", "resolveTafsirText", "tafsirCreditHTML", "tafsirTextHTML",
   "ayahRawWords", "buildWordMealCards", "getCachedWordMealData", "getMealText", "getMealNotes", "getCachedMealData", "ayahTopicsRowHTML", "renderWordMealCardsHTML", "renderMealHTML",
   "t",
 ];
@@ -209,6 +210,7 @@ function makeEnv({ sources = "real", dataReady = true, realTimers = false } = {}
     loadTafsirData: () => new Promise((resolve) => fetches.push(() => { ready = true; resolve(DATA); })),
     resolveTafsirText,
     tafsirCreditHTML,
+    tafsirTextHTML,
     ayahRawWords: () => [],
     buildWordMealCards: () => [],
     getCachedWordMealData: () => null,
@@ -218,7 +220,7 @@ function makeEnv({ sources = "real", dataReady = true, realTimers = false } = {}
     ayahTopicsRowHTML: () => "",
     renderWordMealCardsHTML: () => "",
     renderMealHTML: (text) => `<p>${text}</p>`,
-    t, // the real i18n.js t(): ayahPanelBodyHTML writes the "Kelime Meali" label through it
+    t, // the real i18n.js t(): the panel writes its section labels, messages and source names through it
   };
   const api = factory(...DEP_NAMES.map((n) => deps[n]));
   bodyEl.innerHTML = api.ayahPanelBodyHTML(AYAH);
@@ -301,6 +303,7 @@ function settledProblems(env) {
   const env = makeEnv();
   const tabs = env.tabs();
   check("ilk durum: gerçek kaynak listesiyle tek tefsir düğmesi (Sa'dî)", tabs.length === 1 && tabs[0].dataset.tafsirId === "saadi" && tabs[0].textContent.trim() === "Tefsîr-i Sa'dî");
+  check("ilk durum: bölümün adı 'Tefsir'", [...env.bodyEl.querySelectorAll(".wm-section-label")].some((x) => x.textContent === "Tefsir"));
   check('ilk durum: düğme aria-expanded="false" (ekran okuyucu baştan "daraltılmış" desin)', expandedOf(env) === "false");
   check("ilk durum: .active yok, panel kapalı, içerik boş", !activeOf(env) && !isOpen(env) && env.content().innerHTML === "");
   check("ilk durum: düğmenin öznitelikleri tam olarak type/class/data-tafsir-id/aria-expanded (başka aria-* ya da role yok)", [...tabs[0].attributes].map((a) => a.name).sort().join() === "aria-expanded,class,data-tafsir-id,type");
@@ -579,6 +582,30 @@ for (const dataReady of [false, true]) {
   env.close();
 }
 
+// S14: İngilizce arayüz (?lang=en): bölüm adı ve düğme dil tablosundan; tefsir metni Türkçe kalıyor, ekran okuyucu Türkçe okusun
+// diye lang="tr" sarmalayıcısında; atıf satırı (etiketleri İngilizce) sarmalayıcının dışında ve sonda. Beklenenler tablodan.
+{
+  setLang("en", { persist: false });
+  const env = makeEnv();
+  const labels = [...env.bodyEl.querySelectorAll(".wm-section-label")].map((x) => x.textContent);
+  check("İngilizce arayüz: tefsir bölümünün adı ve düğme tablodan", labels.includes(t("tafsir.label")) && env.tabs().map((b) => b.textContent.trim()).join("|") === t("tafsir.saadi"));
+  env.click("saadi");
+  await env.clock.advance(16);
+  const content = env.content();
+  const [wrapper, credit] = content.children;
+  check(
+    'İngilizce arayüz: içerik == lang="tr" sarmalayıcısı + atıf satırı (atıf sarmalayıcıya düşmüyor)',
+    content.childNodes.length === 2 && wrapper.tagName === "DIV" && wrapper.getAttribute("lang") === "tr" && credit.classList.contains("tafsir-kaynak") && !wrapper.querySelector(".tafsir-kaynak")
+  );
+  check("İngilizce arayüz: metin aynı tefsir metni, altında İngilizce etiketli atıf ('Kaynak:'/'Sürüm' yok)", textOf(env) === textOfHTML(EXPECTED_HTML + tafsirCreditHTML("saadi")) && credit.textContent.includes(t("tafsir.credit.source")) && !/Kaynak:|Sürüm/.test(credit.textContent));
+  env.click("saadi");
+  await env.clock.advance(500);
+  check("İngilizce arayüz: kapatınca metin sarmalayıcısıyla birlikte DOM'dan kalkıyor", !isOpen(env) && content.innerHTML === "" && expandedOf(env) === "false");
+  check("İngilizce arayüz: hata yok", env.errors.length === 0);
+  env.close();
+  setLang("tr", { persist: false });
+}
+
 // -- (3) Rastgele (tohumlu) tıklama/zaman/veri dizileri -------------------------------------------------------
 function rng(seed) {
   let a = seed >>> 0;
@@ -669,5 +696,5 @@ if (failures) {
   console.error(`\n${failures} check(s) failed.`);
   process.exit(1);
 } else {
-  console.log("All checks passed (tefsir sekme düğmesi: aria-expanded işareti ve .active ile tutarlılığı, kapanış bitince metnin DOM'dan kalkması, aynı karede çift tıklama, veri gelirken kapatma, iki kaynak arasında geçiş, rastgele diziler, axe-core).");
+  console.log("All checks passed (tefsir sekme düğmesi: aria-expanded işareti ve .active ile tutarlılığı, kapanış bitince metnin DOM'dan kalkması, aynı karede çift tıklama, veri gelirken kapatma, iki kaynak arasında geçiş, İngilizce arayüz, rastgele diziler, axe-core).");
 }
