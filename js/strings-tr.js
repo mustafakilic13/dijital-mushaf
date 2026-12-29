@@ -13,6 +13,7 @@ export const STRINGS_TR = {
   "doc.title": "Mushaf — Dijital Kur'an-ı Kerim",
   "doc.description": "Digital Khatt V2 mushaf dizgisiyle birebir sayfa görünümlü Kur'an-ı Kerim okuyucu.",
   "loading.text": "Mushaf yükleniyor…",
+  "loading.error": "Yükleme hatası: {message}",
 
   // Birimler: üst çubuk ve Cüz sekmeleri
   "unit.juz": "Cüz",

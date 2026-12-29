@@ -11,6 +11,7 @@ export const STRINGS_EN = {
   "doc.title": "Mushaf — Digital Qur'an",
   "doc.description": "A Qur'an reader that shows the mushaf page for page, typeset with Digital Khatt V2.",
   "loading.text": "Loading the Mushaf…",
+  "loading.error": "Loading error: {message}",
 
   // Units: top bar and Juz tabs
   "unit.juz": "Juz",

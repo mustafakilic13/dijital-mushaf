@@ -9,7 +9,7 @@ import { ayahArabicText, ayahRawWordsAnywhere } from "./ayah-panel.js";
 import { buildPageLookups, loadHarfBuzzAndFont, loadJSON } from "./data-load.js";
 import { setupEzberModal } from "./ezber-modal.js";
 import { setupEzberReveal, setupEzberYazKeyboard } from "./ezber-study.js";
-import { initLanguage } from "./i18n.js";
+import { initLanguage, t } from "./i18n.js";
 import { loadMealData } from "./meal.js";
 import { closeModal, openModal, setupModals } from "./modals.js";
 import { setupNav } from "./page-nav.js";
@@ -71,7 +71,7 @@ async function main() {
       closeModal: () => closeModal(els.aramaModal),
       nav: { goToAyah, goToSurah, goToJuz: goToJuzNum, goToPage, openTopic: openTopicsModal },
       // Arama meal metnini şimdilik yalnızca Türkçe dosyadan arıyor: İngilizce metnin (QuranEnc) atıf satırı arama sonuçlarında
-      // henüz yok ve İngilizce arama (diyakritik katlama, arayüz metinleri) ayrı bir yama; bkz. VERI_KAYNAKLARI.md bölüm 3.
+      // henüz yok ve İngilizce arama (diyakritik katlama) ayrı bir yama; bkz. VERI_KAYNAKLARI.md bölüm 3.
       loadMealData: () => loadMealData("tr"),
       loadWordMealData,
       loadTopicsData,
@@ -89,7 +89,7 @@ async function main() {
     els.loading.classList.add("hidden");
   } catch (err) {
     console.error(err);
-    els.loading.textContent = "Yükleme hatası: " + err.message;
+    els.loading.textContent = t("loading.error", { message: err.message });
   }
 }
 

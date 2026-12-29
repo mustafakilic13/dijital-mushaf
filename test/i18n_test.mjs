@@ -22,13 +22,15 @@
 //       İngilizcede tüm işaretler İngilizce ve kalan Türkçe harf yok, JS yönetimli öğelere dokunulmuyor, harf adı lang'ı dili
 //       izliyor; setLang (html lang, olay, depolama, bozuk depolama), initLanguage (öncelik, ?lang= kalıcı değil, bozuk/eksik
 //       ortam), setupLangSwitch (bağlama, tek seferlik, aria-pressed);
-//   (5) Bağlantılar: app.js, sw.js, test yardımcısı, kütüphane modülü kuralları, belgeler;
+//   (5) Bağlantılar: app.js (açılış hatası iletisi dahil: gerçek main(), jsdom, ayrı süreç), sw.js, test yardımcısı, kütüphane modülü
+//       kuralları, belgeler;
 //   (6) Yardımcıların kendi sınamaları (işaretsiz metin tarayıcısı, t() anahtarı çıkarıcısı): denetimler vakumlu değil.
 // Başarısız olursa ileti, neyin düzeltileceğini söyler.
 //
 // NOT: bunlar mantık ve tutarlılık denetimleridir; İngilizce metnin kalitesini (anlam, ton, terim seçimi) ve gerçek ekran
 // okuyucudaki okunuşu denetlemez: onlar için insan gözü gerekir (bkz. TEST_FOYU.md).
 
+import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -482,10 +484,55 @@ const textMarked = [...D.querySelectorAll("[data-i18n]")];
 }
 
 // ---- 5. Bağlantılar ------------------------------------------------------------------------------------------------------------
+// app.js içe aktarılınca main() çalışır; burada veri istekleri reddedilir (ağ yok) ve catch dalı #loading'e yazar. Her dil ayrı
+// süreçte: modül durumu (seçili dil, önbelleğe alınan öğeler) temiz başlar.
+const STARTUP_FAILURE_CHILD = `
+import fs from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+const { JSDOM } = await import("jsdom");
+const [rootDir, query] = process.argv.slice(1);
+const dom = new JSDOM(fs.readFileSync(path.join(rootDir, "index.html"), "utf8"), { url: "http://localhost/" + query, pretendToBeVisual: true });
+const w = dom.window;
+const def = (k, v) => Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true });
+def("window", w);
+for (const k of ["document", "navigator", "location", "localStorage"]) def(k, w[k]);
+def("fetch", () => Promise.reject(new TypeError("Failed to fetch")));
+w.createHarfBuzz = () => new Promise(() => {});
+await import(pathToFileURL(path.join(rootDir, "js", "app.js")).href);
+await new Promise((r) => setTimeout(r, 30));
+const el = w.document.getElementById("loading");
+process.stdout.write(JSON.stringify({ text: el.textContent, hidden: el.classList.contains("hidden") }));
+process.exit(0);
+`;
+function startupFailure(query) {
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, ["--input-type=module", "-e", STARTUP_FAILURE_CHILD, ROOT, query], { cwd: TEST_DIR, stdio: ["ignore", "pipe", "pipe"] });
+    let out = "";
+    let err = "";
+    const timer = setTimeout(() => child.kill("SIGKILL"), 60_000);
+    child.stdout.on("data", (d) => (out += d));
+    child.stderr.on("data", (d) => (err += d));
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      let got = null;
+      try {
+        got = JSON.parse(out);
+      } catch {
+        got = null;
+      }
+      resolve({ code, got, err: err.trim().split("\n").slice(0, 6).join(" ¶ ") });
+    });
+  });
+}
 {
   const NEW_FILES = ["i18n.js", "strings-en.js", "strings-tr.js"];
   const appJs = read("js", "app.js");
-  check(`app.js: initLanguage içe aktarılıyor ve main()'in İLK işi (try'dan önce, yüklemeden önce) olarak çağrılıyor`, /^import \{ initLanguage \} from "\.\/i18n\.js";$/m.test(appJs) && /async function main\(\) \{\s*initLanguage\(\);/.test(appJs));
+  check(`app.js: initLanguage içe aktarılıyor ve main()'in İLK işi (try'dan önce, yüklemeden önce) olarak çağrılıyor`, /^import \{[^}]*\binitLanguage\b[^}]*\} from "\.\/i18n\.js";$/m.test(appJs) && /async function main\(\) \{\s*initLanguage\(\);/.test(appJs));
+  // Açılış başarısız olursa main()'in catch dalı yükleme ekranına iletiyi yazar: gerçek main() üzerinde, iki dilde.
+  const [failTr, failEn] = await Promise.all([startupFailure(""), startupFailure("?lang=en")]);
+  check('app.js: açılış hatası Türkçe arayüzde değişmedi ("Yükleme hatası: …") ve yükleme ekranı görünür kalıyor', failTr.code === 0 && failTr.got?.text === "Yükleme hatası: Failed to fetch" && failTr.got.hidden === false, `çıkış ${failTr.code}: ${json(failTr.got)} ${failTr.err}`);
+  check("app.js: ?lang=en ile açılış hatası İngilizce (loading.error)", failEn.code === 0 && failEn.got?.text === String(EN("loading.error")).replace("{message}", "Failed to fetch") && failEn.got.hidden === false, `çıkış ${failEn.code}: ${json(failEn.got)} ${failEn.err}`);
   const sw = read("sw.js");
   const swMissing = NEW_FILES.filter((f) => !sw.includes(`"js/${f}"`));
   check(`sw.js: PRECACHE_URLS'te ${NEW_FILES.map((f) => `js/${f}`).join(", ")} (çevrimdışı açılışta tablolar da gelsin; eksik: ${swMissing.join(", ") || "yok"})`, swMissing.length === 0);
