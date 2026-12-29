@@ -242,7 +242,7 @@ check("match: 'Ihlas' (büyük I) da bulur", matcher.match(tokenize("Ihlas"))[0]
 check("match: alt dize ('imran') Âl-i İmrân'ı getirir", matcher.match(tokenize("imran")).some((r) => r.surah === 3));
 check("match: iki terim VE ('al baqarah')", matcher.match(tokenize("al baqarah"))[0].surah === 2);
 check("match: boş terim -> []", matcher.match([]).length === 0);
-check("versesCount / label", matcher.versesCount(2) === 286 && matcher.label(2) === "Bakara");
+check("versesCount (olmayan sure 0)", matcher.versesCount(2) === 286 && matcher.versesCount(999) === 0);
 
 // -- parseSearchQuery ------------------------------------------------------------------
 const P = (q) => parseSearchQuery(q, matcher);
@@ -261,14 +261,11 @@ check("boşluklu ad: ali imran 5", eq(jumpsOf("ali imran 5"), [ay(3, 5)]));
 check("İngilizce ad: al-baqarah 255", eq(jumpsOf("al-baqarah 255"), [ay(2, 255)]));
 check("Arapça ad: البقرة 255", eq(jumpsOf("البقرة 255"), [ay(2, 255)]));
 check("yasin 12 -> 36:12", eq(jumpsOf("yasin 12"), [ay(36, 12)]));
-check("sure uzunluğunu aşan ayet -> sureye, ipucuyla", (() => {
-  const j = jumpsOf("2:300");
-  return j.length === 1 && j[0].type === "surah" && j[0].surah === 2 && /286 ayettir/.test(j[0].hint);
-})());
-check("ayet 0 -> sureye", (() => {
-  const j = jumpsOf("2:0");
-  return j.length === 1 && j[0].type === "surah" && j[0].surah === 2;
-})());
+// Uyarı metni arayüzde (js/arama.js) dile göre yazılıyor; ayrıştırıcı yalnız işareti veriyor.
+check("sure uzunluğunu aşan ayet -> sureye, outOfRange işaretiyle (metin taşımadan)", eq(jumpsOf("2:300"), [{ type: "surah", surah: 2, outOfRange: true }]));
+check("ayet 0 -> sureye, outOfRange", eq(jumpsOf("2:0"), [{ type: "surah", surah: 2, outOfRange: true }]));
+check("adla verilen aşan ayet de aynı ('yasin 90')", eq(jumpsOf("yasin 90"), [{ type: "surah", surah: 36, outOfRange: true }]));
+check("aşmayan sorgularda outOfRange yok", ["yasin suresi", "36. sure", "12", "2:286"].every((q) => jumpsOf(q).every((j) => !("outOfRange" in j))));
 check("115:1 (olmayan sure) -> hedef yok, metin terimi de yok", (() => {
   const p = P("115:1");
   return p.jumps.length === 0 && p.terms.length === 0;

@@ -514,7 +514,7 @@ const textMarked = [...D.querySelectorAll("[data-i18n]")];
   check(`GELISTIRICI.md: "## Arayüz dili" bölümü var ve ${devWant.join(", ")} anılıyor (eksik: ${devWant.filter((x) => !devSection.includes(x)).join(", ") || "yok"})`, devSection !== "" && devWant.every((x) => devSection.includes(x)));
   // Bölüm "t() kullanan modüller"i sayıyla ve adlarıyla söylüyor: koda bakılıp doğrulanır (yeni bir modül t() alınca belge de güncellensin).
   const tUsers = fs.readdirSync(path.join(ROOT, "js")).filter((f) => f.endsWith(".js") && f !== "i18n.js" && !/^strings-/.test(f) && /(?<![\w.$])t\(/.test(read("js", f).replace(/^\s*\/\/.*$/gm, ""))).sort();
-  const TR_NUMBER = { 6: "altı", 7: "yedi", 8: "sekiz", 9: "dokuz", 10: "on", 11: "on bir", 12: "on iki", 13: "on üç" };
+  const TR_NUMBER = { 6: "altı", 7: "yedi", 8: "sekiz", 9: "dokuz", 10: "on", 11: "on bir", 12: "on iki", 13: "on üç", 14: "on dört", 15: "on beş", 16: "on altı" };
   const flatSection = devSection.replace(/\s+/g, " ");
   const tMissing = tUsers.filter((f) => !flatSection.includes(`js/${f}`));
   check(`GELISTIRICI.md "Arayüz dili": t() çağıran ${tUsers.length} modülün sayısı ("Şimdilik ${TR_NUMBER[tUsers.length]} modül \`t()\` kullanıyor") ve adları doğru (eksik ad: ${tMissing.join(", ") || "yok"})`, tMissing.length === 0 && flatSection.includes(`Şimdilik ${TR_NUMBER[tUsers.length]} modül \`t()\` kullanıyor`));

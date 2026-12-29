@@ -308,7 +308,7 @@ const makeContent = ({ available = (id) => id === "saadi", data = DATA, label = 
   const idApp = /loadTafsirData: \(\) => loadTafsirData\("([\w-]+)"\)/.exec(appSource);
   check("kaynak kimliği: arama.js'in TAFSIR_SOURCE_ID'si, app.js'in aramaya bağladığı loadTafsirData kimliğiyle aynı", !!idArama && !!idApp && idArama[1] === idApp[1] && idArama[1] === "saadi", `${idArama && idArama[1]} / ${idApp && idApp[1]}`);
   check("kaynak kimliği: o kimlik gerçekten tafsir.js'te tanımlı ve atfı var", !!idArama && tafsirSourceIds().includes(idArama[1]) && !!tafsirSourceCredit(idArama[1]));
-  check("arama.js: tefsir özetinin metni yine yalnızca markTafsirLanguages(snippetHTML(...)) ile kuruluyor (atıf özete karışmıyor)", /<span class="arama-snippet">\$\{markTafsirLanguages\(snippetHTML\(plain, terms, \{ maxLen: 260, lead: 80 \}\)\)\}<\/span>/.test(aramaSource));
+  check("arama.js: tefsir özetinin metni yine yalnızca markTafsirLanguages(snippetHTML(...)) ile kuruluyor (atıf özete karışmıyor)", /<span class="arama-snippet"\$\{searchedTextLang\(\)\}>\$\{markTafsirLanguages\(snippetHTML\(plain, terms, \{ maxLen: 260, lead: 80 \}\)\)\}<\/span>/.test(aramaSource));
 }
 
 // -- 4. arama sonuçları: gerçek index.html x gerçek arama.js x gerçek veri ----------------------------------------

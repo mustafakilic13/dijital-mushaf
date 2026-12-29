@@ -26,6 +26,9 @@
 // Konular/Kelime meali ikincil kaynaklar: yüklenemezse sessizce atlanır,
 // meal (birincil) ve tefsir (kullanıcı istedi) yüklenemezse hata notu gösterilir.
 //
+// Dil: modülün yazdığı metinler dil tablosunda (search.*), sure adları arayüz dilinde (surahName). Aranan meal ve
+// tefsir ise Türkçe; başka bir arayüz dilinde onları gösteren elemanlar lang="tr" alır (bkz. searchedTextLang).
+//
 // Neden bottom-sheet ve neden yeni bir "tam ekran" değil: uygulamadaki
 // bütün modaller .modal-sheet; arama da aynı kalıpta, yalnızca daha uzun
 // (mobilde neredeyse tüm ekran). Ekran klavyesi açılınca sheet'in alt
@@ -54,7 +57,8 @@ import {
   removeRecentQuery,
 } from "./search.js";
 import { escapeHtml } from "./html.js";
-import { getLang } from "./i18n.js";
+import { getLang, t } from "./i18n.js";
+import { surahName } from "./surah-names.js";
 import { buildWordMealCards } from "./wordmeal.js";
 import { markTafsirLanguages, tafsirCreditHTML } from "./tafsir.js";
 
@@ -85,6 +89,17 @@ const ICON = {
   x: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   chevron: '<svg class="arama-go" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 };
+
+// İngilizcede 1 için tekil yazılıyor, Türkçede sayı ne olursa olsun yazım aynı. Anahtarlar harf harf yazılı (sayıdan
+// kurulmuyor) ki test/i18n_test.mjs hangilerinin kullanıldığını görebilsin.
+const countText = (n) => (n === 1 ? t("search.count.one", { n }) : t("search.count.other", { n }));
+const versesText = (n) => (n === 1 ? t("search.verses.one", { n }) : t("search.verses.other", { n }));
+
+// Aramanın okuduğu meal ve tefsir, arayüz dili ne olursa olsun Türkçe (app.js, loadMealData("tr") veriyor; tefsir
+// TAFSIR_SOURCE_ID). Başka bir arayüz dilinde onların metnini gösteren eleman lang="tr" almalı, yoksa ekran okuyucu
+// Türkçe metni arayüz dilinin sesiyle okur (WCAG 3.1.2).
+const SEARCHED_TEXT_LANG = "tr";
+const searchedTextLang = () => (getLang() === SEARCHED_TEXT_LANG ? "" : ` lang="${SEARCHED_TEXT_LANG}"`);
 
 function loadRecent(storage) {
   try {
@@ -158,6 +173,9 @@ export function setupArama(deps) {
     recent: loadRecent(storage),
   };
 
+  // Sure adı arayüz dilinde (surah-names.js); eşleştirme (createSurahMatcher) yine bütün adları tanıyor.
+  const nameOf = (surah) => surahName(deps.getSurahs()[String(surah)]);
+
   // -- veri ---------------------------------------------------------------
   const meal = lazy(deps.loadMealData, (data) => {
     const index = buildTextIndex(mealEntries(data));
@@ -208,48 +226,54 @@ export function setupArama(deps) {
   function homeHTML() {
     let html = "";
     if (st.recent.length) {
-      html += sectionHead("Son aramalar", "", `<button type="button" class="arama-link" data-act="clear-recent">Temizle</button>`);
+      html += sectionHead(t("search.recent.title"), "", `<button type="button" class="arama-link" data-act="clear-recent">${esc(t("search.recent.clear"))}</button>`);
       for (const q of st.recent) {
         html +=
           `<div class="arama-recent">` +
           `<button type="button" class="arama-recent-main" data-act="recent" data-q="${esc(q)}">${ICON.clock}<span>${esc(q)}</span></button>` +
-          `<button type="button" class="arama-recent-x" data-act="recent-remove" data-q="${esc(q)}" aria-label="${esc(q)} aramasını sil">${ICON.x}</button>` +
+          `<button type="button" class="arama-recent-x" data-act="recent-remove" data-q="${esc(q)}" aria-label="${esc(t("search.recent.remove", { query: q }))}">${ICON.x}</button>` +
           `</div>`;
       }
     }
-    html += sectionHead("Popüler konular");
+    html += sectionHead(t("search.popular"));
     html += `<div class="topic-chip-row arama-chips">${popularTopics().map(
-      (t) => `<button type="button" class="topic-chip" data-act="chip" data-q="${esc(t)}">${esc(t)}</button>`
+      (name) => `<button type="button" class="topic-chip" data-act="chip" data-q="${esc(name)}">${esc(name)}</button>`
     ).join("")}</div>`;
-    html += `<p class="arama-hint">Doğrudan gitmek için “2:255”, “Bakara 255”, “cüz 30” veya “sayfa 50” yazın.</p>`;
+    html += `<p class="arama-hint">${esc(t("search.hint"))}</p>`;
     return html;
   }
 
   function jumpRowHTML(j) {
     let title;
     let sub;
+    let subLang = ""; // alt satır meal metni olduğunda (bkz. searchedTextLang)
     let attrs;
     if (j.type === "ayah") {
-      title = `${matcher.label(j.surah)} suresi, ${j.ayah}. ayet`;
-      sub = mealTextFor(j.surah, j.ayah) || "Ayete git";
+      const mealText = mealTextFor(j.surah, j.ayah);
+      title = t("search.jump.ayah", { name: nameOf(j.surah), n: j.ayah });
+      sub = mealText || t("search.jump.ayah.sub");
+      if (mealText) subLang = searchedTextLang();
       attrs = `data-act="go-ayah" data-surah="${j.surah}" data-ayah="${j.ayah}"`;
     } else if (j.type === "surah") {
-      title = `${matcher.label(j.surah)} suresi`;
-      sub = j.hint || `${matcher.versesCount(j.surah)} ayet · Sureye git`;
+      const name = nameOf(j.surah);
+      const n = matcher.versesCount(j.surah);
+      title = t("search.jump.surah", { name });
+      // outOfRange: surenin ayet sayısını aşan istek ("2:300", bkz. search.js parseSearchQuery)
+      sub = j.outOfRange ? t("search.jump.outofrange", { name, n }) : t("search.jump.surah.sub", { n });
       attrs = `data-act="go-surah" data-surah="${j.surah}"`;
     } else if (j.type === "juz") {
-      title = `${j.n}. cüz`;
-      sub = "Cüze git";
+      title = t("search.jump.juz", { n: j.n });
+      sub = t("search.jump.juz.sub");
       attrs = `data-act="go-juz" data-n="${j.n}"`;
     } else {
-      title = `${j.n}. sayfa`;
-      sub = "Sayfaya git";
+      title = t("search.jump.page", { n: j.n });
+      sub = t("search.jump.page.sub");
       attrs = `data-act="go-page" data-n="${j.n}"`;
     }
     return (
       `<button type="button" class="modal-item arama-jump" ${attrs}>` +
       `<span class="modal-item-main"><span class="arama-jump-title">${esc(title)}</span>` +
-      `<span class="modal-item-sub arama-jump-sub">${esc(sub)}</span></span>${ICON.chevron}</button>`
+      `<span class="modal-item-sub arama-jump-sub"${subLang}>${esc(sub)}</span></span>${ICON.chevron}</button>`
     );
   }
 
@@ -259,23 +283,23 @@ export function setupArama(deps) {
       `<button type="button" class="modal-item" data-act="go-surah" data-surah="${hit.surah}">` +
       `<span class="modal-item-num">${hit.surah}</span>` +
       `<span class="modal-item-main"><span class="modal-item-arabic" lang="ar">${esc(s.nameArabic)}</span>` +
-      `<span class="modal-item-sub">${esc(s.nameTurkish)} · ${s.versesCount} ayet</span></span></button>`
+      `<span class="modal-item-sub">${esc(surahName(s))} · ${esc(t("common.versecount", { n: s.versesCount }))}</span></span></button>`
     );
   }
 
-  function topicRowHTML(t, terms) {
+  function topicRowHTML(topic, terms) {
     return (
-      `<button type="button" class="modal-item arama-jump arama-topic" data-act="go-topic" data-id="${t.id}">` +
-      `<span class="modal-item-main"><span class="arama-jump-title">${snippetHTML(t.name, terms)}</span>` +
-      `<span class="modal-item-sub">${t.ayahCount} ayet · ${esc(t.categories.join(" · "))}</span></span>${ICON.chevron}</button>`
+      `<button type="button" class="modal-item arama-jump arama-topic" data-act="go-topic" data-id="${topic.id}">` +
+      `<span class="modal-item-main"><span class="arama-jump-title">${snippetHTML(topic.name, terms)}</span>` +
+      `<span class="modal-item-sub">${esc(versesText(topic.ayahCount))} · ${esc(topic.categories.join(" · "))}</span></span>${ICON.chevron}</button>`
     );
   }
 
   function ayahRowHTML(item, terms) {
     return (
       `<button type="button" class="modal-item arama-ayah" data-act="go-ayah" data-surah="${item.surah}" data-ayah="${item.ayah}">` +
-      `<span class="arama-ayah-ref">${esc(matcher.label(item.surah))} · ${item.surah}:${item.ayah}</span>` +
-      `<span class="arama-snippet">${snippetHTML(meal.get().index.raw[item.i], terms)}</span></button>`
+      `<span class="arama-ayah-ref">${esc(nameOf(item.surah))} · ${item.surah}:${item.ayah}</span>` +
+      `<span class="arama-snippet"${searchedTextLang()}>${snippetHTML(meal.get().index.raw[item.i], terms)}</span></button>`
     );
   }
 
@@ -296,7 +320,7 @@ export function setupArama(deps) {
         .join("") + (hit.length > WORD_CARDS_SHOWN ? `<span class="arama-wm-more">+${hit.length - WORD_CARDS_SHOWN}</span>` : "");
     return (
       `<button type="button" class="modal-item arama-ayah" data-act="go-ayah" data-surah="${surah}" data-ayah="${ayah}">` +
-      `<span class="arama-ayah-ref">${esc(matcher.label(surah))} · ${surah}:${ayah}</span>` +
+      `<span class="arama-ayah-ref">${esc(nameOf(surah))} · ${surah}:${ayah}</span>` +
       `<span class="wbw-container arama-wbw">${cardsHTML}</span></button>`
     );
   }
@@ -304,7 +328,7 @@ export function setupArama(deps) {
   function arabicRowHTML(item, terms) {
     return (
       `<button type="button" class="modal-item arama-ayah" data-act="go-ayah" data-surah="${item.surah}" data-ayah="${item.ayah}">` +
-      `<span class="arama-ayah-ref">${esc(matcher.label(item.surah))} · ${item.surah}:${item.ayah}</span>` +
+      `<span class="arama-ayah-ref">${esc(nameOf(item.surah))} · ${item.surah}:${item.ayah}</span>` +
       `<span class="arama-snippet arama-snippet--ar" dir="rtl" lang="ar">${snippetHTML(arabic.get().raw[item.i], terms, { maxLen: 170, lead: 40 })}</span></button>`
     );
   }
@@ -317,8 +341,8 @@ export function setupArama(deps) {
     const plain = htmlToPlainText(entry && entry.text);
     return (
       `<button type="button" class="modal-item arama-ayah" data-act="go-ayah" data-surah="${item.surah}" data-ayah="${item.ayah}">` +
-      `<span class="arama-ayah-ref">${esc(matcher.label(item.surah))} · ${item.surah}:${item.ayah}</span>` +
-      `<span class="arama-snippet">${markTafsirLanguages(snippetHTML(plain, terms, { maxLen: 260, lead: 80 }))}</span></button>`
+      `<span class="arama-ayah-ref">${esc(nameOf(item.surah))} · ${item.surah}:${item.ayah}</span>` +
+      `<span class="arama-snippet"${searchedTextLang()}>${markTafsirLanguages(snippetHTML(plain, terms, { maxLen: 260, lead: 80 }))}</span></button>`
     );
   }
 
@@ -328,7 +352,7 @@ export function setupArama(deps) {
   // tafsir.get()'in hep null olduğu) durumlar, o yüzden boyut uyarısı
   // koşulsuz gösterilir.
   function tafsirButtonHTML() {
-    return `<button type="button" class="arama-more arama-tafsir-btn" data-act="tafsir-load">Sa'dî tefsirinde de ara <span class="arama-tafsir-size">(≈8 MB indirilir)</span></button>`;
+    return `<button type="button" class="arama-more arama-tafsir-btn" data-act="tafsir-load">${esc(t("search.tafsir.button"))} <span class="arama-tafsir-size">${esc(t("search.tafsir.size"))}</span></button>`;
   }
 
   // Bir bölüm: başlık + sayaç, kapalıyken önizleme + "Tümünü gör", açıkken
@@ -339,18 +363,18 @@ export function setupArama(deps) {
     const shown = open ? Math.min(st.shown[key] || PAGE, items.length) : Math.min(PREVIEW[key], items.length);
     const collapse =
       open && !forceOpen && items.length > PREVIEW[key]
-        ? `<button type="button" class="arama-link" data-act="collapse" data-key="${key}">Daralt</button>`
+        ? `<button type="button" class="arama-link" data-act="collapse" data-key="${key}">${esc(t("search.collapse"))}</button>`
         : "";
-    let html = sectionHead(sec.title, `${total} sonuç`, collapse);
+    let html = sectionHead(sec.title, countText(total), collapse);
     if (sec.credit) html += sec.credit; // hazır HTML (tafsirCreditHTML kaçışlıyor); not'tan önce
     if (sec.note) html += `<p class="arama-note">${esc(sec.note)}</p>`;
     for (let k = 0; k < shown; k++) html += sec.row(items[k]);
     if (!open && items.length > shown) {
-      html += `<button type="button" class="arama-more" data-act="expand" data-key="${key}">Tümünü gör (${total})</button>`;
+      html += `<button type="button" class="arama-more" data-act="expand" data-key="${key}">${esc(t("search.seeall", { n: total }))}</button>`;
     } else if (open && shown < items.length) {
-      html += `<button type="button" class="arama-more" data-act="more" data-key="${key}">Daha fazla göster (${items.length - shown})</button>`;
+      html += `<button type="button" class="arama-more" data-act="more" data-key="${key}">${esc(t("search.more", { n: items.length - shown }))}</button>`;
     } else if (open && total > items.length) {
-      html += `<p class="arama-note">İlk ${items.length} sonuç gösteriliyor — aramayı daraltmak için kelime ekleyin.</p>`;
+      html += `<p class="arama-note">${esc(t("search.truncated", { n: items.length }))}</p>`;
     }
     return html;
   }
@@ -358,37 +382,37 @@ export function setupArama(deps) {
   function resultsHTML() {
     const { parsed, surahHits, ayah, topics: topicHits, words: wordHits, arabic: arabicHits, tafsir: tafsirHits, mealState, tafsirState } = st.result;
     const terms = parsed.terms;
-    const latin = terms.filter((t) => !isArabicScript(t));
+    const latin = terms.filter((term) => !isArabicScript(term));
     const arabicTerms = terms.filter(isArabicScript);
     let html = "";
 
-    if (parsed.jumps.length) html += sectionHead("Git") + parsed.jumps.map(jumpRowHTML).join("");
+    if (parsed.jumps.length) html += sectionHead(t("search.section.go")) + parsed.jumps.map(jumpRowHTML).join("");
 
     const sections = [];
-    if (surahHits.length) sections.push({ key: "surah", title: "Sureler", total: surahHits.length, items: surahHits, row: surahRowHTML });
-    if (topicHits && topicHits.total) sections.push({ key: "topic", title: "Konular", total: topicHits.total, items: topicHits.items, row: (t) => topicRowHTML(t, terms) });
+    if (surahHits.length) sections.push({ key: "surah", title: t("search.section.surahs"), total: surahHits.length, items: surahHits, row: surahRowHTML });
+    if (topicHits && topicHits.total) sections.push({ key: "topic", title: t("search.section.topics"), total: topicHits.total, items: topicHits.items, row: (topic) => topicRowHTML(topic, terms) });
     if (ayah && ayah.total) {
       sections.push({
         key: "ayah",
-        title: "Ayetler",
+        title: t("search.section.ayahs"),
         total: ayah.total,
         items: ayah.items,
         row: (it) => ayahRowHTML(it, latin),
-        note: ayah.relaxed ? "Tüm kelimeleri içeren ayet yok; bir kısmını içerenler gösteriliyor." : "",
+        note: ayah.relaxed ? t("search.partial.ayahs") : "",
       });
     }
-    if (wordHits && wordHits.total) sections.push({ key: "word", title: "Kelime meali", total: wordHits.total, items: wordHits.items, row: (it) => wordRowHTML(it, latin) });
-    if (arabicHits && arabicHits.total) sections.push({ key: "arabic", title: "Arapça metin", total: arabicHits.total, items: arabicHits.items, row: (it) => arabicRowHTML(it, arabicTerms) });
+    if (wordHits && wordHits.total) sections.push({ key: "word", title: t("search.section.words"), total: wordHits.total, items: wordHits.items, row: (it) => wordRowHTML(it, latin) });
+    if (arabicHits && arabicHits.total) sections.push({ key: "arabic", title: t("search.section.arabic"), total: arabicHits.total, items: arabicHits.items, row: (it) => arabicRowHTML(it, arabicTerms) });
     if (tafsirHits && tafsirHits.total) {
       sections.push({
         key: "tafsir",
-        title: "Tefsir (Sa'dî)",
+        title: t("search.section.tafsir"),
         total: tafsirHits.total,
         items: tafsirHits.items,
         row: (it) => tafsirRowHTML(it, latin),
         // Gösterilen özetlerin metni QuranEnc.com'dan: şartı gereği kaynağa atıf (bkz. js/tafsir.js)
         credit: tafsirCreditHTML(TAFSIR_SOURCE_ID),
-        note: tafsirHits.relaxed ? "Tüm kelimeleri içeren yorum yok; bir kısmını içerenler gösteriliyor." : "",
+        note: tafsirHits.relaxed ? t("search.partial.tafsir") : "",
       });
     }
 
@@ -397,25 +421,25 @@ export function setupArama(deps) {
     for (const sec of sections) html += sectionHTML(sec, lone);
     // Ayet bölümü henüz yokken (meal yükleniyor / yüklenemedi) yerine not gösterilir.
     if (latin.length && !(ayah && ayah.total)) {
-      if (mealState === "loading") html += sectionHead("Ayetler") + `<p class="arama-note">Meal yükleniyor…</p>`;
-      else if (mealState === "error") html += sectionHead("Ayetler") + `<p class="arama-note arama-note--error">Meal yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>`;
+      if (mealState === "loading") html += sectionHead(t("search.section.ayahs")) + `<p class="arama-note">${esc(t("search.meal.loading"))}</p>`;
+      else if (mealState === "error") html += sectionHead(t("search.section.ayahs")) + `<p class="arama-note arama-note--error">${esc(t("search.meal.failed"))}</p>`;
     }
 
     if (tafsirState === "loading") {
-      html += sectionHead("Tefsir (Sa'dî)") + `<p class="arama-note">Tefsir yükleniyor… (ilk seferde birkaç saniye sürebilir)</p>`;
+      html += sectionHead(t("search.section.tafsir")) + `<p class="arama-note">${esc(t("search.tafsir.loading"))}</p>`;
     } else if (tafsirState === "error") {
-      html += sectionHead("Tefsir (Sa'dî)") + `<p class="arama-note arama-note--error">Tefsir yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</p>`;
+      html += sectionHead(t("search.section.tafsir")) + `<p class="arama-note arama-note--error">${esc(t("search.tafsir.failed"))}</p>`;
     }
     const canTafsir = latin.length > 0 && tafsirState !== "loading" && (tafsirState === "off" || tafsirState === "error");
 
     const found = parsed.jumps.length + sections.length;
     if (!found && mealState === "ready") {
       if (!parsed.jumps.length && !terms.length) {
-        html = `<p class="arama-note">Geçerli bir sure adı, ayet numarası (2:255) ya da en az iki harflik bir kelime yazın.</p>`;
+        html = `<p class="arama-note">${esc(t("search.empty.invalid"))}</p>`;
       } else {
         html =
-          `<div class="arama-empty"><p class="arama-empty-title">“${esc(st.result.query)}” için sonuç bulunamadı.</p>` +
-          `<p class="arama-hint">Sure adı, ayet numarası (2:255) veya mealde geçen bir kelime deneyin.</p></div>`;
+          `<div class="arama-empty"><p class="arama-empty-title">${esc(t("search.empty.title", { query: st.result.query }))}</p>` +
+          `<p class="arama-hint">${esc(t("search.empty.hint"))}</p></div>`;
       }
     }
     if (canTafsir) html += tafsirButtonHTML();
@@ -425,17 +449,17 @@ export function setupArama(deps) {
   function statusText() {
     const r = st.result;
     if (!r) return "";
-    if (r.mealState === "loading") return "Meal yükleniyor";
+    if (r.mealState === "loading") return t("search.status.loading.meal");
     const parts = [];
-    if (r.parsed.jumps.length) parts.push(`${r.parsed.jumps.length} hedef`);
-    if (r.surahHits.length) parts.push(`${r.surahHits.length} sure`);
-    if (r.topics && r.topics.total) parts.push(`${r.topics.total} konu`);
-    if (r.ayah && r.ayah.total) parts.push(`${r.ayah.total} ayet`);
-    if (r.words && r.words.total) parts.push(`${r.words.total} kelime meali eşleşmesi`);
-    if (r.arabic && r.arabic.total) parts.push(`${r.arabic.total} Arapça metin eşleşmesi`);
-    if (r.tafsir && r.tafsir.total) parts.push(`${r.tafsir.total} tefsir eşleşmesi`);
-    if (r.tafsirState === "loading") return "Tefsir yükleniyor";
-    return parts.length ? `${parts.join(", ")} bulundu` : "Sonuç bulunamadı";
+    if (r.parsed.jumps.length) parts.push(t("search.status.jumps", { n: r.parsed.jumps.length }));
+    if (r.surahHits.length) parts.push(t("search.status.surahs", { n: r.surahHits.length }));
+    if (r.topics && r.topics.total) parts.push(t("search.status.topics", { n: r.topics.total }));
+    if (r.ayah && r.ayah.total) parts.push(t("search.status.ayahs", { n: r.ayah.total }));
+    if (r.words && r.words.total) parts.push(t("search.status.words", { n: r.words.total }));
+    if (r.arabic && r.arabic.total) parts.push(t("search.status.arabic", { n: r.arabic.total }));
+    if (r.tafsir && r.tafsir.total) parts.push(t("search.status.tafsir", { n: r.tafsir.total }));
+    if (r.tafsirState === "loading") return t("search.status.loading.tafsir");
+    return parts.length ? t("search.status.found", { parts: parts.join(", ") }) : t("search.status.none");
   }
 
   function render(keepScroll) {
@@ -461,7 +485,7 @@ export function setupArama(deps) {
     const token = st.token;
     const parsed = parseSearchQuery(raw, matcher);
     const terms = parsed.terms;
-    const latin = terms.filter((t) => !isArabicScript(t));
+    const latin = terms.filter((term) => !isArabicScript(term));
     const arabicTerms = terms.filter(isArabicScript);
     const res = {
       query: q,
@@ -573,8 +597,8 @@ export function setupArama(deps) {
   function openTopicByName(name) {
     topics.load().then(
       (idx) => {
-        const t = findTopicByName(idx, name);
-        if (t) go(() => nav.openTopic(t.id), { close: false });
+        const topic = findTopicByName(idx, name);
+        if (topic) go(() => nav.openTopic(topic.id), { close: false });
         else setQuery(name);
       },
       () => setQuery(name)

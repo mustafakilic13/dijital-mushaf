@@ -222,7 +222,7 @@ function compact(folded) {
 }
 
 // data/surahs.json ({ "1": {nameTurkish, nameSimple, name, nameArabic,
-// versesCount, ...}, ... }) -> { resolveExact, match, versesCount, label }.
+// versesCount, ...}, ... }) -> { resolveExact, match, versesCount }.
 export function createSurahMatcher(surahs) {
   const rows = [];
   const exact = new Map(); // sıkıştırılmış ad -> sure no
@@ -260,10 +260,6 @@ export function createSurahMatcher(surahs) {
       const s = surahs[String(n)];
       return s ? s.versesCount : 0;
     },
-    label(n) {
-      const s = surahs[String(n)];
-      return s ? s.nameTurkish : String(n);
-    },
     // Tüm terimleri (katlanmış) içeren sureler, en iyi eşleşme başta:
     // tam ad > ad başlangıcı > kelime başı > herhangi bir yer; eşitlikte
     // sure numarası.
@@ -298,7 +294,8 @@ export function createSurahMatcher(surahs) {
 //    suresi", "36. sure", "3. cüz", "cüz 3", "sayfa 50", "50. sayfa",
 //    yalnız "12" (hem 12. sure hem 12. sayfa) tanınıyor.
 //    Ayet no sure uzunluğunu aşarsa ("2:300") ayete değil sureye
-//    gidiliyor ve `hint` "Bakara suresi 286 ayettir" diyor.
+//    gidiliyor ve hedefe `outOfRange: true` ekleniyor; "Bakara suresi 286
+//    ayettir" gibi uyarıyı arayüz (js/arama.js) kendi dilinde yazıyor.
 //  terms: sorgu bir hedefe DÖNÜŞMEDİYSE tam metin arama terimleri
 //    (tokenize); hedefe dönüştüyse boş -- "bakara 255" hem 2:255'e gitsin
 //    hem de mealde "bakara" & "255" aratılıp gürültü üretmesin.
@@ -313,7 +310,7 @@ export function parseSearchQuery(raw, matcher, limits = LIMITS) {
     if (s < 1 || s > limits.surahCount) return;
     const max = matcher.versesCount(s);
     if (a >= 1 && a <= max) jumps.push({ type: "ayah", surah: s, ayah: a });
-    else surahJump(s, { hint: `${matcher.label(s)} suresi ${max} ayettir` });
+    else surahJump(s, { outOfRange: true });
   };
 
   let m;

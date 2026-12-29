@@ -16,8 +16,11 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { JSDOM } from "jsdom";
-import { setupArama, RECENT_KEY, PAGE, PREVIEW, POPULAR_TOPICS, DEBOUNCE_MS } from "../js/arama.js";
-import { buildTopicsSearchIndex, findTopicByName, fold, isArabicScript } from "../js/search.js";
+import { setupArama, RECENT_KEY, PAGE, PREVIEW, POPULAR_TOPICS, POPULAR_TOPICS_EN, DEBOUNCE_MS } from "../js/arama.js";
+import { buildTopicsSearchIndex, createSurahMatcher, findTopicByName, fold, isArabicScript, mealEntries, parseSearchQuery } from "../js/search.js";
+import { setLang } from "../js/i18n.js";
+import { STRINGS_EN } from "../js/strings-en.js";
+import { STRINGS_TR } from "../js/strings-tr.js";
 import { appSource, importedNames } from "./uygulama_kaynagi.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -84,9 +87,10 @@ const ok = (v) => () => Promise.resolve(v);
 
 // Her senaryo kendi jsdom'unda + kendi depolamasında (sızıntı olmasın).
 function makeEnv(deps = {}) {
-  const { loadMeal, loadTopics, loadWords, viewport } = deps;
+  const { loadMeal, loadTopics, loadWords, viewport, recent } = deps;
   const dom = new JSDOM(html, { url: "http://localhost/", pretendToBeVisual: true });
   const { window } = dom;
+  if (recent) window.localStorage.setItem(RECENT_KEY, JSON.stringify(recent));
   if (viewport) Object.defineProperty(window, "visualViewport", { value: viewport, configurable: true });
   const doc = window.document;
   const modal = doc.getElementById("arama-modal");
@@ -740,6 +744,311 @@ function makeEnv(deps = {}) {
   check("görünür alan kayınca (iOS offsetTop) alt boşluk buna göre hesaplanıyor (kb=230px)", e.modal.style.getPropertyValue("--arama-kb") === "230px");
 }
 
+// -- iki dilde metinler (aynı adımlar) -----------------------------------------------------------------------------
+// Modülün yazdığı bütün metinler dil tablosundan (search.*) gelmeli, sure adları arayüz dilinde olmalı. Aynı adımlar iki
+// dilde yürütülüp her adımda ekrandaki metinler toplanıyor: Türkçe beklenenler harf harf yazılı (taşıma Türkçe arayüzü
+// değiştirmemeli), İngilizce beklenenler dil tablosundan. İngilizce arayüzde konu ve kelime meali verisi İngilizce, meal
+// ve tefsir Türkçe (app.js de öyle veriyor): onların metnini gösteren elemanlar lang="tr" almalı, başkaları almamalı.
+const fill = (text, params = {}) => text.replace(/\{(\w+)\}/g, (mark, name) => (name in params ? String(params[name]) : mark));
+const topicsEnData = JSON.parse(readText("data", "topics-en.json"));
+const wordMealEnData = JSON.parse(readText("data", "word-meal-en.json"));
+const MEAL_2_255 = mealEntries(meal).find((x) => x.surah === 2 && x.ayah === 255).text;
+
+// Yüklemeyi testin istediği anda bitirebildiği (ya da düşürebildiği) sahte yükleyici.
+function deferred() {
+  const calls = [];
+  const load = () => new Promise((resolve, reject) => calls.push({ resolve, reject }));
+  return { load, calls };
+}
+
+// Türkçe arayüz metni İngilizce ekranda kalmasın: her Türkçe şablon bir desene çevrilip veri olmayan (meal, tefsir, Arapça,
+// konu adı, kelime kartı, son arama) her metin parçasıyla, aria-label'larla ve durum satırıyla karşılaştırılıyor.
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const TR_UI_PATTERNS = Object.entries(STRINGS_TR)
+  .filter(([key]) => key.startsWith("search.") || key === "common.versecount")
+  .map(([, value]) => new RegExp(`^${value.split(/\{\w+\}/).map(escapeRe).join("[\\s\\S]+?")}$`));
+const looksTurkish = (text) => /[çğıöşüÇĞİÖŞÜâîûÂÎÛ]/.test(text) || TR_UI_PATTERNS.some((re) => re.test(text));
+function turkishLeft(e) {
+  const data = '[lang="tr"], [lang="ar"], .arama-topic .arama-jump-title, .wbw-container, .arama-recent-main';
+  const found = [];
+  const walker = e.doc.createTreeWalker(e.body, 4 /* NodeFilter.SHOW_TEXT */);
+  let n;
+  while ((n = walker.nextNode())) {
+    const text = n.nodeValue.trim();
+    if (text && !n.parentElement.closest(data) && looksTurkish(text)) found.push(text.slice(0, 80));
+  }
+  for (const el of e.body.querySelectorAll("[aria-label]")) if (looksTurkish(el.getAttribute("aria-label"))) found.push(el.getAttribute("aria-label"));
+  if (e.status.textContent && looksTurkish(e.status.textContent)) found.push(e.status.textContent);
+  return found;
+}
+// Dil işareti yalnız Türkçe metni gösteren elemanlarda: özetler (Arapça olmayanlar) ve "Git" satırının meal alt yazısı.
+function langProblems(e, lang) {
+  const marked = [...e.body.querySelectorAll('[lang="tr"]')];
+  if (lang === "tr") return marked.map((el) => `Türkçe arayüzde lang="tr": ${el.className}`);
+  const wrong = marked.filter((el) => !el.matches(".arama-snippet:not(.arama-snippet--ar), .arama-jump-sub")).map((el) => `yanlış yerde: ${el.className}`);
+  const unmarked = [...e.body.querySelectorAll(".arama-snippet:not(.arama-snippet--ar)")].filter((el) => el.getAttribute("lang") !== "tr").map(() => "işaretsiz özet");
+  return [...wrong, ...unmarked];
+}
+
+async function collectTexts(lang) {
+  const T = (key) => (lang === "en" ? STRINGS_EN : STRINGS_TR)[key];
+  const got = {};
+  const leaks = [];
+  const langs = [];
+  const mealLoad = deferred();
+  const tafsirLoad = deferred();
+  const e = makeEnv({
+    recent: ["yusuf"],
+    loadMeal: mealLoad.load,
+    loadTafsir: tafsirLoad.load,
+    loadTopics: ok(lang === "en" ? topicsEnData : topicsData),
+    loadWords: ok(lang === "en" ? wordMealEnData : wordMeal),
+  });
+  setLang(lang, { doc: e.doc, persist: false });
+  const snap = () => {
+    if (lang === "en") leaks.push(...turkishLeft(e));
+    langs.push(...langProblems(e, lang));
+  };
+  const type = async (q) => {
+    await e.type(q);
+    snap();
+  };
+  const jumpRow = () => {
+    const sub = e.body.querySelector(".arama-jump-sub");
+    return { title: e.body.querySelector(".arama-jump-title").textContent, sub: sub.textContent, lang: sub.getAttribute("lang") };
+  };
+  const notes = (title) => e.sectionEls(title).filter((x) => x.matches(".arama-note")).map((x) => x.textContent);
+  const countOf = (title) => {
+    const head = [...e.body.querySelectorAll(".arama-section-head")].find((h) => h.querySelector(".arama-section-title").textContent === title);
+    return head && head.querySelector(".arama-count") ? head.querySelector(".arama-count").textContent : null;
+  };
+  const sections = { go: T("search.section.go"), surahs: T("search.section.surahs"), topics: T("search.section.topics"), ayahs: T("search.section.ayahs"), words: T("search.section.words"), arabic: T("search.section.arabic"), tafsir: T("search.section.tafsir") };
+
+  // ilk ekran (bir son aramayla)
+  e.openBtn.click();
+  snap();
+  got.home = {
+    titles: e.sections(),
+    clear: e.body.querySelector('[data-act="clear-recent"]').textContent,
+    remove: e.body.querySelector('[data-act="recent-remove"]').getAttribute("aria-label"),
+    chips: e.rows("chip").map((c) => c.textContent),
+    hint: e.body.querySelector(".arama-hint").textContent,
+  };
+  // meal gelmeden: ayete gidiş satırının alt yazısı yer tutucu (dil işaretsiz), metin araması "yükleniyor" notu
+  await type("2:255");
+  got.waitingJump = jumpRow();
+  await type("sabır");
+  got.mealLoading = { notes: notes(sections.ayahs), status: e.status.textContent };
+  mealLoad.calls[0].resolve(meal);
+  await sleep(60);
+
+  // "Git" satırları
+  await type("2:255");
+  got.jumpAyah = jumpRow();
+  await type("2:300");
+  got.jumpOver = jumpRow();
+  await type("yasin suresi");
+  got.jumpSurah = jumpRow();
+  await type("cüz 30");
+  got.jumpJuz = jumpRow();
+  await type("sayfa 50");
+  got.jumpPage = jumpRow();
+  await type("12");
+  got.twelve = { titles: e.sections(), status: e.status.textContent };
+  await type("baqarah");
+  got.surahs = { count: countOf(sections.surahs), sub: e.sectionRows(sections.surahs, "go-surah")[0].querySelector(".modal-item-sub").textContent };
+
+  // bütün bölümler: sure, konu, ayet, kelime meali
+  await type("ibrahim");
+  await waitFor(() => e.sections().includes(sections.words));
+  snap();
+  const ayahRow = () => e.sectionRows(sections.ayahs, "go-ayah")[0];
+  got.ibrahim = {
+    titles: e.sections(),
+    counts: Object.fromEntries(["surahs", "topics", "ayahs", "words"].map((k) => [k, countOf(sections[k])])),
+    status: e.status.textContent,
+    topicSub: e.sectionRows(sections.topics, "go-topic")[0].querySelector(".modal-item-sub").textContent,
+    ref: ayahRow().querySelector(".arama-ayah-ref").textContent,
+    refSurah: parseInt(ayahRow().dataset.surah, 10),
+    refAyah: parseInt(ayahRow().dataset.ayah, 10),
+    wordRef: e.sectionRows(sections.words, "go-ayah")[0].querySelector(".arama-ayah-ref").textContent,
+    wordSurah: parseInt(e.sectionRows(sections.words, "go-ayah")[0].dataset.surah, 10),
+    wordAyah: parseInt(e.sectionRows(sections.words, "go-ayah")[0].dataset.ayah, 10),
+    seeAll: e.sectionRows(sections.ayahs, "expand")[0].textContent,
+  };
+  e.sectionRows(sections.ayahs, "expand")[0].click();
+  snap();
+  got.opened = { more: e.sectionRows(sections.ayahs, "more")[0].textContent, collapse: e.body.querySelector('[data-act="collapse"][data-key="ayah"]').textContent };
+
+  // liste sınırı: konular en fazla 100 satır gösterir; "Tümünü gör" sayısı ise toplamın tamamı
+  await type("al");
+  got.truncatedHead = { count: numberIn(countOf(sections.topics)), seeAll: e.sectionRows(sections.topics, "expand")[0].textContent };
+  e.sectionRows(sections.topics, "expand")[0].click();
+  got.truncatedMore = e.sectionRows(sections.topics, "more")[0].textContent; // gösterilebilen satırlardan kalan
+  for (let i = 0; i < 10 && e.sectionRows(sections.topics, "more").length; i++) e.sectionRows(sections.topics, "more")[0].click();
+  snap();
+  got.truncated = notes(sections.topics);
+
+  // tekil sayı (İngilizcede ayrı yazılış)
+  await type(lang === "en" ? "Mosquito" : "Sivrisinek");
+  got.one = { count: countOf(sections.topics), sub: e.sectionRows(sections.topics, "go-topic")[0].querySelector(".modal-item-sub").textContent };
+
+  // kısmi eşleşme notu + tefsir: düğme, yükleniyor, yüklenemedi, hazır
+  await type("sabır qzxwv");
+  got.partial = notes(sections.ayahs);
+  got.tafsirButton = e.tafsirBtn().textContent;
+  e.tafsirBtn().click();
+  snap();
+  got.tafsirLoading = { notes: notes(sections.tafsir), status: e.status.textContent };
+  await waitFor(() => tafsirLoad.calls.length === 1);
+  tafsirLoad.calls[0].reject(new Error("ağ yok"));
+  await waitFor(() => !!e.tafsirBtn());
+  snap();
+  got.tafsirFailed = { notes: notes(sections.tafsir), button: e.tafsirBtn().textContent };
+  e.tafsirBtn().click();
+  await waitFor(() => tafsirLoad.calls.length === 2);
+  tafsirLoad.calls[1].resolve(tafsirData);
+  await waitFor(() => e.sectionRows(sections.tafsir, "go-ayah").length > 0);
+  snap();
+  got.tafsirReady = {
+    count: countOf(sections.tafsir),
+    notes: notes(sections.tafsir),
+    status: e.status.textContent,
+    ayahCount: countOf(sections.ayahs),
+  };
+
+  // sonuç yok, çok kısa sorgu, Arapça sorgu
+  await type("qzxwvbnm");
+  got.empty = { title: e.body.querySelector(".arama-empty-title").textContent, hint: e.body.querySelector(".arama-empty .arama-hint").textContent, status: e.status.textContent };
+  await type("a");
+  got.tooShort = e.body.textContent.trim();
+  await type("الله");
+  got.arabic = { section: e.sections().includes(sections.arabic), topics: countOf(sections.topics), count: countOf(sections.arabic), status: e.status.textContent };
+
+  // meal hiç yüklenemezse
+  const f = makeEnv({ loadMeal: () => Promise.reject(new Error("ağ yok")), loadTopics: ok([]), loadWords: ok({}) });
+  setLang(lang, { doc: f.doc, persist: false });
+  f.openBtn.click();
+  await sleep(20);
+  await f.type("sabır");
+  await sleep(50);
+  if (lang === "en") leaks.push(...turkishLeft(f));
+  got.mealFailed = f.sectionEls(sections.ayahs).filter((x) => x.matches(".arama-note")).map((x) => x.textContent);
+
+  setLang("tr", { doc: f.doc, persist: false });
+  return { got, leaks: [...new Set(leaks)], langs: [...new Set(langs)] };
+}
+
+const same = (name, got, want) => check(`${name}: beklenen ${JSON.stringify(want)}, gelen ${JSON.stringify(got)}`, JSON.stringify(got) === JSON.stringify(want));
+const numberIn = (text) => parseInt(String(text).replace(/^\D*/, ""), 10);
+
+{
+  const { got, langs } = await collectTexts("tr");
+  same("TR: Türkçe arayüzde hiçbir eleman dil işareti almıyor (işaretleme eskisi gibi)", langs, []);
+  same("TR: ilk ekran", got.home, {
+    titles: ["Son aramalar", "Popüler konular"],
+    clear: "Temizle",
+    remove: "yusuf aramasını sil",
+    chips: ["Sabır", "Namaz", "Dua", "Tevbe", "Zekât", "Cennet"],
+    hint: "Doğrudan gitmek için “2:255”, “Bakara 255”, “cüz 30” veya “sayfa 50” yazın.",
+  });
+  same("TR: meal gelmeden ayete gidiş satırı", got.waitingJump, { title: "Bakara suresi, 255. ayet", sub: "Ayete git", lang: null });
+  same("TR: meal yüklenirken not ve durum", got.mealLoading, { notes: ["Meal yükleniyor…"], status: "Meal yükleniyor" });
+  same("TR: ayet satırı", got.jumpAyah, { title: "Bakara suresi, 255. ayet", sub: MEAL_2_255, lang: null });
+  same("TR: aşan ayet", got.jumpOver, { title: "Bakara suresi", sub: "Bakara suresi 286 ayettir", lang: null });
+  same("TR: sure satırı", got.jumpSurah, { title: "Yâsin suresi", sub: "83 ayet · Sureye git", lang: null });
+  same("TR: cüz satırı", got.jumpJuz, { title: "30. cüz", sub: "Cüze git", lang: null });
+  same("TR: sayfa satırı", got.jumpPage, { title: "50. sayfa", sub: "Sayfaya git", lang: null });
+  same("TR: '12' bölüm adı ve durum", got.twelve, { titles: ["Git"], status: "2 hedef bulundu" });
+  same("TR: Sureler sayacı ve satırı", got.surahs, { count: "1 sonuç", sub: "Bakara · 286 ayet" });
+  const i = got.ibrahim;
+  same("TR: 'ibrahim' bölümleri", i.titles, ["Sureler", "Konular", "Ayetler", "Kelime meali"]);
+  check(`TR: bölüm sayaçları 'N sonuç' (${JSON.stringify(i.counts)})`, Object.values(i.counts).every((c) => /^\d+ sonuç$/.test(c)));
+  const n = Object.fromEntries(Object.entries(i.counts).map(([k, v]) => [k, numberIn(v)]));
+  same("TR: durum satırı", i.status, `${n.surahs} sure, ${n.topics} konu, ${n.ayahs} ayet, ${n.words} kelime meali eşleşmesi bulundu`);
+  check(`TR: konu satırı 'N ayet · Kategori' (${i.topicSub})`, /^\d+ ayet · (Ontoloji|Tematik|Genel)( · (Ontoloji|Tematik))?$/.test(i.topicSub));
+  same("TR: ayet ve kelime satırı adresleri", [i.ref, i.wordRef], [`${surahs[i.refSurah].nameTurkish} · ${i.refSurah}:${i.refAyah}`, `${surahs[i.wordSurah].nameTurkish} · ${i.wordSurah}:${i.wordAyah}`]);
+  same("TR: 'Tümünü gör'", i.seeAll, `Tümünü gör (${n.ayahs})`);
+  same("TR: açık bölümün düğmeleri", got.opened, { more: `Daha fazla göster (${n.ayahs - PAGE})`, collapse: "Daralt" });
+  check(`TR: 'al' konu toplamı liste sınırından büyük (${got.truncatedHead.count})`, got.truncatedHead.count > 100);
+  same("TR: sınırı aşan bölümde 'Tümünü gör' toplamı yazıyor", got.truncatedHead.seeAll, `Tümünü gör (${got.truncatedHead.count})`);
+  same("TR: sınırı aşan bölümde 'Daha fazla göster' sınıra kadar kalanı sayıyor", got.truncatedMore, `Daha fazla göster (${100 - PAGE})`);
+  same("TR: liste sınırı notu", got.truncated, ["İlk 100 sonuç gösteriliyor — aramayı daraltmak için kelime ekleyin."]);
+  same("TR: tek sonuç", got.one, { count: "1 sonuç", sub: "1 ayet · Ontoloji" });
+  same("TR: kısmi eşleşme notu", got.partial, ["Tüm kelimeleri içeren ayet yok; bir kısmını içerenler gösteriliyor."]);
+  same("TR: tefsir düğmesi", got.tafsirButton, "Sa'dî tefsirinde de ara (≈8 MB indirilir)");
+  same("TR: tefsir yüklenirken", got.tafsirLoading, { notes: ["Tefsir yükleniyor… (ilk seferde birkaç saniye sürebilir)"], status: "Tefsir yükleniyor" });
+  same("TR: tefsir yüklenemeyince", got.tafsirFailed, { notes: ["Tefsir yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin."], button: "Sa'dî tefsirinde de ara (≈8 MB indirilir)" });
+  same("TR: tefsir hazır: kısmi notu", got.tafsirReady.notes, ["Tüm kelimeleri içeren yorum yok; bir kısmını içerenler gösteriliyor."]);
+  same("TR: tefsir hazır: durum satırı", got.tafsirReady.status, `${numberIn(got.tafsirReady.ayahCount)} ayet, ${numberIn(got.tafsirReady.count)} tefsir eşleşmesi bulundu`);
+  same("TR: sonuç yok", got.empty, { title: "“qzxwvbnm” için sonuç bulunamadı.", hint: "Sure adı, ayet numarası (2:255) veya mealde geçen bir kelime deneyin.", status: "Sonuç bulunamadı" });
+  same("TR: tek harf notu", got.tooShort, "Geçerli bir sure adı, ayet numarası (2:255) ya da en az iki harflik bir kelime yazın.");
+  check("TR: Arapça sorguda 'Arapça metin' bölümü", got.arabic.section);
+  same("TR: Arapça sorguda durum satırı", got.arabic.status, `${numberIn(got.arabic.topics)} konu, ${numberIn(got.arabic.count)} Arapça metin eşleşmesi bulundu`);
+  same("TR: meal yüklenemeyince", got.mealFailed, ["Meal yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin."]);
+}
+
+{
+  const { got, leaks, langs } = await collectTexts("en");
+  const E = (key, params) => fill(STRINGS_EN[key], params);
+  same("EN: hiçbir Türkçe arayüz metni kalmadı", leaks, []);
+  same('EN: lang="tr" tam olarak Türkçe metni gösteren elemanlarda (özetler ve meal alt yazısı)', langs, []);
+  same("EN: ilk ekran", got.home, {
+    titles: [E("search.recent.title"), E("search.popular")],
+    clear: E("search.recent.clear"),
+    remove: E("search.recent.remove", { query: "yusuf" }),
+    chips: [...POPULAR_TOPICS_EN],
+    hint: E("search.hint"),
+  });
+  same("EN: meal gelmeden ayete gidiş satırı", got.waitingJump, { title: E("search.jump.ayah", { name: "Al-Baqarah", n: 255 }), sub: E("search.jump.ayah.sub"), lang: null });
+  same("EN: meal yüklenirken not ve durum", got.mealLoading, { notes: [E("search.meal.loading")], status: E("search.status.loading.meal") });
+  same("EN: ayet satırı (alt yazı Türkçe meal, lang=tr)", got.jumpAyah, { title: E("search.jump.ayah", { name: "Al-Baqarah", n: 255 }), sub: MEAL_2_255, lang: "tr" });
+  same("EN: aşan ayet", got.jumpOver, { title: E("search.jump.surah", { name: "Al-Baqarah" }), sub: E("search.jump.outofrange", { name: "Al-Baqarah", n: 286 }), lang: null });
+  same("EN: sure satırı", got.jumpSurah, { title: E("search.jump.surah", { name: "Ya-Sin" }), sub: E("search.jump.surah.sub", { n: 83 }), lang: null });
+  same("EN: cüz satırı", got.jumpJuz, { title: E("search.jump.juz", { n: 30 }), sub: E("search.jump.juz.sub"), lang: null });
+  same("EN: sayfa satırı", got.jumpPage, { title: E("search.jump.page", { n: 50 }), sub: E("search.jump.page.sub"), lang: null });
+  same("EN: '12' bölüm adı ve durum", got.twelve, { titles: [E("search.section.go")], status: E("search.status.found", { parts: E("search.status.jumps", { n: 2 }) }) });
+  same("EN: Sureler sayacı ve satırı", got.surahs, { count: E("search.count.one", { n: 1 }), sub: `Al-Baqarah · ${E("common.versecount", { n: 286 })}` });
+  const i = got.ibrahim;
+  same("EN: 'ibrahim' bölümleri", i.titles, [E("search.section.surahs"), E("search.section.topics"), E("search.section.ayahs"), E("search.section.words")]);
+  const n = Object.fromEntries(Object.entries(i.counts).map(([k, v]) => [k, numberIn(v)]));
+  same("EN: bölüm sayaçları tekil / çoğul", i.counts, Object.fromEntries(Object.entries(n).map(([k, v]) => [k, E(v === 1 ? "search.count.one" : "search.count.other", { n: v })])));
+  same("EN: durum satırı", i.status, E("search.status.found", { parts: [E("search.status.surahs", { n: n.surahs }), E("search.status.topics", { n: n.topics }), E("search.status.ayahs", { n: n.ayahs }), E("search.status.words", { n: n.words })].join(", ") }));
+  const sub = i.topicSub.split(" · ");
+  const verses = numberIn(sub[0]);
+  check(`EN: konu satırı 'N verses · Category' (${i.topicSub})`, sub[0] === E(verses === 1 ? "search.verses.one" : "search.verses.other", { n: verses }) && sub.slice(1).length >= 1 && sub.slice(1).every((c) => [E("topics.ontology"), E("topics.thematic"), E("topics.general")].includes(c)));
+  same("EN: ayet ve kelime satırı adresleri (İngilizce sure adı)", [i.ref, i.wordRef], [`${surahs[i.refSurah].nameSimple} · ${i.refSurah}:${i.refAyah}`, `${surahs[i.wordSurah].nameSimple} · ${i.wordSurah}:${i.wordAyah}`]);
+  same("EN: 'See All'", i.seeAll, E("search.seeall", { n: n.ayahs }));
+  same("EN: açık bölümün düğmeleri", got.opened, { more: E("search.more", { n: n.ayahs - PAGE }), collapse: E("search.collapse") });
+  same("EN: sınırı aşan bölümde 'See All' toplamı yazıyor", [got.truncatedHead.count > 100, got.truncatedHead.seeAll], [true, E("search.seeall", { n: got.truncatedHead.count })]);
+  same("EN: sınırı aşan bölümde 'Show More' sınıra kadar kalanı sayıyor", got.truncatedMore, E("search.more", { n: 100 - PAGE }));
+  same("EN: liste sınırı notu", got.truncated, [E("search.truncated", { n: 100 })]);
+  same("EN: tek sonuç", got.one, { count: E("search.count.one", { n: 1 }), sub: `${E("search.verses.one", { n: 1 })} · ${E("topics.ontology")}` });
+  same("EN: kısmi eşleşme notu", got.partial, [E("search.partial.ayahs")]);
+  const button = `${E("search.tafsir.button")} ${E("search.tafsir.size")}`;
+  same("EN: tefsir düğmesi", got.tafsirButton, button);
+  same("EN: tefsir yüklenirken", got.tafsirLoading, { notes: [E("search.tafsir.loading")], status: E("search.status.loading.tafsir") });
+  same("EN: tefsir yüklenemeyince", got.tafsirFailed, { notes: [E("search.tafsir.failed")], button });
+  same("EN: tefsir hazır: kısmi notu", got.tafsirReady.notes, [E("search.partial.tafsir")]);
+  same("EN: tefsir hazır: durum satırı", got.tafsirReady.status, E("search.status.found", { parts: [E("search.status.ayahs", { n: numberIn(got.tafsirReady.ayahCount) }), E("search.status.tafsir", { n: numberIn(got.tafsirReady.count) })].join(", ") }));
+  same("EN: sonuç yok", got.empty, { title: E("search.empty.title", { query: "qzxwvbnm" }), hint: E("search.empty.hint"), status: E("search.status.none") });
+  same("EN: tek harf notu", got.tooShort, E("search.empty.invalid"));
+  check("EN: Arapça sorguda Arapça metin bölümü", got.arabic.section);
+  same("EN: Arapça sorguda durum satırı", got.arabic.status, E("search.status.found", { parts: [E("search.status.topics", { n: numberIn(got.arabic.topics) }), E("search.status.arabic", { n: numberIn(got.arabic.count) })].join(", ") }));
+  same("EN: meal yüklenemeyince", got.mealFailed, [E("search.meal.failed")]);
+}
+
+// -- ipuçlarındaki örnekler gerçekten hedefe gidiyor -----------------------------------------------------------------
+{
+  const matcher = createSurahMatcher(surahs);
+  for (const [lang, table] of [["tr", STRINGS_TR], ["en", STRINGS_EN]]) {
+    const examples = [...table["search.hint"].matchAll(/“([^”]+)”/g)].map((m) => m[1]);
+    const types = examples.map((q) => parseSearchQuery(q, matcher).jumps.map((j) => j.type).join("+"));
+    check(`${lang} ipucu: ${examples.length} örneğin her biri bir hedefe dönüşüyor, ayet / cüz / sayfa kapsanıyor (${examples.join(" | ")} -> ${types.join(" | ")})`, examples.length === 4 && types.every((x) => x) && ["ayah", "juz", "page"].every((x) => types.includes(x)));
+    check(`${lang} 'sonuç yok' ipucundaki 2:255 bir ayet`, /2:255/.test(table["search.empty.hint"]) && parseSearchQuery("2:255", matcher).jumps[0].type === "ayah");
+  }
+}
+
 // -- uygulama kablolaması (kaynak metin) ------------------------------------------------------------------------
 check('app.js: setupArama "./arama.js"ten import ediliyor (açılışta kuran main() orada)', importedNames("app.js", "./arama.js").has("setupArama"));
 check("state.js: els.aramaModal tanımlı", /aramaModal:\s*document\.getElementById\("arama-modal"\)/.test(appSource));
@@ -768,5 +1077,5 @@ if (failures) {
   console.error(`\n${failures} check(s) failed.`);
   process.exit(1);
 } else {
-  console.log("All checks passed (Arama modalı: işaretleme, ilk ekran, hızlı gitme, bölümler + önizleme/tümünü gör, konular, kelime meali, çipler, son aramalar, yükleme/hata/yarış, XSS, klavye, uygulama kablolaması).");
+  console.log("All checks passed (Arama modalı: işaretleme, ilk ekran, hızlı gitme, bölümler + önizleme/tümünü gör, konular, kelime meali, çipler, son aramalar, yükleme/hata/yarış, XSS, klavye, iki dilde metinler ve dil işaretleri, uygulama kablolaması).");
 }
