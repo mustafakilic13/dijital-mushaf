@@ -640,10 +640,28 @@ function makeEnv(deps = {}) {
   await e.type("sabır");
   await sleep(50);
   check("meal yüklenemezse hata notu (çökmüyor)", /Meal yüklenemedi/.test(e.body.textContent));
+  check(`meal yüklenemezse durum satırı da notu söylüyor, bulunanlarla birlikte (${e.status.textContent})`, /^Meal yüklenemedi\. Bağlantınızı kontrol edip yeniden deneyin\. \d+ konu, \d+ kelime meali eşleşmesi bulundu$/.test(e.status.textContent));
   fail = false;
   await e.type("sabır ");
   await sleep(50);
   check("sonraki yazışta yeniden deneniyor ve düzeliyor", e.rows("go-ayah").length > 0 && loads >= 2);
+  check(`düzelince durum satırında hata kalmıyor (${e.status.textContent})`, /^\d+ konu, \d+ ayet, \d+ kelime meali eşleşmesi bulundu$/.test(e.status.textContent));
+}
+// meal indirilemezken "Tefsirde de ara": tefsir yüklenirken tefsirin durumu, gelince meal hatası tefsir sonuçlarıyla birlikte
+{
+  const tafsirLoad = deferred();
+  const e = makeEnv({ loadMeal: () => Promise.reject(new Error("ağ yok")), loadTafsir: tafsirLoad.load });
+  e.openBtn.click();
+  await e.type("sabır");
+  await waitFor(() => !!e.tafsirBtn());
+  e.tafsirBtn().click();
+  await waitFor(() => tafsirLoad.calls.length === 1);
+  await sleep(30);
+  check(`meal hatasında tefsir yüklenirken durum satırı tefsiri söylüyor (${e.status.textContent})`, e.status.textContent === "Tefsir yükleniyor");
+  tafsirLoad.calls[0].resolve(tafsirData);
+  await waitFor(() => e.sectionRows("Tefsir (Sa'dî)", "go-ayah").length > 0);
+  await sleep(60);
+  check(`meal hatası + tefsir sonuçları: durum satırı ikisini de söylüyor (${e.status.textContent})`, /^Meal yüklenemedi\. Bağlantınızı kontrol edip yeniden deneyin\. .*kelime meali eşleşmesi, \d+ tefsir eşleşmesi bulundu$/.test(e.status.textContent));
 }
 {
   let release;
@@ -934,6 +952,14 @@ async function collectTexts(lang) {
   await sleep(50);
   if (lang === "en") leaks.push(...turkishLeft(f));
   got.mealFailed = f.sectionEls(sections.ayahs).filter((x) => x.matches(".arama-note")).map((x) => x.textContent);
+  // ekran okuyucunun durum satırı: hiç sonuç yokken, sonuç varken ve meale bakmayan Arapça sorguda
+  got.mealFailedStatus = { none: f.status.textContent };
+  await f.type("yusuf");
+  await sleep(50);
+  if (lang === "en") leaks.push(...turkishLeft(f));
+  got.mealFailedStatus.found = f.status.textContent;
+  await f.type("الله");
+  got.mealFailedStatus.arabic = f.status.textContent;
 
   setLang("tr", { doc: f.doc, persist: false });
   return { got, leaks: [...new Set(leaks)], langs: [...new Set(langs)] };
@@ -986,6 +1012,11 @@ const numberIn = (text) => parseInt(String(text).replace(/^\D*/, ""), 10);
   check("TR: Arapça sorguda 'Arapça metin' bölümü", got.arabic.section);
   same("TR: Arapça sorguda durum satırı", got.arabic.status, `${numberIn(got.arabic.topics)} konu, ${numberIn(got.arabic.count)} Arapça metin eşleşmesi bulundu`);
   same("TR: meal yüklenemeyince", got.mealFailed, ["Meal yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin."]);
+  same("TR: meal yüklenemeyince durum satırı", got.mealFailedStatus, {
+    none: "Meal yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.",
+    found: "Meal yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin. 1 sure bulundu",
+    arabic: `${numberIn(got.mealFailedStatus.arabic)} Arapça metin eşleşmesi bulundu`,
+  });
 }
 
 {
@@ -1036,6 +1067,11 @@ const numberIn = (text) => parseInt(String(text).replace(/^\D*/, ""), 10);
   check("EN: Arapça sorguda Arapça metin bölümü", got.arabic.section);
   same("EN: Arapça sorguda durum satırı", got.arabic.status, E("search.status.found", { parts: [E("search.status.topics", { n: numberIn(got.arabic.topics) }), E("search.status.arabic", { n: numberIn(got.arabic.count) })].join(", ") }));
   same("EN: meal yüklenemeyince", got.mealFailed, [E("search.meal.failed")]);
+  same("EN: meal yüklenemeyince durum satırı", got.mealFailedStatus, {
+    none: E("search.meal.failed"),
+    found: `${E("search.meal.failed")} ${E("search.status.found", { parts: E("search.status.surahs", { n: 1 }) })}`,
+    arabic: E("search.status.found", { parts: E("search.status.arabic", { n: numberIn(got.mealFailedStatus.arabic) }) }),
+  });
 }
 
 // -- ipuçlarındaki örnekler gerçekten hedefe gidiyor -----------------------------------------------------------------

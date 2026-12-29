@@ -928,6 +928,9 @@ kadar tekrar denenmez (çevrimdışıyken her tuşta boşuna istek atılmasın);
 meal (birincil) ve tefsir (kullanıcı istedi) yüklenemezse hata notu
 gösterilir -- meal sonraki yazışta otomatik yeniden denenir, tefsir
 yalnızca düğmeye tekrar basılınca (sessiz otomatik yeniden deneme yok).
+Meal hatasında ekran okuyucunun durum satırı da aynı notu söyler, ardından
+varsa bulunanları; ayetler aranamadığı için "Sonuç bulunamadı" demez
+(tefsir hatası henüz yalnız ekrandaki notta).
 Bir kaynak geç yüklenince ekran, kullanıcının açtığı bölümler kapanmadan
 tazelenir. **Popüler konu çipleri** adı tam eşleşen konuyu doğrudan açar
 (konu verisi yüklenemezse aynı kelimeyi arama olarak çalıştırır).
@@ -5672,8 +5675,9 @@ Altyapı, `index.html`'in sabit metinleri, kelime meali (etiket ve veri), Konu F
    QuranEnc anılıyor, sürüm gösteriliyor, atıf satırı QuranEnc'in istediği biçimde; `VERI_KAYNAKLARI.md`'de "Kısmen doğrulandı", "V1.1.3" etiketi, çevirmen adı ve bildirilen farklar açık iş 13; konu ve Sure
    Bilgisi pencerelerinin ayet listelerindeki meal de İngilizce oldu); Sure Bilgisi TAMAM (`data/surah-info-en.json`, QUL'un kendi İngilizce metni;
    `VERI_KAYNAKLARI.md`'de "Doğrulanamadı", Mevdûdî örtüşmesi açık iş 1; pencerenin metinleri `t()`'de, sure adları `surahName`'de).
-   Sırada ilk iş: arama penceresinde meal yüklenemeyince ekran okuyucunun durum satırı görünen hata notunu söylemiyor, sonuç yoksa
-   "Sonuç bulunamadı" diyor.
+   Sırada ilk iş: İngilizce arama (madde 4) ya da dil düğmesi (madde 2; düğmenin yeri için karar gerekiyor). Küçük açık işler: arama
+   penceresinde tefsir indirilemeyince durum satırı bunu söylemiyor; açılış hatası iletisi canlı bölgede değil (ekran okuyucu kendiliğinden
+   duyurmaz) ve dar ekranda yazı kenarlara değiyor.
    Tefsir (Sa'dî) şimdilik yalnız Türkçe; tefsir Kur'an'ı anlamanın birinci aracı
    olduğundan bu İngilizce kullanıcı için yeterli sayılmaz: İngilizce tefsir eklenmeden `AUTO_DETECT` açılmaz (madde 5). Kaynak seçildi (proje
    sahibinin kararı): Tazkirul Quran (QUL'dan; yayıncısı CPS International / Goodword). Kararlaştırılan ilkeler: QUL'daki metin değiştirilmeden

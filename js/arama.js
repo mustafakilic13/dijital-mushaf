@@ -459,7 +459,10 @@ export function setupArama(deps) {
     if (r.arabic && r.arabic.total) parts.push(t("search.status.arabic", { n: r.arabic.total }));
     if (r.tafsir && r.tafsir.total) parts.push(t("search.status.tafsir", { n: r.tafsir.total }));
     if (r.tafsirState === "loading") return t("search.status.loading.tafsir");
-    return parts.length ? t("search.status.found", { parts: parts.join(", ") }) : t("search.status.none");
+    const found = parts.length ? t("search.status.found", { parts: parts.join(", ") }) : "";
+    // Meal indirilemediyse ekrandaki hata notu durum satırında da söylenir; ayetler aranamadığı için "Sonuç bulunamadı" denmez.
+    if (r.mealState === "error") return [t("search.meal.failed"), found].filter(Boolean).join(" ");
+    return found || t("search.status.none");
   }
 
   function render(keepScroll) {
