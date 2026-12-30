@@ -495,10 +495,12 @@ function makeEnv(deps = {}) {
   e.tafsirBtn().click();
   await sleep(60);
   check("tefsir yüklenemezse hata notu + düğme yeniden görünüyor (aynı ekranda)", /Tefsir yüklenemedi/.test(e.body.textContent) && !!e.tafsirBtn());
+  check(`tefsir yüklenemezse durum satırı da notu söylüyor, bulunanlarla birlikte (${e.status.textContent})`, /^Tefsir yüklenemedi\. Bağlantınızı kontrol edip yeniden deneyin\. \d+ konu, \d+ ayet, \d+ kelime meali eşleşmesi bulundu$/.test(e.status.textContent));
   fail = false;
   e.tafsirBtn().click();
   await waitFor(() => e.tafsirReady());
   check("yeniden denenince başarıyla yükleniyor", e.sections().includes("Tefsir (Sa'dî)") && !e.tafsirBtn());
+  check(`yeniden denenip gelince durum satırında hata kalmıyor (${e.status.textContent})`, /^\d+ konu, \d+ ayet, \d+ kelime meali eşleşmesi, \d+ tefsir eşleşmesi bulundu$/.test(e.status.textContent));
 }
 {
   // Konular/Kelime meali kapalıyken bile tefsir düğmesi çalışıyor ve tek bölüm
@@ -662,6 +664,54 @@ function makeEnv(deps = {}) {
   await waitFor(() => e.sectionRows("Tefsir (Sa'dî)", "go-ayah").length > 0);
   await sleep(60);
   check(`meal hatası + tefsir sonuçları: durum satırı ikisini de söylüyor (${e.status.textContent})`, /^Meal yüklenemedi\. Bağlantınızı kontrol edip yeniden deneyin\. .*kelime meali eşleşmesi, \d+ tefsir eşleşmesi bulundu$/.test(e.status.textContent));
+}
+// meal de tefsir de indirilemezken durum satırı ikisini de ekrandaki sırayla söylüyor
+{
+  const e = makeEnv({ loadMeal: () => Promise.reject(new Error("ağ yok")), loadTafsir: () => Promise.reject(new Error("ağ yok")) });
+  e.openBtn.click();
+  await e.type("sabır");
+  await waitFor(() => !!e.tafsirBtn());
+  e.tafsirBtn().click();
+  await sleep(80);
+  check(`meal + tefsir hatası: durum satırında ikisi de, ekrandaki sırayla (${e.status.textContent})`, /^Meal yüklenemedi\. Bağlantınızı kontrol edip yeniden deneyin\. Tefsir yüklenemedi\. Bağlantınızı kontrol edip yeniden deneyin\. \d+ konu, \d+ kelime meali eşleşmesi bulundu$/.test(e.status.textContent));
+}
+// Başka hiç sonuç yokken de tefsirin "yükleniyor" / "yüklenemedi" notu ekranda kalıyor; o sırada "sonuç bulunamadı" denmiyor
+{
+  const tafsirLoad = deferred();
+  const e = makeEnv({ loadTafsir: tafsirLoad.load });
+  const noResults = () => /sonuç bulunamadı/.test(e.body.textContent);
+  e.openBtn.click();
+  await e.type("qzxwvbnm");
+  await waitFor(() => !!e.tafsirBtn() && noResults());
+  e.tafsirBtn().click();
+  await waitFor(() => tafsirLoad.calls.length === 1);
+  await sleep(30);
+  check(`başka sonuç yokken tefsir yükleniyor: not ekranda, "sonuç bulunamadı" yok (${e.body.textContent})`, /Tefsir yükleniyor/.test(e.body.textContent) && !noResults() && e.status.textContent === "Tefsir yükleniyor");
+  tafsirLoad.calls[0].reject(new Error("ağ yok"));
+  await sleep(60);
+  check(`başka sonuç yokken tefsir yüklenemedi: hata notu ve düğme ekranda, "sonuç bulunamadı" yok (${e.body.textContent})`, /Tefsir yüklenemedi/.test(e.body.textContent) && !noResults() && !!e.tafsirBtn());
+  check(`...durum satırı da "Sonuç bulunamadı" değil hatayı söylüyor (${e.status.textContent})`, e.status.textContent === "Tefsir yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.");
+  e.tafsirBtn().click();
+  await waitFor(() => tafsirLoad.calls.length === 2);
+  tafsirLoad.calls[1].resolve(tafsirData);
+  await waitFor(noResults);
+  check(`tefsir gelip orada da bir şey çıkmazsa: "sonuç bulunamadı"; düğme ve hata notu yok (${e.status.textContent})`, e.status.textContent === "Sonuç bulunamadı" && !e.tafsirBtn() && !/Tefsir yüklenemedi/.test(e.body.textContent));
+}
+// Tefsir hatasından sonra geciken bir kaynak (burada kelime meali) gelip ekranı tazelediğinde not silinmiyor; yeni sorguda kalmıyor
+{
+  const wordsLoad = deferred();
+  const e = makeEnv({ loadWords: wordsLoad.load, loadTafsir: () => Promise.reject(new Error("ağ yok")) });
+  e.openBtn.click();
+  await e.type("sabır");
+  await waitFor(() => !!e.tafsirBtn() && wordsLoad.calls.length === 1);
+  e.tafsirBtn().click();
+  await sleep(60);
+  wordsLoad.calls[0].resolve(wordMeal);
+  await waitFor(() => e.sections().includes("Kelime meali"));
+  check("geciken kaynak ekranı tazeleyince tefsir hata notu ve düğme ekranda duruyor", /Tefsir yüklenemedi/.test(e.body.textContent) && !!e.tafsirBtn());
+  check(`...durum satırındaki ileti de duruyor (${e.status.textContent})`, /^Tefsir yüklenemedi\./.test(e.status.textContent));
+  await e.type("namaz");
+  check(`yeni sorguda eski tefsir hatası kalmıyor (${e.status.textContent})`, !/Tefsir yüklenemedi/.test(e.body.textContent) && !/Tefsir yüklenemedi/.test(e.status.textContent) && !!e.tafsirBtn());
 }
 {
   let release;
@@ -915,6 +965,7 @@ async function collectTexts(lang) {
   await type("sabır qzxwv");
   got.partial = notes(sections.ayahs);
   got.tafsirButton = e.tafsirBtn().textContent;
+  got.beforeTafsir = e.status.textContent;
   e.tafsirBtn().click();
   snap();
   got.tafsirLoading = { notes: notes(sections.tafsir), status: e.status.textContent };
@@ -922,7 +973,7 @@ async function collectTexts(lang) {
   tafsirLoad.calls[0].reject(new Error("ağ yok"));
   await waitFor(() => !!e.tafsirBtn());
   snap();
-  got.tafsirFailed = { notes: notes(sections.tafsir), button: e.tafsirBtn().textContent };
+  got.tafsirFailed = { notes: notes(sections.tafsir), button: e.tafsirBtn().textContent, status: e.status.textContent };
   e.tafsirBtn().click();
   await waitFor(() => tafsirLoad.calls.length === 2);
   tafsirLoad.calls[1].resolve(tafsirData);
@@ -1004,7 +1055,8 @@ const numberIn = (text) => parseInt(String(text).replace(/^\D*/, ""), 10);
   same("TR: kısmi eşleşme notu", got.partial, ["Tüm kelimeleri içeren ayet yok; bir kısmını içerenler gösteriliyor."]);
   same("TR: tefsir düğmesi", got.tafsirButton, "Sa'dî tefsirinde de ara (≈8 MB indirilir)");
   same("TR: tefsir yüklenirken", got.tafsirLoading, { notes: ["Tefsir yükleniyor… (ilk seferde birkaç saniye sürebilir)"], status: "Tefsir yükleniyor" });
-  same("TR: tefsir yüklenemeyince", got.tafsirFailed, { notes: ["Tefsir yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin."], button: "Sa'dî tefsirinde de ara (≈8 MB indirilir)" });
+  check(`TR: tefsirden önce durum satırı bulunanları sayıyor (${got.beforeTafsir})`, /^\d+ ayet.* bulundu$/.test(got.beforeTafsir));
+  same("TR: tefsir yüklenemeyince", got.tafsirFailed, { notes: ["Tefsir yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin."], button: "Sa'dî tefsirinde de ara (≈8 MB indirilir)", status: `Tefsir yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin. ${got.beforeTafsir}` });
   same("TR: tefsir hazır: kısmi notu", got.tafsirReady.notes, ["Tüm kelimeleri içeren yorum yok; bir kısmını içerenler gösteriliyor."]);
   same("TR: tefsir hazır: durum satırı", got.tafsirReady.status, `${numberIn(got.tafsirReady.ayahCount)} ayet, ${numberIn(got.tafsirReady.count)} tefsir eşleşmesi bulundu`);
   same("TR: sonuç yok", got.empty, { title: "“qzxwvbnm” için sonuç bulunamadı.", hint: "Sure adı, ayet numarası (2:255) veya mealde geçen bir kelime deneyin.", status: "Sonuç bulunamadı" });
@@ -1059,7 +1111,7 @@ const numberIn = (text) => parseInt(String(text).replace(/^\D*/, ""), 10);
   const button = `${E("search.tafsir.button")} ${E("search.tafsir.size")}`;
   same("EN: tefsir düğmesi", got.tafsirButton, button);
   same("EN: tefsir yüklenirken", got.tafsirLoading, { notes: [E("search.tafsir.loading")], status: E("search.status.loading.tafsir") });
-  same("EN: tefsir yüklenemeyince", got.tafsirFailed, { notes: [E("search.tafsir.failed")], button });
+  same("EN: tefsir yüklenemeyince", got.tafsirFailed, { notes: [E("search.tafsir.failed")], button, status: `${E("search.tafsir.failed")} ${got.beforeTafsir}` });
   same("EN: tefsir hazır: kısmi notu", got.tafsirReady.notes, [E("search.partial.tafsir")]);
   same("EN: tefsir hazır: durum satırı", got.tafsirReady.status, E("search.status.found", { parts: [E("search.status.ayahs", { n: numberIn(got.tafsirReady.ayahCount) }), E("search.status.tafsir", { n: numberIn(got.tafsirReady.count) })].join(", ") }));
   same("EN: sonuç yok", got.empty, { title: E("search.empty.title", { query: "qzxwvbnm" }), hint: E("search.empty.hint"), status: E("search.status.none") });

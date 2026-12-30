@@ -4,6 +4,7 @@
 // main() önce arayüz dilini kurar (initLanguage), sonra verileri yükler, her modülün kurulum (setup*) işlevini çağırır ve ilk sayfayı
 // gösterir.
 
+import { announce } from "./announce.js";
 import { setupArama } from "./arama.js";
 import { ayahArabicText, ayahRawWordsAnywhere } from "./ayah-panel.js";
 import { buildPageLookups, loadHarfBuzzAndFont, loadJSON } from "./data-load.js";
@@ -89,7 +90,11 @@ async function main() {
     els.loading.classList.add("hidden");
   } catch (err) {
     console.error(err);
-    els.loading.textContent = t("loading.error", { message: err.message });
+    // İleti, dönen simgenin yerine .loading-inner'a yazılır (ortalı kalır, kenara yapışmaz) ve ekran okuyucuya da söylenir.
+    const note = document.createElement("p");
+    note.textContent = t("loading.error", { message: err.message });
+    els.loading.querySelector(".loading-inner").replaceChildren(note);
+    announce(note.textContent, "loading");
   }
 }
 

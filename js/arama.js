@@ -170,6 +170,7 @@ export function setupArama(deps) {
     shown: {}, // açık bölümde gösterilen satır sayısı
     result: null,
     tafsirOn: false, // kullanıcı "Tefsirde de ara"ya dokundu (oturum boyunca açık)
+    tafsirFailed: null, // tefsirin indirilemediği sorgunun token'ı
     recent: loadRecent(storage),
   };
 
@@ -433,7 +434,8 @@ export function setupArama(deps) {
     const canTafsir = latin.length > 0 && tafsirState !== "loading" && (tafsirState === "off" || tafsirState === "error");
 
     const found = parsed.jumps.length + sections.length;
-    if (!found && mealState === "ready") {
+    // "Sonuç bulunamadı" ancak her şey aranabildiyse: meal ya da tefsir yükleniyorsa / yüklenemediyse yukarıdaki not kalır.
+    if (!found && mealState === "ready" && tafsirState !== "loading" && tafsirState !== "error") {
       if (!parsed.jumps.length && !terms.length) {
         html = `<p class="arama-note">${esc(t("search.empty.invalid"))}</p>`;
       } else {
@@ -460,8 +462,11 @@ export function setupArama(deps) {
     if (r.tafsir && r.tafsir.total) parts.push(t("search.status.tafsir", { n: r.tafsir.total }));
     if (r.tafsirState === "loading") return t("search.status.loading.tafsir");
     const found = parts.length ? t("search.status.found", { parts: parts.join(", ") }) : "";
-    // Meal indirilemediyse ekrandaki hata notu durum satırında da söylenir; ayetler aranamadığı için "Sonuç bulunamadı" denmez.
-    if (r.mealState === "error") return [t("search.meal.failed"), found].filter(Boolean).join(" ");
+    // İndirilemeyen kaynağın ekrandaki hata notu durum satırında da söylenir; o kaynak aranamadığı için "Sonuç bulunamadı" denmez.
+    const failed = [];
+    if (r.mealState === "error") failed.push(t("search.meal.failed"));
+    if (r.tafsirState === "error") failed.push(t("search.tafsir.failed"));
+    if (failed.length) return [...failed, found].filter(Boolean).join(" ");
     return found || t("search.status.none");
   }
 
@@ -531,12 +536,13 @@ export function setupArama(deps) {
             tafsir.load().then(refresh, () => {
               st.tafsirOn = false; // düğme yeniden görünsün
               if (token === st.token) {
+                st.tafsirFailed = token;
                 res.tafsirState = "error";
                 render(true);
               }
             });
           }
-        }
+        } else if (st.tafsirFailed === token) res.tafsirState = "error"; // geciken bir kaynak ekranı tazelerken not silinmesin
       }
       if (arabicTerms.length) {
         if (arabic.get()) res.arabic = searchTextIndex(arabic.get(), arabicTerms, { limit: LIST_LIMIT.arabic });

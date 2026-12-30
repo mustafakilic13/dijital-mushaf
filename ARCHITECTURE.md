@@ -205,8 +205,8 @@ order.
   event on the document, so views that are on screen can draw again.
 - A missing English text falls back to Turkish, and a missing key shows the
   key. `initLanguage` picks `?lang=en` from the address (for that visit
-  only), then the choice stored by the language switch, then the browser
-  language (only while `AUTO_DETECT` is on) and finally Turkish.
+  only), then a stored choice (only a language switch would store one), then
+  the browser language (only while `AUTO_DETECT` is on) and finally Turkish.
 - Content that has one file per language is loaded through `js/lang-data.js`:
   `createLangData({ tr: "...", en: "..." })` gives `load`, `get` and `isReady`,
   which use the interface language when none is passed, keep one cache entry
@@ -223,10 +223,13 @@ order.
 
 `test/i18n_test.mjs` compares the tables with each other and with
 `index.html`, and fails when a Turkish text in `index.html` has no key;
-`test/lang_data_test.mjs` tests the per-language loader. Texts
-that some modules still write themselves stay Turkish for now: the English
-interface is being completed step by step, and the language switch is not in
-the interface yet.
+`test/lang_data_test.mjs` tests the per-language loader.
+
+The app has no language switch and none is planned: once search reads the
+English translation and an English tafsir is in, `AUTO_DETECT` will be turned
+on and the app will follow the browser (Turkish if the browser lists Turkish
+anywhere, English otherwise; `detectLang` will be changed to that rule then).
+Until then `?lang=en` is the way to try English.
 
 ### Adding a module
 

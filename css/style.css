@@ -82,7 +82,7 @@ body {
   opacity: 0;
   pointer-events: none;
 }
-.loading-inner { text-align: center; }
+.loading-inner { padding: 0 24px; text-align: center; overflow-wrap: anywhere; }
 .loading-mark svg { animation: spin 1.1s linear infinite; }
 .loading-inner p {
   margin-top: 14px;

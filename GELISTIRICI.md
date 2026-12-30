@@ -310,20 +310,22 @@ dosyayı `sw.js`'te `PRECACHE_URLS`'e koymayın ama `test/sw_test.mjs`'teki "PRE
 açılmasını durduramaz; erişilemeyen ya da bozuk `localStorage` normal sayılır). Öncelik sırası:
 
 1. adresteki `?lang=en` (ya da `?lang=tr`): yalnız O ziyaret için geçerli, depolanmaz;
-2. dil düğmesinin sakladığı seçim (`localStorage`, anahtar `mushaf:lang`);
+2. saklanmış seçim (`localStorage`, anahtar `mushaf:lang`; bunu yalnız bir dil düğmesi yazar, düğme de yok);
 3. tarayıcının dili -- yalnız `AUTO_DETECT` doğruyken; şimdi `false`;
 4. Türkçe.
 
-`AUTO_DETECT` kapalı, çünkü İngilizce arayüz henüz yarım: modüller hâlâ Türkçe yazıyor, tefsir Türkçe. Açmak, tarayıcısı İngilizce isteyen herkese
-yarı İngilizce bir uygulama göstermek olur; İngilizce tamamlanınca aynı yamada açılır ve README.md, README.tr.md, CONTRIBUTING.md'deki "yalnız
-Türkçe" notları ile onları sınayan testler birlikte güncellenir. `?lang=` kalıcı değil, çünkü dil düğmesi olmadan kalıcı bir seçim kullanıcıyı
-İngilizceye kilitler, geri dönüş yolu bırakmazdı.
+`AUTO_DETECT` kapalı, çünkü İngilizce arayüz henüz yarım: arama mealde yalnız Türkçe dosyada arıyor, tefsir de yalnız Türkçe. Açmak, tarayıcısı İngilizce
+isteyen herkese yarı İngilizce bir uygulama göstermek olur; ikisi tamamlanınca açılır ("Yapılacaklar", madde 5) ve README.md, README.tr.md,
+CONTRIBUTING.md'deki "yalnız Türkçe" notları ile onları sınayan testler birlikte güncellenir. `?lang=` kalıcı değil, çünkü dil düğmesi olmadan kalıcı
+bir seçim kullanıcıyı İngilizceye kilitler, geri dönüş yolu bırakmazdı.
 
-**Dil düğmesi henüz yok.** `setupLangSwitch`, `.lang-switch-btn[data-lang]` düğmelerini bağlar (tıklayınca `setLang`: `<html lang>`, işaretli
-metinler, `aria-pressed`, olay, depolama) ve çalışır durumda sınanıyor; ama düğmeler `index.html`'de YOK. İlk denemede görünür bir düğme iki yeni
-Tab durağı ekledi ve Ezber seçici ile liste gezinti testlerinin Tab sayımlarını bozdu; düğmenin yeri (üst çubuk, altbilgi ya da bir ayarlar
-penceresi) hem tasarım hem erişilebilirlik kararı olduğundan ayrı bir yamaya bırakıldı. Şimdilik İngilizceyi denemek için adrese `?lang=en`
-ekleyin.
+**Dil düğmesi yok, eklenmeyecek (karar: 2026-12-30).** Uygulama, `AUTO_DETECT` açıldığında tarayıcının diline göre açılacak; ayrı bir düğme ya da
+ayar penceresi eklenmeyecek. `AUTO_DETECT`'i açan yama algılama kuralını da değiştirecek: bugünkü `detectLang` listedeki ilk desteklenen dili seçiyor
+(hiçbiri yoksa Türkçe); yeni kural, tarayıcının dil listesinin herhangi bir yerinde Türkçe varsa Türkçe, yoksa İngilizce. Uygulamanın asıl dili
+Türkçe ve listesine Türkçe eklemiş biri onu okuyabiliyordur. Bedeli: listesinde Türkçe hiç olmayan bir Türkçe okur İngilizce görür; o ziyaret için
+`?lang=tr` ile Türkçeye döner. `setupLangSwitch` (`.lang-switch-btn[data-lang]` düğmelerini bağlar: `<html lang>`, işaretli metinler,
+`aria-pressed`, olay, depolama) kodda duruyor ve sınanıyor; `index.html`'de düğmesi yok. İlk denemede görünür bir düğme iki yeni Tab durağı ekleyip
+Ezber seçici ile liste gezinti testlerinin Tab sayımlarını bozmuştu. Şimdilik İngilizceyi denemek için adrese `?lang=en` ekleyin.
 
 **Metni modüllerin yazdığı öğeler (`JS_MANAGED`).** Sekiz öğenin metnini JavaScript yazar; bunlar işaretsizdir: `#ezber-btn` ("Ezber" /
 "Bitir"), `#play-btn-action` ("Oynat" / "Duraklat"), `#surah-info-modal-title`, `#topics-modal-title` ve dört Ezber seçici düğme metni
@@ -377,7 +379,7 @@ yükleniyor / yüklenemedi iletileri ve ekran okuyucunun durum satırı İngiliz
 Türkçe mealde ve tefsirde arar: bölüm adları bunu söyler ("Verses (Turkish)", "Tafsir al-Sa'di (Turkish)") ve gösterilen
 Türkçe özetler `lang="tr"` ile işaretlenir; Türkçe metinler değişmedi. Açılış hatası
 (1 anahtar): `?lang=en` ile uygulama açılamazsa yükleme ekranındaki ileti İngilizcedir ("Loading error: …"; iki noktadan sonrası hatanın
-kendi teknik metni, iki dilde de aynı). Yok: dil düğmesi; tefsir metni Türkçe (İngilizce tefsir henüz yok); arama mealde yalnız Türkçe
+kendi teknik metni, iki dilde de aynı). Yok: dil düğmesi (eklenmeyecek, yukarıda); tefsir metni Türkçe (İngilizce tefsir henüz yok); arama mealde yalnız Türkçe
 dosyada arar ve Türkçe meal gösterir; tarayıcı dilinden otomatik seçim; İngilizce metinlerin bir insan tarafından gözden geçirilmesi.
 
 **Bilinen sınırlar.** (1) HTML Türkçe geldiği için `?lang=en` ile açılışta, modül çalışana kadar çok kısa bir Türkçe görünüm ("Mushaf
@@ -392,8 +394,8 @@ penceresi kelime meali ile konu dizinlerini ilk kullanımdaki dille
 bir kez kurar (`js/arama.js`, `lazy`; konu dizinindeki rozet adları dahil), Ezber'in seçici listeleri kurulumda bir kez doldurulur (seçici düğme metinleri yeni bir seçime kadar eski
 dilde kalır), sure ve cüz pencerelerinin listeleri de kurulumda bir kez doldurulur (ayet ızgaraları ilk açılışta: kurulmuş ızgara eski dilde kalır)
 ve Oynat ile Ezber düğmeleri ancak bir sonraki durum değişiminde yeniden yazılır; çalışma anında dili değiştirecek bir öğe henüz yok
-(`setLang`'i yalnız açılışta `initLanguage` ve testler çağırıyor). Dil düğmesini ekleyen yama `mushaf:langchange` olayını bu yedi yer için de
-dinlemeli (ya da sayfayı yeniden yüklemeli). Ayet gezgini bir sonraki eşitlemede (sayfa ya da panel değişince) yeni dilde yeniden kurulur;
+(`setLang`'i yalnız açılışta `initLanguage` ve testler çağırıyor) ve eklenmesi planlanmıyor. Karar değişip bir dil düğmesi eklenirse o yama
+`mushaf:langchange` olayını bu yedi yer için de dinlemeli (ya da sayfayı yeniden yüklemeli). Ayet gezgini bir sonraki eşitlemede (sayfa ya da panel değişince) yeni dilde yeniden kurulur;
 ekran okuyucu anonsları söylendiği andaki dildedir. (5) İngilizce arayüzde hâlâ Türkçe görünenler: tefsir metni ve
 aramanın meal ve tefsir özetleri (arama yalnız Türkçe metinlerde arar): İngilizce kullanıcı yine karışık bir ekran görebilir. Meal
 araması sonraki yamalarda, tefsir İngilizce tefsir eklenince kapanacak. (6) İngilizce kelime meali verisinin kaynağı ve
@@ -928,9 +930,11 @@ kadar tekrar denenmez (çevrimdışıyken her tuşta boşuna istek atılmasın);
 meal (birincil) ve tefsir (kullanıcı istedi) yüklenemezse hata notu
 gösterilir -- meal sonraki yazışta otomatik yeniden denenir, tefsir
 yalnızca düğmeye tekrar basılınca (sessiz otomatik yeniden deneme yok).
-Meal hatasında ekran okuyucunun durum satırı da aynı notu söyler, ardından
-varsa bulunanları; ayetler aranamadığı için "Sonuç bulunamadı" demez
-(tefsir hatası henüz yalnız ekrandaki notta).
+Meal ya da tefsir yüklenemezse ekran okuyucunun durum satırı da aynı notu
+söyler (meal önce), ardından varsa bulunanları. O kaynak yüklenirken ya da
+yüklenemeyince, başka sonuç olmasa da ne ekran ne durum satırı "sonuç
+bulunamadı" der: not ekranda kalır. Tefsir hatasının notu, geç gelen başka
+bir kaynak ekranı tazelese de sorgu değişene kadar durur.
 Bir kaynak geç yüklenince ekran, kullanıcının açtığı bölümler kapanmadan
 tazelenir. **Popüler konu çipleri** adı tam eşleşen konuyu doğrudan açar
 (konu verisi yüklenemezse aynı kelimeyi arama olarak çalıştırır).
@@ -5666,18 +5670,14 @@ Altyapı, `index.html`'in sabit metinleri, kelime meali (etiket ve veri), Konu F
    açılış hatası iletisi). Yeni bir metin eklenirken kurallar: geçen her öğe `JS_MANAGED` listesinden çıkar (metni her açılışta değişen
    öğeler, `#topics-modal-title` ve `#surah-info-modal-title` gibi, `t()` kullansa da listede kalır); kaynağı düzenli ifadeyle okuyan
    testlerin (Ezber seçici, liste gezintisi...) dizgi beklentileri aynı yamada güncellenir.
-2. Dil düğmesi: yeri (üst çubuk, altbilgi ya da ayarlar penceresi) ve klavye / ekran okuyucu davranışı kararlaştırılacak; Tab sırası
-   testleri yeni durağa göre güncellenir. Düğmeyle birlikte çalışma anında dil değişimi de işlenmeli: açık ayet paneli, arama dizini, Ezber'in
-   seçici listeleri, sure ve cüz pencerelerinin listeleri ile Oynat / Ezber düğmeleri (bkz. "Arayüz dili", "Bilinen sınırlar" 4).
+2. Dil düğmesi: eklenmeyecek (karar: 2026-12-30; uygulama dili tarayıcıdan alacak, madde 5; gerekçe ve bedeli "Arayüz dili"nde).
 3. İngilizce veri: kelime meali TAMAM (`data/word-meal-en.json`; kaynak ve izin durumu `VERI_KAYNAKLARI.md`'de "Kısmen doğrulandı"); Konu Fihristi
    TAMAM (`data/topics-en.json`, QUL'un kendi İngilizce metni; `VERI_KAYNAKLARI.md`'de "Kısmen doğrulandı", yazım hataları ve haklar açık iş 12);
    meal TAMAM (`data/meal-en.json`; QuranEnc.com `english_saheeh`, Saheeh International; QuranEnc'in koşullarıyla: metne dokunulmadı, yayıncı ve
    QuranEnc anılıyor, sürüm gösteriliyor, atıf satırı QuranEnc'in istediği biçimde; `VERI_KAYNAKLARI.md`'de "Kısmen doğrulandı", "V1.1.3" etiketi, çevirmen adı ve bildirilen farklar açık iş 13; konu ve Sure
    Bilgisi pencerelerinin ayet listelerindeki meal de İngilizce oldu); Sure Bilgisi TAMAM (`data/surah-info-en.json`, QUL'un kendi İngilizce metni;
    `VERI_KAYNAKLARI.md`'de "Doğrulanamadı", Mevdûdî örtüşmesi açık iş 1; pencerenin metinleri `t()`'de, sure adları `surahName`'de).
-   Sırada ilk iş: İngilizce arama (madde 4) ya da dil düğmesi (madde 2; düğmenin yeri için karar gerekiyor). Küçük açık işler: arama
-   penceresinde tefsir indirilemeyince durum satırı bunu söylemiyor; açılış hatası iletisi canlı bölgede değil (ekran okuyucu kendiliğinden
-   duyurmaz) ve dar ekranda yazı kenarlara değiyor.
+   Sırada ilk iş: İngilizce arama (madde 4).
    Tefsir (Sa'dî) şimdilik yalnız Türkçe; tefsir Kur'an'ı anlamanın birinci aracı
    olduğundan bu İngilizce kullanıcı için yeterli sayılmaz: İngilizce tefsir eklenmeden `AUTO_DETECT` açılmaz (madde 5). Kaynak seçildi (proje
    sahibinin kararı): Tazkirul Quran (QUL'dan; yayıncısı CPS International / Goodword). Kararlaştırılan ilkeler: QUL'daki metin değiştirilmeden
@@ -5688,7 +5688,9 @@ Altyapı, `index.html`'in sabit metinleri, kelime meali (etiket ve veri), Konu F
    ama İngilizce çekimler (-s, -ed, -ing, "y" / "ies") için kök bulma yok. Meal şimdilik Türkçe dosyada aranıyor (`js/app.js`: `loadMealData: () =>
    loadMealData("tr")`); İngilizce mealde aranacaksa sonuç satırlarına QuranEnc atfı eklenmeli (`VERI_KAYNAKLARI.md`, bölüm 3, "Atıf") ve arama
    katlamasına "ā", "ḥ" gibi işaretli harflerin eşlemesi konmalı.
-5. `AUTO_DETECT`'i açmak; README.md, README.tr.md ve CONTRIBUTING.md'deki "yalnız Türkçe" notlarını ve onları sınayan testleri güncellemek.
+5. İngilizce arama (madde 4) ve İngilizce tefsir (madde 3) tamamlanınca `AUTO_DETECT`'i açmak: algılama kuralı "tarayıcının dil listesinde Türkçe
+   varsa Türkçe, yoksa İngilizce" olacak (`js/i18n.js` `detectLang` ve testleri; bkz. "Arayüz dili"); README.md, README.tr.md ve CONTRIBUTING.md'deki
+   "yalnız Türkçe" notlarını ve onları sınayan testleri güncellemek.
 6. İngilizce metinlerin bir insan tarafından okunması; `TEST_FOYU.md`'ye İngilizce arayüz için bir kart eklenmesi.
 
 ### Erişilebilirlik: gerçek cihaz/ekran okuyucu testi

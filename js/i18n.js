@@ -16,11 +16,12 @@
 //     a missing key shows the key; test/i18n_test.mjs keeps both from reaching a release.
 //   - The language is chosen once at start-up (initLanguage): ?lang=xx in the address (this visit only; it is not stored) > the
 //     choice stored by the language switch > the browser's language, only while AUTO_DETECT is true > Turkish.
-//   - The language switch (setupLangSwitch) is the only thing that stores a choice. Its buttons are not in index.html yet: the
-//     switch arrives in a later patch, once its place in the interface is decided, so for now ?lang=en is how to try English.
+//   - The language switch (setupLangSwitch) is the only thing that stores a choice. index.html has no switch buttons and none are
+//     planned: the app will follow the browser's language once AUTO_DETECT is turned on; until then ?lang=en is how to try
+//     English. setupLangSwitch is kept (and tested) in case that changes.
 //
 // ADDING A LANGUAGE: copy js/strings-en.js to js/strings-xx.js, translate the values (same keys, same order), then add "xx" to
-// SUPPORTED_LANGS, the table to TABLES, and a button with data-lang="xx" to the language switch in index.html.
+// SUPPORTED_LANGS and the table to TABLES.
 
 import { STRINGS_EN } from "./strings-en.js";
 import { STRINGS_TR } from "./strings-tr.js";
@@ -28,11 +29,11 @@ import { STRINGS_TR } from "./strings-tr.js";
 export const SUPPORTED_LANGS = ["tr", "en"];
 export const DEFAULT_LANG = "tr";
 
-// Browser-language detection is OFF while the English interface is unfinished: modules still write some Turkish text at run
-// time, and part of the data (word-by-word translation, tafsir, search) is still Turkish only; the translation, topics and
-// surah information already have English files. Turning it on would show a half-English app to every visitor whose browser
-// asks for English. Flip it in the patch that completes English, together with the "Turkish only" notes in README.md,
-// README.tr.md and CONTRIBUTING.md (their tests say which).
+// Browser-language detection is OFF while the English interface is unfinished: search still reads the Turkish translation and
+// the tafsir is Turkish only, so turning it on would show a half-English app to every visitor whose browser asks for English.
+// Flip it in the patch that completes English, together with the "Turkish only" notes in README.md, README.tr.md and
+// CONTRIBUTING.md (their tests say which). The rule decided for then (detectLang does not do this yet): Turkish if the
+// browser lists Turkish anywhere, English otherwise; ?lang= still wins for that visit.
 export const AUTO_DETECT = false;
 
 export const LANG_STORAGE_KEY = "mushaf:lang";

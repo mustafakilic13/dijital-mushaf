@@ -406,7 +406,7 @@ const textMarked = [...D.querySelectorAll("[data-i18n]")];
   const store1 = memoryStorage();
   const a = boot({ search: "?lang=en", storage: store1 });
   check("initLanguage: ?lang=en -> İngilizce uygulanıyor (html lang, başlık, metin)", a.lang === "en" && getLang() === "en" && a.doc.documentElement.getAttribute("lang") === "en" && a.doc.title === STRINGS_EN["doc.title"] && a.doc.getElementById("surah-modal-title").textContent === EN("pick.surah"));
-  check("initLanguage: ?lang= yalnız o ziyaret için: depolamaya YAZILMIYOR (dil düğmesi gelene kadar tuzağa düşmesin)", store1.calls.set === 0 && !Object.hasOwn(store1.data, LANG_STORAGE_KEY));
+  check("initLanguage: ?lang= yalnız o ziyaret için: depolamaya YAZILMIYOR (dil düğmesi yok; kalıcı olsaydı kullanıcı o dile kilitlenirdi)", store1.calls.set === 0 && !Object.hasOwn(store1.data, LANG_STORAGE_KEY));
   const b = boot({ search: "", storage: memoryStorage({ [LANG_STORAGE_KEY]: "en" }) });
   check("initLanguage: adres yok, depolanan 'en' -> İngilizce", b.lang === "en" && b.doc.getElementById("page-modal-title").textContent === EN("pick.page"));
   const store3 = memoryStorage({ [LANG_STORAGE_KEY]: "en" });
@@ -500,9 +500,16 @@ for (const k of ["document", "navigator", "location", "localStorage"]) def(k, w[
 def("fetch", () => Promise.reject(new TypeError("Failed to fetch")));
 w.createHarfBuzz = () => new Promise(() => {});
 await import(pathToFileURL(path.join(rootDir, "js", "app.js")).href);
-await new Promise((r) => setTimeout(r, 30));
+await new Promise((r) => setTimeout(r, 150)); // ekran okuyucu anonsu 50 ms gecikmeyle yazılıyor (announce.js)
 const el = w.document.getElementById("loading");
-process.stdout.write(JSON.stringify({ text: el.textContent, hidden: el.classList.contains("hidden") }));
+const inner = el.querySelector(".loading-inner");
+process.stdout.write(JSON.stringify({
+  text: el.textContent.trim(),
+  hidden: el.classList.contains("hidden"),
+  inner: inner ? inner.textContent.trim() : null,
+  spinner: !!el.querySelector(".loading-mark"),
+  announced: w.document.getElementById("nav-announcer").textContent,
+}));
 process.exit(0);
 `;
 function startupFailure(query) {
@@ -531,8 +538,12 @@ function startupFailure(query) {
   check(`app.js: initLanguage içe aktarılıyor ve main()'in İLK işi (try'dan önce, yüklemeden önce) olarak çağrılıyor`, /^import \{[^}]*\binitLanguage\b[^}]*\} from "\.\/i18n\.js";$/m.test(appJs) && /async function main\(\) \{\s*initLanguage\(\);/.test(appJs));
   // Açılış başarısız olursa main()'in catch dalı yükleme ekranına iletiyi yazar: gerçek main() üzerinde, iki dilde.
   const [failTr, failEn] = await Promise.all([startupFailure(""), startupFailure("?lang=en")]);
-  check('app.js: açılış hatası Türkçe arayüzde değişmedi ("Yükleme hatası: …") ve yükleme ekranı görünür kalıyor', failTr.code === 0 && failTr.got?.text === "Yükleme hatası: Failed to fetch" && failTr.got.hidden === false, `çıkış ${failTr.code}: ${json(failTr.got)} ${failTr.err}`);
-  check("app.js: ?lang=en ile açılış hatası İngilizce (loading.error)", failEn.code === 0 && failEn.got?.text === String(EN("loading.error")).replace("{message}", "Failed to fetch") && failEn.got.hidden === false, `çıkış ${failEn.code}: ${json(failEn.got)} ${failEn.err}`);
+  const errTr = "Yükleme hatası: Failed to fetch";
+  const errEn = String(EN("loading.error")).replace("{message}", "Failed to fetch");
+  check('app.js: açılış hatası Türkçe arayüzde değişmedi ("Yükleme hatası: …") ve yükleme ekranı görünür kalıyor', failTr.code === 0 && failTr.got?.text === errTr && failTr.got.hidden === false, `çıkış ${failTr.code}: ${json(failTr.got)} ${failTr.err}`);
+  check("app.js: ?lang=en ile açılış hatası İngilizce (loading.error)", failEn.code === 0 && failEn.got?.text === errEn && failEn.got.hidden === false, `çıkış ${failEn.code}: ${json(failEn.got)} ${failEn.err}`);
+  check("app.js: açılış hatasında dönen simge kalkıyor, ileti .loading-inner'a ve ekran okuyucu bölgesine (#nav-announcer) yazılıyor, iki dilde",
+    [[failTr, errTr], [failEn, errEn]].every(([r, message]) => r.got?.spinner === false && r.got.inner === message && r.got.announced === message), `${json(failTr.got)} ${json(failEn.got)}`);
   const sw = read("sw.js");
   const swMissing = NEW_FILES.filter((f) => !sw.includes(`"js/${f}"`));
   check(`sw.js: PRECACHE_URLS'te ${NEW_FILES.map((f) => `js/${f}`).join(", ")} (çevrimdışı açılışta tablolar da gelsin; eksik: ${swMissing.join(", ") || "yok"})`, swMissing.length === 0);
