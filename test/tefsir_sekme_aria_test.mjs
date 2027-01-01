@@ -29,7 +29,7 @@
 // Burada kontrol edilenler:
 //   (1) kaynak: işaretleme, updateTafsirTabsUI, kapanış temizliği + koruması, açılış karesi koruması, CSS'te visibility/display yok;
 //   (2) ayah-panel.js'ten çıkarılan GERÇEK işlevler (ayahPanelBodyHTML, updateTafsirTabsUI, animateTafsirClosed, clearTafsirContent, showTafsirContent,
-//       onTafsirTabClick, tafsirContentHTML, escapeHtml) x GERÇEK js/tafsir.js x GERÇEK data/tafsir-saadi.json (2:255) x SAHTE zamanlayıcı
+//       onTafsirTabClick, tafsirContentHTML, loadFailedHTML, escapeHtml) x GERÇEK js/tafsir.js x GERÇEK data/tafsir-saadi.json (2:255) x SAHTE zamanlayıcı
 //       (setTimeout / requestAnimationFrame elle ilerletiliyor: deterministik, kare kare): ilk durum, açma, kapama (animasyon sürerken metin
 //       duruyor; transitionend ile ve 400 ms yedek zamanlayıcıyla bitince kalkıyor), yeniden açma, ilk açılışta veri bekleme, veri gelirken
 //       kapatma, aynı karede çift tıklama, kapanırken yeniden açma, kapat-aç-kapat (eski kapanışın temizliği yeni kapanışı bozmuyor),
@@ -80,7 +80,7 @@ function fnSource(name) {
   }
   return null;
 }
-const NAMES = ["escapeHtml", "loadingHTML", "ayahPanelBodyHTML", "tafsirContentHTML", "updateTafsirTabsUI", "animateTafsirClosed", "clearTafsirContent", "showTafsirContent", "onTafsirTabClick"];
+const NAMES = ["escapeHtml", "loadingHTML", "loadFailedHTML", "ayahPanelBodyHTML", "tafsirContentHTML", "updateTafsirTabsUI", "animateTafsirClosed", "clearTafsirContent", "showTafsirContent", "onTafsirTabClick"];
 const SRCS = Object.fromEntries(NAMES.map((n) => [n, fnSource(n)]));
 const missing = NAMES.filter((n) => !SRCS[n]);
 check(`ayah-panel.js: gerekli işlevlerin hepsi bulundu (eksik: ${missing.join(", ") || "yok"})`, missing.length === 0);
@@ -213,10 +213,10 @@ function makeEnv({ sources = "real", dataReady = true, realTimers = false } = {}
     tafsirTextHTML,
     ayahRawWords: () => [],
     buildWordMealCards: () => [],
-    getCachedWordMealData: () => null,
+    getCachedWordMealData: () => ({}), // yüklü (boş); indirilemeyen dosyalar test/ayet_paneli_indirme_test.mjs'te
     getMealText: () => "Meal metni",
     getMealNotes: () => [],
-    getCachedMealData: () => null,
+    getCachedMealData: () => ({}),
     ayahTopicsRowHTML: () => "",
     renderWordMealCardsHTML: () => "",
     renderMealHTML: (text) => `<p>${text}</p>`,

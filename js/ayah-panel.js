@@ -132,11 +132,12 @@ function wordMealRefLabel(ayah) {
 }
 
 // Konu Fihristi tags for one ayah, as the panel's very first section (see
-// ayahPanelBodyHTML) -- "" (no section at all) when the ayah has none, or
-// when the topics file of the interface language (data/topics-tr.json or
-// data/topics-en.json) hasn't finished loading yet (openWordMeal
-// re-renders the whole body once it has, same as it already does for
-// kelime meali/meal).
+// ayahPanelBodyHTML) -- "" (no section at all) when the ayah has none. The
+// body is only built once the fetches have settled (openWordMeal), so when
+// there is no index, the topics file of the interface language
+// (data/topics-tr.json or data/topics-en.json) could not be downloaded: the
+// section then says so, rather than disappearing as it does for an ayah
+// without topics.
 //
 // The SAME display name can legitimately belong to more than one
 // topic_id -- QUL's own taxonomy has, for instance, both a "General" AND
@@ -148,8 +149,13 @@ function wordMealRefLabel(ayah) {
 // just a click away, through whichever chip's own parent/related/child
 // links happen to reach it.
 function ayahTopicsRowHTML(surah, ayah) {
+  const section = (content) => `
+    <div class="wm-section">
+      <div class="wm-section-label">${escapeHtml(t("topics.label"))}</div>
+      ${content}
+    </div>`;
   const index = getTopicsIndex();
-  if (!index) return "";
+  if (!index) return section(loadFailedHTML());
   const ids = index.byAyah.get(`${surah}:${ayah}`) || [];
   if (!ids.length) return "";
 
@@ -166,11 +172,7 @@ function ayahTopicsRowHTML(surah, ayah) {
   if (!tags.length) return "";
 
   const chipsHTML = tags.map(topicChipHTML).join("");
-  return `
-    <div class="wm-section">
-      <div class="wm-section-label">${escapeHtml(t("topics.label"))}</div>
-      <div class="topic-chip-row">${chipsHTML}</div>
-    </div>`;
+  return section(`<div class="topic-chip-row">${chipsHTML}</div>`);
 }
 
 // The panel's full body: each translation type gets its own labelled
@@ -179,10 +181,13 @@ function ayahTopicsRowHTML(surah, ayah) {
 // source buttons + their shared (collapsed by default) content area, see
 // onTafsirTabClick. A section is only as good as the data it had cached
 // when this ran, so callers should only use this once the relevant
-// loadXData() calls have settled -- see openWordMeal.
+// loadXData() calls have settled -- see openWordMeal. A section whose file
+// is still missing then says that it could not be loaded (loadFailedHTML);
+// the word cards keep showing the Arabic words without glosses.
 function ayahPanelBodyHTML(ayah) {
   const rawWords = ayahRawWords(ayah.surah, ayah.ayah);
-  const cards = buildWordMealCards(rawWords, getCachedWordMealData(), ayah.surah, ayah.ayah);
+  const wordData = getCachedWordMealData();
+  const cards = buildWordMealCards(rawWords, wordData, ayah.surah, ayah.ayah);
   const mealData = getCachedMealData();
   const mealText = getMealText(mealData, ayah.surah, ayah.ayah);
   const mealNotes = getMealNotes(mealData, ayah.surah, ayah.ayah);
@@ -196,11 +201,11 @@ function ayahPanelBodyHTML(ayah) {
   return `${ayahTopicsRowHTML(ayah.surah, ayah.ayah)}
     <div class="wm-section">
       <div class="wm-section-label">${escapeHtml(t("wordmeal.label"))}</div>
-      ${renderWordMealCardsHTML(cards)}
+      ${wordData ? "" : loadFailedHTML()}${renderWordMealCardsHTML(cards)}
     </div>
     <div class="wm-section">
       <div class="wm-section-label">${escapeHtml(t("meal.label"))}</div>
-      ${renderMealHTML(mealText, mealNotes)}
+      ${mealData ? renderMealHTML(mealText, mealNotes) : loadFailedHTML()}
     </div>
     <div class="wm-section">
       <div class="wm-section-label">${escapeHtml(t("tafsir.label"))}</div>
@@ -217,6 +222,13 @@ function ayahPanelBodyHTML(ayah) {
 // interface language (common.loading), and the language can change while the app is open (i18n.js setLang).
 function loadingHTML() {
   return `<p class="word-meal-loading">${escapeHtml(t("common.loading"))}</p>`;
+}
+
+// A file of the panel could not be downloaded (offline, server error). "Not found" would say the ayah has no text, when the
+// text never arrived. Same words as the surah info window (common.loadfailed). A failed download is not remembered
+// (lang-data.js, tafsir.js), so closing the panel (for tefsir, the tab) and opening it again tries once more.
+function loadFailedHTML() {
+  return `<p class="word-meal-loading">${escapeHtml(t("common.loadfailed"))}</p>`;
 }
 
 function tafsirContentHTML(sourceId, ayah) {
@@ -311,7 +323,8 @@ function showTafsirContent(sourceId, ayah, panelEl) {
         // flight
         const wm = state.wordMeal;
         if (wm.open && wm.ayah === ayah && wm.tafsirActive === sourceId) {
-          contentEl.innerHTML = tafsirContentHTML(sourceId, ayah);
+          // the fetch is over, so no data means it failed -- not that this ayah has no tafsir
+          contentEl.innerHTML = isTafsirDataReady(sourceId) ? tafsirContentHTML(sourceId, ayah) : loadFailedHTML();
         }
       });
   }
@@ -523,8 +536,8 @@ async function openWordMeal(ayah) {
   if (!ready) {
     // fetch whatever's still missing side by side rather than one after
     // another, and don't let one failing (e.g. a single 404) blank out a
-    // section whose own data loaded fine -- each renderer already falls
-    // back to a plain "not available" message for data it doesn't have
+    // section whose own data loaded fine -- ayahPanelBodyHTML marks the
+    // section whose file is still missing as not loaded
     const results = await Promise.allSettled([loadWordMealData(), loadMealData(), loadTopicsData()]);
     results.forEach((r) => {
       if (r.status === "rejected") console.error(r.reason);

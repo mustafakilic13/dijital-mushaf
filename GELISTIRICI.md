@@ -546,7 +546,7 @@ Kaynağı ve izni doğrulanamadı: `VERI_KAYNAKLARI.md`, bölüm 7.
 
 Sayfadaki bir ayetin metnine dokunmak, o ayetin **son satırından hemen
 sonra** bir panel açar; aynı ayete (veya başka bir ayete) tekrar dokunmak
-kapatır. Panelde sırayla kelime meali, meal ve tefsir var (bkz. `js/ayah-panel.js`,
+kapatır. Panelde sırayla konu etiketleri (varsa), kelime meali, meal ve tefsir var (bkz. `js/ayah-panel.js`,
 "Ayet detay paneli (kelime meali, meal, ...)" başlıklı yorum bloğu ve
 `ayahPanelBodyHTML`). Klavyeyle ve ekran okuyucuyla aynı panel ayet
 gezgininden (Enter/Space) açılıyor, bkz. "Erişilebilirlik".
@@ -601,6 +601,21 @@ Panelin içeriği, her çeviri türü için ayrı, etiketli bir `.wm-section`
 olacak şekilde kuruluyor (`js/ayah-panel.js`, `ayahPanelBodyHTML`) — yeni bir
 bölüm eklemek (tefsir gibi) bu fonksiyona bir `.wm-section` daha eklemek
 kadar basit.
+
+**İndirilemeyen dosya.** Panelin dört veri dosyasından biri (kelime meali, meal,
+tefsir, konular) indirilemezse (çevrimdışı, sunucu hatası) o bölüm
+"Yüklenemedi, lütfen tekrar deneyin." yazar (`common.loadfailed`, Sure Bilgisi
+penceresiyle aynı; `loadFailedHTML`). "Bulunamadı" iletisi yalnızca dosya
+geldiği hâlde ayetin girdisi yoksa gösterilir. Kelime meali dosyası gelmezse
+Arapça kelimeler yine, çevirisiz, bu satırın altında durur; konular dosyası
+gelmezse "Konular" başlığı satırla birlikte görünür (konusu olmayan ayette
+bölüm hiç yoktur). Başarısız indirme hatırlanmadığından (`js/lang-data.js`,
+`js/tafsir.js`) panel (tefsirde sekme) kapatılıp açılınca yeniden denenir.
+Bu davranış yalnız ayet panelinde: Konular penceresi meali indiremezse ayetlerin
+altında hâlâ "Bu ayet için meal bulunamadı." yazar (`js/topics-modal.js`), Ezber >
+Yaz'ın 💡 ipucu "(anlam bulunamadı)" der (`js/ezber-study.js`) ve arama, kelime
+meali ya da konu dosyasını indiremezse o sonuçları sessizce atlar (`js/arama.js`).
+Test: `test/ayet_paneli_indirme_test.mjs`.
 
 **Kelime meali verisi** (`data/word-meal.json`, QUL'un "word by word
 translation" exportu) `"sure:ayet:pozisyon" → "Türkçe metin"` şeklinde düz
@@ -4122,6 +4137,7 @@ test/kapali_panel_test.mjs           Sure Bilgisi'nde kapalı akordeon bölümle
 test/ezber_klavye_test.mjs           Ezber > Oku ve Yaz klavye / ekran okuyucu yolu: #ezber-reveal, Yaz klavyesi (adlar, oklar, fiziksel tuş), duyurular, odak, ses başarısızken tek ilerleme, CSS (jsdom)
 test/ezber_metin_katmani_test.mjs    Ezber oturumunda kapak altı metin erişilebilirlik ağacından çıkıyor mu: kapakla aynı kelimeler aria-hidden, Yaz'da kelime son harfte geri geliyor, oturum sonunda ve çok sayfalı oturumda temiz (jsdom)
 test/tefsir_sekme_aria_test.mjs     Tefsir sekme düğmesi: aria-expanded .active ile tutarlı, kapanış bitince metin DOM'dan kalkıyor, aynı karede çift tıklama, veri gelirken kapatma, iki kaynak arasında geçiş, rastgele diziler (jsdom)
+test/ayet_paneli_indirme_test.mjs  Ayet paneli: indirilemeyen meal, tefsir, kelime meali ve konu dosyasında "yüklenemedi" satırı, yeniden açınca yeniden indirme, girdisi olmayan ayette "bulunamadı", iki arayüz dili (jsdom)
 test/sayfa_ok_tuslari_test.mjs      Sayfa çevirme okları: yalnızca düz Sol/Sağ çeviriyor; Alt/Ctrl/Meta/Shift+ok, tüketilmiş olay, IME bileşimi ve ok kullanan öğeler (yazı alanı, kaydırıcı...) çevirmiyor; Yaz klavyesiyle birlikte, rastgele diziler (jsdom)
 test/sekme_gezintisi_test.mjs     Sekme listeleri (Cüz, Ezber): ok tuşu gezintisi, tek Tab durağı, tabindex/aria-selected tutarlılığı, sayfa çevirmeyle çakışmama, rastgele diziler (jsdom)
 test/ezber_secici_test.mjs       Ezber Sure ve Kârî seçicileri: ortak yapı, odak (giriş, Geri, satır seçimi, kapanış), etkin satırın ortalanması, Oku/Yaz'da seçici açıkken kapatma, rastgele diziler (jsdom)
